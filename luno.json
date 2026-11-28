@@ -1,0 +1,52 @@
+{
+  "name": "Workshop",
+  "version": "1.0.2",
+  "description": "Three.js 3D Cyberpunk Workshop environment with Luxo lamp, Tesla Coil FX, and exhibit mounts.",
+  "type": "luno-web-app",
+  "mainClass": "Workshop",
+  "entrypoint": {
+    "file": "Workshop.js",
+    "class": "Workshop",
+    "method": "run"
+  },
+  "main": [
+    "ModelLoader.js",
+    "Simple3dShapes.js",
+    "TeslaCoilFX.js",
+    "CyberpunkWorkshop.js",
+    "Workshop.js"
+  ],
+  "slices": {
+    "viewer": {
+      "files": [
+        "TeslaCoilFX.js",
+        "CyberpunkWorkshop.js",
+        "Workshop.js"
+      ],
+      "description": "Cyberpunk Workshop architectural blockout with Tesla FX, layered walls, and wireframe modes"
+    }
+  },
+  "library": [
+    "DomBasics.js",
+    "UITools.js",
+    "ThreeJSLoader.js"
+  ],
+  "styles": [
+    "basic3d.css"
+  ],
+  "visibilitySets": {
+    "basic3d-lean": [
+      "Workshop/luno.json",
+      "Workshop/Workshop.js",
+      "Workshop/ModelLoader.js",
+      "Workshop/Simple3dShapes.js",
+      "Workshop/TeslaCoilFX.js",
+      "Workshop/CyberpunkWorkshop.js",
+      "Workshop/basic3d.css",
+      "Workshop/index.html"
+    ]
+  },
+  "processedCountSinceCheckpoint": 0,
+  "lastCheckpointTime": "2026-11-24T23:46:11.413Z",
+  "pendingCheckpointDescription": "Clean fork initialized from Basic3D"
+}
