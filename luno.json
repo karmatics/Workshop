@@ -1,7 +1,7 @@
 {
   "name": "Workshop",
-  "version": "1.0.2",
-  "description": "Three.js 3D Cyberpunk Workshop environment with Luxo lamp, Tesla Coil FX, and exhibit mounts.",
+  "version": "1.3.0",
+  "description": "Three.js 3D Cyberpunk Workshop environment with Pleasure & Pain Neural Rig, Human Rig + Smart Limb MIDI, Hypoid Gears, GLB Inspector, Free 3D / AccuDraw manipulation, and DocumentReader Docs.",
   "type": "luno-web-app",
   "mainClass": "Workshop",
   "entrypoint": {
@@ -13,6 +13,13 @@
     "ModelLoader.js",
     "Simple3dShapes.js",
     "TeslaCoilFX.js",
+    "Microphone3D.js",
+    "GlbPropInspector.js",
+    "MidiControllerProfiles.js",
+    "MidiSurface2D.js",
+    "SceneControlRouter.js",
+    "WorkshopDocsContent.js",
+    "WorkshopDocs.js",
     "CyberpunkWorkshop.js",
     "Workshop.js"
   ],
@@ -20,16 +27,32 @@
     "viewer": {
       "files": [
         "TeslaCoilFX.js",
+        "Microphone3D.js",
+        "GlbPropInspector.js",
+        "MidiControllerProfiles.js",
+        "MidiSurface2D.js",
+        "SceneControlRouter.js",
+        "WorkshopDocsContent.js",
+        "WorkshopDocs.js",
         "CyberpunkWorkshop.js",
         "Workshop.js"
       ],
-      "description": "Cyberpunk Workshop architectural blockout with Tesla FX, layered walls, and wireframe modes"
+      "description": "Cyberpunk Workshop architectural environment with Tesla FX, Microphone3D, GlbPropInspector, Smart MIDI Router, and DocumentReader Docs"
     }
   },
   "library": [
     "DomBasics.js",
     "UITools.js",
-    "ThreeJSLoader.js"
+    "ThreeJSLoader.js",
+    "PlaneDrag3D.js",
+    "SidePanel.js",
+    "DictationWidget.js",
+    "SupabaseCommentsAdapter.js",
+    "CadPlanDataRegistry.js",
+    "CadPlanItemNotes.js",
+    "CadPlanDocumentEditor.js",
+    "CadPlanAardvark.js",
+    "DocumentReader.js"
   ],
   "styles": [
     "basic3d.css"
@@ -41,12 +64,17 @@
       "Workshop/ModelLoader.js",
       "Workshop/Simple3dShapes.js",
       "Workshop/TeslaCoilFX.js",
+      "Workshop/Microphone3D.js",
+      "Workshop/GlbPropInspector.js",
+      "Workshop/SceneControlRouter.js",
+      "Workshop/WorkshopDocsContent.js",
+      "Workshop/WorkshopDocs.js",
       "Workshop/CyberpunkWorkshop.js",
       "Workshop/basic3d.css",
       "Workshop/index.html"
     ]
   },
   "processedCountSinceCheckpoint": 0,
-  "lastCheckpointTime": "2026-11-24T23:46:11.413Z",
-  "pendingCheckpointDescription": "Clean fork initialized from Basic3D"
+  "lastCheckpointTime": "2026-11-30T07:20:00.000Z",
+  "pendingCheckpointDescription": "Deduplicated Workshop files, added Smart Limb MIDI Router, Zoom-Adaptive Gizmo, and DocumentReader Docs"
 }

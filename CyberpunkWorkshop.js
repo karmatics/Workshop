@@ -17,59 +17,62 @@ class CyberpunkWorkshop {
     }
 
   build(app, scene) {
-      const THREE = app.THREE;
-      this.app = app;
-      this.scene = scene;
-      this.THREE = THREE;
+        const THREE = app.THREE;
+        this.app = app;
+        this.scene = scene;
+        this.THREE = THREE;
 
-      this.root = new THREE.Group();
-      this.root.name = 'CyberpunkWorkshopRoot';
-      scene.add(this.root);
+        this.root = new THREE.Group();
+        this.root.name = 'CyberpunkWorkshopRoot';
+        scene.add(this.root);
 
-      this.groups = {
-        floor: new THREE.Group(),
-        backWall: new THREE.Group(),
-        leftWall: new THREE.Group(),
-        rightWall: new THREE.Group(),
-        frontWall: new THREE.Group(),
-        ceiling: new THREE.Group(),
-        furniture: new THREE.Group(),
-        quirkyProps: new THREE.Group(),
-        plants: new THREE.Group(),
-        machineCradle: new THREE.Group(),
-        skyline: new THREE.Group(),
-        glass: new THREE.Group()
-      };
+        this.groups = {
+          floor: new THREE.Group(),
+          backWall: new THREE.Group(),
+          leftWall: new THREE.Group(),
+          rightWall: new THREE.Group(),
+          frontWall: new THREE.Group(),
+          ceiling: new THREE.Group(),
+          furniture: new THREE.Group(),
+          quirkyProps: new THREE.Group(),
+          plants: new THREE.Group(),
+          machineCradle: new THREE.Group(),
+          skyline: new THREE.Group(),
+          glass: new THREE.Group()
+        };
 
-      Object.entries(this.groups).forEach(([k, g]) => {
-        g.name = 'workshop-' + k;
-        this.root.add(g);
-      });
+        Object.entries(this.groups).forEach(([k, g]) => {
+          g.name = 'workshop-' + k;
+          this.root.add(g);
+        });
 
-      this._hangingSprites = [];
-      this._textures = [];
-      this._initMaterials(THREE);
-      this._buildFloor();
-      this._buildBackWall();
-      this._buildLeftWall();
-      this._buildRightWall();
-      this._buildFrontWallAndLoft();
-      this._buildCeilingAndTrusses();
-      this._buildFurniture();
-      this._buildExtraDetails();
-      this.buildPlants(this._plantLushness);
-      this._buildHangingEdisonLights();
-      this._buildDistantSkyline();
-      this._setupWorkshopLighting();
+        this._hangingSprites = [];
+        this._textures = [];
+        this._gearsPlinthGroup = null;
+        this._initMaterials(THREE);
+        this._buildFloor();
+        this._buildCenterStageMarker();
+        this._buildBackWall();
+        this._buildLeftWall();
+        this._buildRightWall();
+        this._buildFrontWallAndLoft();
+        this._buildCeilingAndTrusses();
+        this._buildFurniture();
+        this._buildGearsMountPlinth();
+        this._buildExtraDetails();
+        this.buildPlants(this._plantLushness);
+        this._buildHangingEdisonLights();
+        this._buildDistantSkyline();
+        this._setupWorkshopLighting();
 
-      this.setRenderMode(this._renderMode);
+        this.setRenderMode(this._renderMode);
 
-      return {
-        root: this.root,
-        meshes: this.meshes,
-        groups: this.groups
-      };
-    }
+        return {
+          root: this.root,
+          meshes: this.meshes,
+          groups: this.groups
+        };
+      }
   _initMaterials(THREE) {
         this._textures = this._textures || [];
 
@@ -941,123 +944,141 @@ class CyberpunkWorkshop {
   }
 
   _buildFurniture() {
-      const g = this.groups.furniture;
+        const g = this.groups.furniture;
+        const makeGrp = (id, label, cx, cy, cz) => {
+          const grp = new this.THREE.Group();
+          grp.name = id;
+          grp.position.set(cx, cy, cz);
+          grp.userData.isRoomPropRoot = true;
+          grp.userData.roomPropId = id;
+          grp.userData.roomPropLabel = label;
+          g.add(grp);
+          return grp;
+        };
 
-      this._box(g, 2.90, 0.07, 0.86, 'woodPlank', [-0.30, 0.86, -2.07]);
-      this._box(g, 0.72, 0.07, 1.22, 'woodPlank', [0.80, 0.86, -1.05]);
+        // 1. Main Workbench + Triple Monitors (centered at -0.30, 0, -1.80)
+        const wcx = -0.30, wcz = -1.80;
+        const wb = makeGrp('main_workbench', 'Main Workbench & Monitors', wcx, 0, wcz);
+        this._box(wb, 2.90, 0.07, 0.86, 'woodPlank', [-0.30 - wcx, 0.86, -2.07 - wcz]);
+        this._box(wb, 0.72, 0.07, 1.02, 'woodPlank', [0.80 - wcx, 0.86, -1.15 - wcz]);
 
-      [[-1.68, -2.42], [-1.68, -1.72], [1.08, -2.42], [1.08, -1.72], [1.08, -0.52], [0.52, -0.52]].forEach(([lx, lz]) => {
-        this._box(g, 0.07, 0.83, 0.07, 'darkMetal', [lx, 0.415, lz]);
-      });
-      this._box(g, 2.75, 0.05, 0.05, 'darkMetal', [-0.30, 0.22, -2.42]);
-      this._box(g, 0.54, 0.72, 0.70, 'darkMetal', [-1.28, 0.36, -2.05]);
-      [0.14, 0.36, 0.58].forEach((dy) => {
-        this._box(g, 0.48, 0.16, 0.03, 'steel', [-1.28, dy, -1.69]);
-      });
+        [[-1.68, -2.42], [-1.68, -1.72], [1.08, -2.42], [1.08, -1.72], [1.08, -0.72], [0.52, -0.72]].forEach(([lx, lz]) => {
+          this._box(wb, 0.07, 0.83, 0.07, 'darkMetal', [lx - wcx, 0.415, lz - wcz]);
+        });
+        this._box(wb, 2.75, 0.05, 0.05, 'darkMetal', [-0.30 - wcx, 0.22, -2.42 - wcz]);
+        this._box(wb, 0.54, 0.72, 0.70, 'darkMetal', [-1.28 - wcx, 0.36, -2.05 - wcz]);
+        [0.14, 0.36, 0.58].forEach((dy) => {
+          this._box(wb, 0.48, 0.16, 0.03, 'steel', [-1.28 - wcx, dy, -1.69 - wcz]);
+        });
 
-      this._cyl(g, 0.03, 0.04, 0.55, 10, 'darkMetal', [-0.30, 1.15, -2.36]);
-      this._box(g, 1.35, 0.04, 0.04, 'steel', [-0.30, 1.25, -2.33]);
-      const centerBezel = this._box(g, 0.74, 0.42, 0.04, 'darkMetal', [-0.30, 1.26, -2.26]);
-      centerBezel.userData.workshopAction = 'droneCam';
-      const centerScreen = this._box(g, 0.68, 0.36, 0.015, 'screenCyan', [-0.30, 1.26, -2.235]);
-      centerScreen.name = 'workshopCenterMonitorScreen';
-      centerScreen.userData.workshopAction = 'droneCam';
-      this.droneCamScreenMesh = centerScreen;
+        this._cyl(wb, 0.03, 0.04, 0.55, 10, 'darkMetal', [-0.30 - wcx, 1.15, -2.36 - wcz]);
+        this._box(wb, 1.35, 0.04, 0.04, 'steel', [-0.30 - wcx, 1.25, -2.33 - wcz]);
+        const centerBezel = this._box(wb, 0.74, 0.42, 0.04, 'darkMetal', [-0.30 - wcx, 1.26, -2.26 - wcz]);
+        centerBezel.userData.workshopAction = 'droneCam';
+        const centerScreen = this._box(wb, 0.68, 0.36, 0.015, 'screenCyan', [-0.30 - wcx, 1.26, -2.235 - wcz]);
+        centerScreen.name = 'workshopCenterMonitorScreen';
+        centerScreen.userData.workshopAction = 'droneCam';
+        this.droneCamScreenMesh = centerScreen;
 
-      this._box(g, 0.50, 0.36, 0.04, 'darkMetal', [-0.92, 1.24, -2.14], [0, 0.42, 0]);
-      this._box(g, 0.45, 0.31, 0.015, 'screenCyan', [-0.90, 1.24, -2.12], [0, 0.42, 0]);
-      this._box(g, 0.34, 0.52, 0.04, 'darkMetal', [0.30, 1.28, -2.14], [0, -0.38, 0]);
-      this._box(g, 0.29, 0.46, 0.015, 'accentAmber', [0.28, 1.28, -2.12], [0, -0.38, 0]);
+        this._box(wb, 0.50, 0.36, 0.04, 'darkMetal', [-0.92 - wcx, 1.24, -2.14 - wcz], [0, 0.42, 0]);
+        this._box(wb, 0.45, 0.31, 0.015, 'screenCyan', [-0.90 - wcx, 1.24, -2.12 - wcz], [0, 0.42, 0]);
+        this._box(wb, 0.34, 0.52, 0.04, 'darkMetal', [0.30 - wcx, 1.28, -2.14 - wcz], [0, -0.38, 0]);
+        this._box(wb, 0.29, 0.46, 0.015, 'accentAmber', [0.28 - wcx, 1.28, -2.12 - wcz], [0, -0.38, 0]);
 
-      this._box(g, 0.72, 0.012, 0.42, 'crateTeal', [-0.30, 0.90, -1.86]);
-      this._box(g, 0.42, 0.025, 0.14, 'darkMetal', [-0.35, 0.915, -1.78]);
-      this._box(g, 0.36, 0.24, 0.32, 'steel', [-1.30, 1.015, -2.24], [0, 0.2, 0]);
-      this._box(g, 0.18, 0.14, 0.02, 'screenCyan', [-1.30, 1.03, -2.08], [0, 0.2, 0]);
-      this._box(g, 0.28, 0.16, 0.24, 'darkMetal', [-1.34, 1.22, -2.25], [0, 0.2, 0]);
+        this._box(wb, 0.72, 0.012, 0.42, 'crateTeal', [-0.30 - wcx, 0.90, -1.86 - wcz]);
+        this._box(wb, 0.42, 0.025, 0.14, 'darkMetal', [-0.35 - wcx, 0.915, -1.78 - wcz]);
+        this._box(wb, 0.36, 0.24, 0.32, 'steel', [-1.30 - wcx, 1.015, -2.24 - wcz], [0, 0.2, 0]);
+        this._box(wb, 0.18, 0.14, 0.02, 'screenCyan', [-1.30 - wcx, 1.03, -2.08 - wcz], [0, 0.2, 0]);
+        this._box(wb, 0.28, 0.16, 0.24, 'darkMetal', [-1.34 - wcx, 1.22, -2.25 - wcz], [0, 0.2, 0]);
 
-      this._buildLuxoLamp(g, -1.56, 0.895, -1.84, -0.62);
+        // Independent Luxo Lamp & Fallback Chair
+        this._buildLuxoLamp(g, -1.60, 0.895, -2.06, 1.15);
 
-      this._cyl(g, 0.08, 0.10, 0.06, 12, 'darkMetal', [0.82, 0.925, -1.42]);
-      this._box(g, 0.07, 0.34, 0.07, 'crateAmber', [0.82, 1.12, -1.42], [0.22, 0, 0.15]);
-      this._box(g, 0.055, 0.28, 0.055, 'steel', [0.78, 1.35, -1.25], [-0.55, 0, 0.15]);
-      this._box(g, 0.46, 0.04, 0.24, 'darkMetal', [0.80, 0.915, -0.85]);
-      this._cyl(g, 0.05, 0.06, 0.36, 10, 'steel', [0.80, 1.00, -0.85], [Math.PI * 0.5, 0, 0.2]);
+        const chairGroup = new this.THREE.Group();
+        chairGroup.name = 'PrimitiveDeskChairFallback';
+        const chairPos = [-0.35, -1.18];
+        this._cyl(chairGroup, 0.05, 0.05, 0.42, 10, 'steel', [chairPos[0], 0.25, chairPos[1]]);
+        for (let a = 0; a < 5; a++) {
+          const ang = (a * Math.PI * 2) / 5;
+          this._box(chairGroup, 0.28, 0.035, 0.04, 'darkMetal', [chairPos[0] + Math.cos(ang) * 0.14, 0.07, chairPos[1] + Math.sin(ang) * 0.14], [0, -ang, 0]);
+        }
+        this._cyl(chairGroup, 0.21, 0.21, 0.07, 16, 'darkMetal', [chairPos[0], 0.49, chairPos[1]]);
+        this._box(chairGroup, 0.36, 0.26, 0.06, 'darkMetal', [chairPos[0], 0.72, chairPos[1] + 0.18], [-0.15, 0, 0]);
+        g.add(chairGroup);
+        this._primitiveChairGroup = chairGroup;
 
-      const chairPos = [-0.35, -1.18];
-      this._cyl(g, 0.05, 0.05, 0.42, 10, 'steel', [chairPos[0], 0.25, chairPos[1]]);
-      for (let a = 0; a < 5; a++) {
-        const ang = (a * Math.PI * 2) / 5;
-        this._box(g, 0.28, 0.035, 0.04, 'darkMetal', [chairPos[0] + Math.cos(ang) * 0.14, 0.07, chairPos[1] + Math.sin(ang) * 0.14], [0, -ang, 0]);
-      }
-      this._cyl(g, 0.21, 0.21, 0.07, 16, 'darkMetal', [chairPos[0], 0.49, chairPos[1]]);
-      this._box(g, 0.36, 0.26, 0.06, 'darkMetal', [chairPos[0], 0.72, chairPos[1] + 0.18], [-0.15, 0, 0]);
-
-      const shelfBays = [-1.85, -0.80];
-      shelfBays.forEach((bz, bayIdx) => {
-        [-0.48, 0.48].forEach((dz) => {
-          [-0.26, 0.26].forEach((dx) => {
-            this._box(g, 0.045, 2.42, 0.045, 'darkMetal', [-3.48 + dx, 1.21, bz + dz]);
+        // 2. Left Shelf Bays (grouped per bay)
+        const shelfBays = [-1.85, -0.80];
+        shelfBays.forEach((bz, bayIdx) => {
+          const sb = makeGrp(`left_shelf_${bayIdx}`, `Storage Rack ${bayIdx + 1}`, -3.48, 0, bz);
+          [-0.48, 0.48].forEach((dz) => {
+            [-0.26, 0.26].forEach((dx) => {
+              this._box(sb, 0.045, 2.42, 0.045, 'darkMetal', [dx, 1.21, dz]);
+            });
+          });
+          [0.24, 0.76, 1.28, 1.80, 2.32].forEach((sy, tierIdx) => {
+            this._box(sb, 0.56, 0.04, 1.00, 'woodPlank', [0, sy, 0]);
+            if (tierIdx === 0) {
+              this._box(sb, 0.44, 0.32, 0.42, 'crateAmber', [0.02, sy + 0.18, -0.22]);
+              this._box(sb, 0.44, 0.32, 0.42, 'crateTeal', [0.02, sy + 0.18, 0.24]);
+            } else if (tierIdx === 1) {
+              this._box(sb, 0.42, 0.26, 0.38, 'crateTeal', [0.02, sy + 0.15, -0.20]);
+              this._cyl(sb, 0.11, 0.11, 0.34, 12, 'copper', [0.02, sy + 0.19, 0.24]);
+            } else if (tierIdx === 2) {
+              this._box(sb, 0.36, 0.30, 0.36, bayIdx === 0 ? 'steel' : 'crateAmber', [0.02, sy + 0.17, -0.18]);
+              this._cyl(sb, 0.14, 0.14, 0.14, 14, 'copper', [0.02, sy + 0.09, 0.24], [0, 0, Math.PI * 0.5]);
+            } else if (tierIdx === 3) {
+              this._box(sb, 0.40, 0.24, 0.44, 'crateRed', [0.02, sy + 0.14, 0.15]);
+              this._box(sb, 0.38, 0.28, 0.34, 'darkMetal', [0.02, sy + 0.16, -0.24]);
+            }
           });
         });
-        [0.24, 0.76, 1.28, 1.80, 2.32].forEach((sy, tierIdx) => {
-          this._box(g, 0.56, 0.04, 1.00, 'woodPlank', [-3.48, sy, bz]);
-          if (tierIdx === 0) {
-            this._box(g, 0.44, 0.32, 0.42, 'crateAmber', [-3.46, sy + 0.18, bz - 0.22]);
-            this._box(g, 0.44, 0.32, 0.42, 'crateTeal', [-3.46, sy + 0.18, bz + 0.24]);
-          } else if (tierIdx === 1) {
-            this._box(g, 0.42, 0.26, 0.38, 'crateTeal', [-3.46, sy + 0.15, bz - 0.20]);
-            this._cyl(g, 0.11, 0.11, 0.34, 12, 'copper', [-3.46, sy + 0.19, bz + 0.24]);
-          } else if (tierIdx === 2) {
-            this._box(g, 0.36, 0.30, 0.36, bayIdx === 0 ? 'steel' : 'crateAmber', [-3.46, sy + 0.17, bz - 0.18]);
-            this._cyl(g, 0.14, 0.14, 0.14, 14, 'copper', [-3.46, sy + 0.09, bz + 0.24], [0, 0, Math.PI * 0.5]);
-          } else if (tierIdx === 3) {
-            this._box(g, 0.40, 0.24, 0.44, 'crateRed', [-3.46, sy + 0.14, bz + 0.15]);
-            this._box(g, 0.38, 0.28, 0.34, 'darkMetal', [-3.46, sy + 0.16, bz - 0.24]);
-          }
+
+        [[-3.48, -2.76], [-3.16, -2.80]].forEach(([gx, gz], idx) => {
+          const tank = makeGrp(`gas_tank_${idx}`, `Gas Cylinder ${idx + 1}`, gx, 0, gz);
+          this._cyl(tank, 0.13, 0.13, 1.25, 14, idx === 0 ? 'crateTeal' : 'crateRed', [0, 0.63, 0]);
+          this._cyl(tank, 0.04, 0.13, 0.14, 14, idx === 0 ? 'crateTeal' : 'crateRed', [0, 1.32, 0]);
+          this._cyl(tank, 0.03, 0.03, 0.10, 8, 'copper', [0, 1.43, 0]);
         });
-      });
 
-      [[-3.48, -2.76], [-3.16, -2.80]].forEach(([gx, gz], idx) => {
-        this._cyl(g, 0.13, 0.13, 1.25, 14, idx === 0 ? 'crateTeal' : 'crateRed', [gx, 0.63, gz]);
-        this._cyl(g, 0.04, 0.13, 0.14, 14, idx === 0 ? 'crateTeal' : 'crateRed', [gx, 1.32, gz]);
-        this._cyl(g, 0.03, 0.03, 0.10, 8, 'copper', [gx, 1.43, gz]);
-      });
+        // 3. Server Rack
+        const sr = makeGrp('server_rack', 'Server Rack', -3.46, 0, 0.50);
+        this._box(sr, 0.64, 2.22, 0.92, 'darkMetal', [0, 1.11, 0]);
+        for (let u = 0; u < 6; u++) {
+          this._box(sr, 0.04, 0.24, 0.78, 'steel', [0.35, 0.34 + u * 0.31, 0]);
+          this._box(sr, 0.02, 0.03, 0.54, u % 2 === 0 ? 'screenCyan' : 'accentMagenta', [0.385, 0.38 + u * 0.31, 0]);
+        }
+        this._box(g, 0.20, 0.95, 0.72, 'steel', [-3.74, 1.52, 1.55]);
+        this._box(g, 0.03, 0.28, 0.38, 'accentAmber', [-3.62, 1.68, 1.55]);
 
-      this._box(g, 0.64, 2.22, 0.92, 'darkMetal', [-3.46, 1.11, 0.50]);
-      for (let u = 0; u < 6; u++) {
-        this._box(g, 0.04, 0.24, 0.78, 'steel', [-3.11, 0.34 + u * 0.31, 0.50]);
-        this._box(g, 0.02, 0.03, 0.54, u % 2 === 0 ? 'screenCyan' : 'accentMagenta', [-3.075, 0.38 + u * 0.31, 0.50]);
+        // 4. East Side Bench + 3D Printer
+        const eb = makeGrp('east_bench', 'East Side Bench & Printer', 3.48, 0, -1.35);
+        this._box(eb, 0.68, 0.06, 2.40, 'woodPlank', [0, 0.85, 0]);
+        [[-0.28, -1.13], [-0.28, 1.13], [0.28, -1.13], [0.28, 1.13]].forEach(([dx, dz]) => {
+          this._box(eb, 0.06, 0.82, 0.06, 'darkMetal', [dx, 0.41, dz]);
+        });
+        this._box(eb, 0.62, 0.04, 2.30, 'darkMetal', [0, 0.24, 0]);
+        this._box(eb, 0.52, 0.34, 0.64, 'crateAmber', [0, 0.43, 0.60]);
+
+        this._box(eb, 0.54, 0.58, 0.54, 'darkMetal', [0, 1.17, -0.70]);
+        this._box(eb, 0.04, 0.42, 0.42, 'glass', [-0.28, 1.17, -0.70], [0, 0, 0], { isGlass: true, noEdge: true });
+        this._box(eb, 0.34, 0.04, 0.34, 'screenCyan', [0, 0.96, -0.70]);
+        this._cyl(eb, 0.07, 0.07, 1.45, 10, 'steel', [0.10, 2.15, -0.70]);
+        this._cyl(eb, 0.07, 0.07, 0.40, 10, 'steel', [0.22, 2.86, -0.70], [0, 0, Math.PI * 0.5]);
+
+        this._box(g, 0.04, 0.96, 1.32, 'darkMetal', [3.81, 1.68, -0.90]);
+        for (let t = 0; t < 5; t++) {
+          this._box(g, 0.03, 0.28 + (t % 2) * 0.12, 0.05, 'steel', [3.77, 1.72, -1.32 + t * 0.18]);
+        }
+        this._box(g, 0.28, 0.04, 1.36, 'woodPlank', [3.70, 2.34, -0.90]);
+        this._box(g, 0.22, 0.20, 0.26, 'crateTeal', [3.70, 2.46, -1.25]);
+        this._box(g, 0.22, 0.20, 0.26, 'crateAmber', [3.70, 2.46, -0.65]);
+
+        this._box(g, 0.08, 0.92, 1.24, 'darkMetal', [3.79, 1.82, 0.55]);
+        this._box(g, 0.03, 0.78, 1.10, 'screenCyan', [3.74, 1.82, 0.55]);
+
+        this._rollingIslandGroup = null;
       }
-      this._box(g, 0.20, 0.95, 0.72, 'steel', [-3.74, 1.52, 1.55]);
-      this._box(g, 0.03, 0.28, 0.38, 'accentAmber', [-3.62, 1.68, 1.55]);
-
-      this._box(g, 0.68, 0.06, 2.40, 'woodPlank', [3.48, 0.85, -1.35]);
-      [[3.20, -2.48], [3.20, -0.22], [3.76, -2.48], [3.76, -0.22]].forEach(([lx, lz]) => {
-        this._box(g, 0.06, 0.82, 0.06, 'darkMetal', [lx, 0.41, lz]);
-      });
-      this._box(g, 0.62, 0.04, 2.30, 'darkMetal', [3.48, 0.24, -1.35]);
-      this._box(g, 0.52, 0.34, 0.64, 'crateAmber', [3.48, 0.43, -0.75]);
-
-      this._box(g, 0.54, 0.58, 0.54, 'darkMetal', [3.48, 1.17, -2.05]);
-      this._box(g, 0.04, 0.42, 0.42, 'glass', [3.20, 1.17, -2.05], [0, 0, 0], { isGlass: true, noEdge: true });
-      this._box(g, 0.34, 0.04, 0.34, 'screenCyan', [3.48, 0.96, -2.05]);
-      this._cyl(g, 0.07, 0.07, 1.45, 10, 'steel', [3.58, 2.15, -2.05]);
-      this._cyl(g, 0.07, 0.07, 0.40, 10, 'steel', [3.70, 2.86, -2.05], [0, 0, Math.PI * 0.5]);
-
-      this._box(g, 0.04, 0.96, 1.32, 'darkMetal', [3.81, 1.68, -0.90]);
-      for (let t = 0; t < 5; t++) {
-        this._box(g, 0.03, 0.28 + (t % 2) * 0.12, 0.05, 'steel', [3.77, 1.72, -1.32 + t * 0.18]);
-      }
-      this._box(g, 0.28, 0.04, 1.36, 'woodPlank', [3.70, 2.34, -0.90]);
-      this._box(g, 0.22, 0.20, 0.26, 'crateTeal', [3.70, 2.46, -1.25]);
-      this._box(g, 0.22, 0.20, 0.26, 'crateAmber', [3.70, 2.46, -0.65]);
-
-      this._box(g, 0.08, 0.92, 1.24, 'darkMetal', [3.79, 1.82, 0.55]);
-      this._box(g, 0.03, 0.78, 1.10, 'screenCyan', [3.74, 1.82, 0.55]);
-
-      // Bulky rolling island table removed so the Hypoid Gears exhibit stands on its own dedicated Gear Stand
-      this._rollingIslandGroup = null;
-    }
   _buildDistantSkyline() {
     const g = this.groups.skyline;
     // Blocked distant brutalist cyberpunk buildings outside the arched window (z < -6)
@@ -1177,16 +1198,52 @@ class CyberpunkWorkshop {
 
   getCameraPresets() {
       return {
-        'machine-focus': {
-          label: 'Floor Machine',
-          pos: [-2.02, 0.90, 1.78],
-          target: [-1.42, 1.12, 0.18],
+        'inside-wide': {
+          label: 'Inside Wide',
+          pos: [1.85, 1.72, 1.32],
+          target: [-0.35, 1.08, -0.65],
+          layers: { ceiling: true, frontWall: true, rightWall: true }
+        },
+        'human-stage': {
+          label: 'Human Stage',
+          pos: [1.32, 1.44, 1.24],
+          target: [0.25, 0.92, 0.25],
           layers: { ceiling: true, frontWall: true, rightWall: true }
         },
         'gears-table': {
           label: 'Hypoid Gears',
-          pos: [2.42, 1.56, 1.72],
-          target: [1.45, 1.24, 0.65],
+          pos: [0.05, 1.56, 1.25],
+          target: [1.18, 1.06, 0.06],
+          layers: { ceiling: true, frontWall: true, rightWall: true }
+        },
+        'machine-focus': {
+          label: 'Floor Machine',
+          pos: [-0.15, 1.48, 1.65],
+          target: [-1.45, 1.05, 0.45],
+          layers: { ceiling: true, frontWall: true, rightWall: true }
+        },
+        workbench: {
+          label: 'Workbench',
+          pos: [0.75, 1.58, -0.25],
+          target: [-0.45, 1.06, -1.95],
+          layers: { ceiling: true, frontWall: true, rightWall: true }
+        },
+        'chair-desk': {
+          label: 'Chair & Desk',
+          pos: [1.05, 1.32, -0.15],
+          target: [-0.35, 0.72, -1.12],
+          layers: { ceiling: true, frontWall: true, rightWall: true }
+        },
+        'lamp-desk': {
+          label: 'Red Luxo Lamp',
+          pos: [-0.75, 1.42, -1.10],
+          target: [-1.48, 1.12, -1.92],
+          layers: { ceiling: true, frontWall: true, rightWall: true }
+        },
+        'guitar-wall': {
+          label: 'Wall Guitar',
+          pos: [-1.85, 1.85, -1.25],
+          target: [-2.28, 1.80, -2.90],
           layers: { ceiling: true, frontWall: true, rightWall: true }
         },
         'balcony-stairs': {
@@ -1195,29 +1252,11 @@ class CyberpunkWorkshop {
           target: [0.65, 1.45, 2.35],
           layers: { ceiling: true, frontWall: true, rightWall: true }
         },
-        'inside-wide': {
-          label: 'Inside Wide',
-          pos: [2.75, 2.15, 2.35],
-          target: [-0.55, 1.55, -1.60],
-          layers: { ceiling: true, frontWall: true, rightWall: true }
-        },
-        'island-hero': {
-          label: 'Assembly Island',
-          pos: [2.45, 1.65, 2.05],
-          target: [1.45, 1.15, 0.65],
-          layers: { ceiling: true, frontWall: true, rightWall: true }
-        },
         'cutaway-34': {
           label: '3/4 Cutaway',
           pos: [6.40, 5.15, 6.15],
           target: [-0.25, 1.25, -0.45],
           layers: { ceiling: false, frontWall: false, rightWall: false }
-        },
-        workbench: {
-          label: 'Workbench',
-          pos: [1.55, 1.62, -0.15],
-          target: [-0.55, 1.12, -2.05],
-          layers: { ceiling: true, frontWall: true, rightWall: true }
         },
         window: {
           label: 'Window & Plants',
@@ -1225,16 +1264,10 @@ class CyberpunkWorkshop {
           target: [0.0, 2.05, -2.95],
           layers: { ceiling: true, frontWall: true, rightWall: true }
         },
-        ceiling: {
-          label: 'Ceiling Beams',
-          pos: [2.25, 1.20, 1.95],
-          target: [-0.25, 3.85, -1.35],
-          layers: { ceiling: true, frontWall: true, rightWall: true }
-        },
         shelves: {
           label: 'Shelves & Rack',
           pos: [0.95, 1.65, 1.45],
-          target: [-3.35, 1.35, -0.45],
+          target: [-2.85, 1.55, -1.25],
           layers: { ceiling: true, frontWall: true, rightWall: true }
         },
         'tesla-corner': {
@@ -1245,9 +1278,12 @@ class CyberpunkWorkshop {
         }
       };
     }
-
   dispose() {
       this.clearMachineCradle();
+      if (Array.isArray(this.teacups)) {
+        this.teacups.forEach((tc) => tc?.destroy?.());
+        this.teacups = [];
+      }
       if (this.teslaFX) {
         this.teslaFX.dispose();
         this.teslaFX = null;
@@ -1574,274 +1610,322 @@ class CyberpunkWorkshop {
     }
 
   _buildExtraDetails() {
-      const THREE = this.THREE;
-      const bw = this.groups.backWall;
-      const lw = this.groups.leftWall;
-      const rw = this.groups.rightWall;
-      const fw = this.groups.frontWall;
-      const cg = this.groups.ceiling;
-      const fg = this.groups.furniture;
-      const qp = this.groups.quirkyProps || fg;
+        const THREE = this.THREE;
+        const bw = this.groups.backWall;
+        const lw = this.groups.leftWall;
+        const rw = this.groups.rightWall;
+        const fw = this.groups.frontWall;
+        const cg = this.groups.ceiling;
+        const fg = this.groups.furniture;
+        const qp = this.groups.quirkyProps || fg;
 
-      const addCable = (parent, pts, radius = 0.016, matKey = 'rubberDark') => {
-        const vectors = pts.map((p) => new THREE.Vector3(p[0], p[1], p[2]));
-        const curve = new THREE.CatmullRomCurve3(vectors);
-        const geo = new THREE.TubeGeometry(curve, 26, radius, 6, false);
-        return this._addPart(parent, geo, matKey, [0, 0, 0], [0, 0, 0], { noEdge: true, castShadow: false });
-      };
-      const addTorus = (parent, r, tube, matKey, pos, rot = [0, 0, 0], opts = {}) =>
-        this._addPart(parent, new THREE.TorusGeometry(r, tube, 10, 24), matKey, pos, rot, { edgeThreshold: 34, ...opts });
-      const addSphere = (parent, r, matKey, pos, opts = {}) =>
-        this._addPart(parent, new THREE.SphereGeometry(r, 14, 10), matKey, pos, [0, 0, 0], { edgeThreshold: 34, ...opts });
-      const tagAction = (mesh, action) => { if (mesh) mesh.userData.workshopAction = action; return mesh; };
+        const addCable = (parent, pts, radius = 0.016, matKey = 'rubberDark') => {
+          const vectors = pts.map((p) => new THREE.Vector3(p[0], p[1], p[2]));
+          const curve = new THREE.CatmullRomCurve3(vectors);
+          const geo = new THREE.TubeGeometry(curve, 26, radius, 6, false);
+          return this._addPart(parent, geo, matKey, [0, 0, 0], [0, 0, 0], { noEdge: true, castShadow: false });
+        };
+        const addTorus = (parent, r, tube, matKey, pos, rot = [0, 0, 0], opts = {}) =>
+          this._addPart(parent, new THREE.TorusGeometry(r, tube, 10, 24), matKey, pos, rot, { edgeThreshold: 34, ...opts });
+        const addSphere = (parent, r, matKey, pos, opts = {}) =>
+          this._addPart(parent, new THREE.SphereGeometry(r, 14, 10), matKey, pos, [0, 0, 0], { edgeThreshold: 34, ...opts });
+        const tagAction = (mesh, action) => { if (mesh) mesh.userData.workshopAction = action; return mesh; };
+        const makePropGroup = (id, label, x, y, z, parent = qp) => {
+          const grp = new THREE.Group();
+          grp.name = `prop_${id}`;
+          grp.position.set(x, y, z);
+          grp.userData.isRoomPropRoot = true;
+          grp.userData.roomPropId = id;
+          grp.userData.roomPropLabel = label;
+          parent.add(grp);
+          return grp;
+        };
 
-      this._cyl(bw, 0.30, 0.30, 0.07, 20, 'darkMetal', [-2.65, 3.05, -2.99], [Math.PI * 0.5, 0, 0]);
-      this._cyl(bw, 0.24, 0.24, 0.08, 20, 'ceramicWhite', [-2.65, 3.05, -2.98], [Math.PI * 0.5, 0, 0]);
-      this._box(bw, 0.025, 0.14, 0.02, 'darkMetal', [-2.65, 3.10, -2.93]);
-      this._box(bw, 0.11, 0.025, 0.02, 'crateRed', [-2.60, 3.05, -2.93]);
+        const clockGrp = makePropGroup('wall_clock', 'Workshop Clock', -2.96, 3.12, -2.99, bw);
+        this._cyl(clockGrp, 0.28, 0.28, 0.07, 20, 'darkMetal', [0, 0, 0], [Math.PI * 0.5, 0, 0]);
+        this._cyl(clockGrp, 0.22, 0.22, 0.08, 20, 'ceramicWhite', [0, 0, 0.01], [Math.PI * 0.5, 0, 0]);
+        this._box(clockGrp, 0.025, 0.13, 0.02, 'darkMetal', [0, 0.04, 0.06]);
+        this._box(clockGrp, 0.10, 0.025, 0.02, 'crateRed', [0.05, 0, 0.06]);
 
-      this._box(bw, 0.96, 0.045, 0.28, 'woodPlank', [-2.45, 2.12, -2.90]);
-      this._box(bw, 0.04, 0.18, 0.24, 'darkMetal', [-2.82, 2.02, -2.92]);
-      this._box(bw, 0.04, 0.18, 0.24, 'darkMetal', [-2.08, 2.02, -2.92]);
-      this._box(bw, 0.44, 0.05, 0.13, 'brass', [-2.55, 2.165, -2.90]);
-      for (let i = 0; i < 5; i++) {
-        const nx = -2.71 + i * 0.08;
-        this._cyl(bw, 0.026, 0.026, 0.115, 10, 'glass', [nx, 2.245, -2.90], [0, 0, 0], { isGlass: true, noEdge: true });
-        this._cyl(bw, 0.012, 0.012, 0.085, 8, 'nixieGlow', [nx, 2.24, -2.90], [0, 0, 0], { noEdge: true });
-      }
-      this._box(bw, 0.16, 0.20, 0.12, 'crateTeal', [-2.16, 2.24, -2.90]);
-      this._box(bw, 0.12, 0.10, 0.10, 'steel', [-2.16, 2.39, -2.90]);
-      this._box(bw, 0.08, 0.025, 0.02, 'screenCyan', [-2.16, 2.395, -2.845]);
-
-      this._box(bw, 0.30, 0.24, 0.03, 'accentMagenta', [0.55, 3.10, -3.38]);
-      this._box(bw, 0.09, 0.11, 0.03, 'accentMagenta', [0.43, 3.25, -3.38], [0, 0, 0.35]);
-      this._box(bw, 0.09, 0.11, 0.03, 'accentMagenta', [0.67, 3.25, -3.38], [0, 0, -0.35]);
-
-      this._box(bw, 0.56, 0.56, 0.04, 'darkMetal', [-2.55, 3.74, -3.01]);
-      addSphere(bw, 0.055, 'nixieGlow', [-2.55, 3.74, -2.96], { noEdge: true });
-      addTorus(bw, 0.22, 0.012, 'screenCyan', [-2.55, 3.74, -2.96], [0.5, 0.4, 0.4], { noEdge: true });
-      addTorus(bw, 0.22, 0.012, 'accentMagenta', [-2.55, 3.74, -2.96], [-0.5, 0.4, -0.6], { noEdge: true });
-      addTorus(bw, 0.22, 0.012, 'bioGreen', [-2.55, 3.74, -2.96], [1.2, -0.3, 0.2], { noEdge: true });
-
-      this._box(bw, 0.62, 0.62, 0.12, 'darkMetal', [2.55, 2.95, -3.00]);
-      this._cyl(bw, 0.24, 0.24, 0.14, 16, 'steel', [2.55, 2.95, -2.98], [Math.PI * 0.5, 0, 0]);
-      for (let b = 0; b < 4; b++) {
-        this._box(bw, 0.38, 0.06, 0.03, 'darkMetal', [2.55, 2.95, -2.90], [0, 0, (b * Math.PI) / 2 + 0.35]);
-      }
-      this._box(bw, 0.68, 0.85, 0.02, 'posterBlueprint', [1.95, 2.15, -3.02]);
-
-      this._cyl(bw, 0.22, 0.24, 0.05, 16, 'brass', [-0.68, 0.99, -3.02]);
-      this._cyl(bw, 0.20, 0.20, 0.03, 14, 'soil', [-0.68, 1.02, -3.02], [0, 0, 0], { noEdge: true });
-      addSphere(bw, 0.08, 'leafMid', [-0.73, 1.04, -3.00], { noEdge: true });
-      addSphere(bw, 0.07, 'leafDark', [-0.61, 1.03, -3.05], { noEdge: true });
-      [[-0.68, 1.07, -3.01], [-0.62, 1.06, -2.97], [-0.74, 1.06, -3.05]].forEach(([mx, my, mz]) => {
-        this._cyl(bw, 0.008, 0.01, 0.045, 6, 'ceramicWhite', [mx, my - 0.015, mz], [0, 0, 0], { noEdge: true });
-        addSphere(bw, 0.022, 'bioGreen', [mx, my + 0.01, mz], { noEdge: true });
-      });
-      const domeGeo = new THREE.SphereGeometry(0.205, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.52);
-      this._addPart(bw, domeGeo, 'glass', [-0.68, 1.015, -3.02], [0, 0, 0], { isGlass: true, noEdge: true });
-
-      this._box(bw, 0.88, 0.16, 0.26, 'woodPlank', [2.15, 1.25, -2.92]);
-      this._box(bw, 0.80, 0.04, 0.20, 'soil', [2.15, 1.32, -2.92], [0, 0, 0], { noEdge: true });
-      for (let s = 0; s < 5; s++) {
-        const sx = 1.83 + s * 0.16;
-        this._cyl(bw, 0.01, 0.01, 0.09, 6, 'leafDark', [sx, 1.37, -2.92], [0, 0, 0], { noEdge: true });
-        addSphere(bw, 0.045, s % 2 === 0 ? 'leafBright' : 'leafMid', [sx, 1.42, -2.92], { noEdge: true });
-      }
-      this._box(bw, 0.86, 0.05, 0.22, 'darkMetal', [2.15, 1.66, -2.92]);
-      this._box(bw, 0.04, 0.34, 0.04, 'steel', [1.74, 1.49, -2.96]);
-      this._box(bw, 0.04, 0.34, 0.04, 'steel', [2.56, 1.49, -2.96]);
-      this._cyl(bw, 0.016, 0.016, 0.78, 8, 'plasmaViolet', [2.15, 1.62, -2.92], [0, 0, Math.PI * 0.5], { noEdge: true });
-
-      this._cyl(fg, 0.075, 0.075, 0.03, 14, 'copper', [0.28, 0.91, -1.78]);
-      this._cyl(fg, 0.062, 0.062, 0.22, 14, 'glass', [0.28, 1.035, -1.78], [0, 0, 0], { isGlass: true, noEdge: true });
-      this._cyl(fg, 0.025, 0.025, 0.16, 10, 'accentMagenta', [0.28, 1.035, -1.78]);
-      this._cyl(fg, 0.075, 0.075, 0.03, 14, 'copper', [0.28, 1.16, -1.78]);
-      this._box(fg, 0.18, 0.09, 0.14, 'crateAmber', [-0.92, 0.94, -1.78], [0, 0.2, 0]);
-      this._cyl(fg, 0.045, 0.042, 0.09, 12, 'crateRed', [0.58, 0.94, -1.84]);
-
-      this._box(qp, 0.42, 0.045, 0.14, 'woodBeam', [0.80, 0.918, -1.96]);
-      for (let d = 0; d < 6; d++) {
-        const dx = 0.64 + d * 0.064;
-        this._cyl(qp, 0.022, 0.024, 0.02, 10, 'brass', [dx, 0.95, -1.96]);
-        this._cyl(qp, 0.019, 0.019, 0.085, 10, 'glass', [dx, 1.00, -1.96], [0, 0, 0], { isGlass: true, noEdge: true });
-        this._cyl(qp, 0.008, 0.008, 0.055, 8, 'nixieGlow', [dx, 0.995, -1.96], [0, 0, 0], { noEdge: true });
-      }
-
-      this._box(qp, 0.34, 0.07, 0.20, 'steel', [0.56, 0.93, -2.28]);
-      this._box(qp, 0.10, 0.10, 0.09, 'darkMetal', [0.46, 1.01, -2.32]);
-      this._box(qp, 0.10, 0.10, 0.09, 'darkMetal', [0.66, 1.01, -2.32]);
-      for (let t = 0; t < 4; t++) {
-        const tx2 = 0.45 + t * 0.072;
-        this._cyl(qp, 0.018, 0.018, 0.075, 10, 'glass', [tx2, 1.00, -2.22], [0, 0, 0], { isGlass: true, noEdge: true });
-        this._cyl(qp, 0.007, 0.007, 0.045, 8, 'nixieGlow', [tx2, 0.995, -2.22], [0, 0, 0], { noEdge: true });
-      }
-
-      this._cyl(qp, 0.055, 0.075, 0.08, 14, 'copper', [-1.56, 0.935, -1.72]);
-      this._cyl(qp, 0.032, 0.065, 0.24, 14, 'glass', [-1.56, 1.095, -1.72], [0, 0, 0], { isGlass: true, noEdge: true });
-      this._cyl(qp, 0.026, 0.032, 0.045, 14, 'copper', [-1.56, 1.235, -1.72]);
-      addSphere(qp, 0.028, 'accentMagenta', [-1.56, 1.03, -1.72], { noEdge: true });
-      addSphere(qp, 0.022, 'nixieGlow', [-1.55, 1.11, -1.71], { noEdge: true });
-      addSphere(qp, 0.018, 'accentMagenta', [-1.57, 1.17, -1.73], { noEdge: true });
-
-      addSphere(qp, 0.042, 'crateAmber', [0.04, 0.935, -1.73], { noEdge: true });
-      addSphere(qp, 0.028, 'crateAmber', [0.04, 0.985, -1.71], { noEdge: true });
-      this._box(qp, 0.028, 0.012, 0.024, 'nixieGlow', [0.04, 0.982, -1.682], [0, 0, 0], { noEdge: true });
-      this._box(qp, 0.048, 0.014, 0.018, 'screenCyan', [0.04, 0.992, -1.692], [0, 0, 0], { noEdge: true });
-
-      this._box(qp, 0.16, 0.03, 0.20, 'darkMetal', [0.82, 0.91, -0.56]);
-      this._box(qp, 0.04, 0.18, 0.04, 'brass', [0.86, 1.01, -0.52], [0.22, 0, 0]);
-      this._cyl(qp, 0.022, 0.022, 0.14, 12, 'brass', [0.80, 1.11, -0.58], [0.35, 0, 0]);
-      this._box(qp, 0.09, 0.015, 0.09, 'steel', [0.80, 0.98, -0.59]);
-      this._box(qp, 0.04, 0.008, 0.02, 'bioGreen', [0.80, 0.992, -0.59], [0, 0, 0], { noEdge: true });
-
-      this._cyl(qp, 0.04, 0.05, 0.05, 10, 'darkMetal', [-0.66, 0.92, -1.76]);
-      this._box(qp, 0.12, 0.09, 0.012, 'crateTeal', [-0.66, 0.99, -1.76], [-0.25, 0.2, 0]);
-      this._box(qp, 0.08, 0.012, 0.015, 'screenCyan', [-0.66, 0.99, -1.752], [-0.25, 0.2, 0], { noEdge: true });
-      this._cyl(qp, 0.042, 0.042, 0.06, 12, 'copper', [-0.79, 0.925, -1.74]);
-
-      this._box(fg, 0.42, 0.22, 0.22, 'crateAmber', [0.35, 0.11, -1.55], [0, -0.25, 0]);
-      this._box(fg, 0.18, 0.04, 0.04, 'steel', [0.35, 0.24, -1.55], [0, -0.25, 0]);
-      tagAction(this._box(fg, 0.24, 0.22, 0.22, 'steel', [-0.95, 0.20, -1.35], [0, 0.35, 0]), 'floorBot');
-      tagAction(this._box(fg, 0.20, 0.15, 0.18, 'darkMetal', [-0.95, 0.40, -1.35], [0, 0.35, 0]), 'floorBot');
-      tagAction(this._cyl(fg, 0.035, 0.035, 0.04, 10, 'screenCyan', [-0.91, 0.41, -1.25], [Math.PI * 0.5, 0, -0.35]), 'floorBot');
-      tagAction(this._cyl(fg, 0.035, 0.035, 0.04, 10, 'screenCyan', [-0.99, 0.41, -1.27], [Math.PI * 0.5, 0, -0.35]), 'floorBot');
-      tagAction(this._cyl(qp, 0.006, 0.006, 0.16, 6, 'steel', [-0.95, 0.55, -1.35]), 'floorBot');
-      tagAction(addSphere(qp, 0.022, 'accentAmber', [-0.95, 0.64, -1.35], { noEdge: true }), 'floorBot');
-
-      const tx = 2.35;
-      const tz = -2.42;
-      this._box(qp, 0.64, 0.05, 0.56, 'darkMetal', [tx, 0.10, tz]);
-      this._box(qp, 0.64, 0.05, 0.56, 'woodPlank', [tx, 0.58, tz]);
-      [[-0.27, -0.23], [0.27, -0.23], [-0.27, 0.23], [0.27, 0.23]].forEach(([dx, dz]) => {
-        this._box(qp, 0.045, 0.50, 0.045, 'steel', [tx + dx, 0.34, tz + dz]);
-        this._cyl(qp, 0.035, 0.035, 0.04, 10, 'rubberDark', [tx + dx, 0.035, tz + dz], [Math.PI * 0.5, 0, 0]);
-      });
-      tagAction(this._box(qp, 0.36, 0.30, 0.34, 'crateRed', [tx, 0.27, tz]), 'teslaCoil');
-      this._cyl(qp, 0.04, 0.05, 0.08, 10, 'ceramicWhite', [tx - 0.12, 0.46, tz]);
-      this._cyl(qp, 0.04, 0.05, 0.08, 10, 'ceramicWhite', [tx + 0.12, 0.46, tz]);
-      tagAction(addTorus(qp, 0.21, 0.018, 'copper', [tx, 0.65, tz], [Math.PI * 0.5, 0, 0]), 'teslaCoil');
-      tagAction(addTorus(qp, 0.17, 0.018, 'copper', [tx, 0.68, tz], [Math.PI * 0.5, 0, 0]), 'teslaCoil');
-      tagAction(this._cyl(qp, 0.075, 0.075, 0.72, 16, 'copper', [tx, 0.98, tz]), 'teslaCoil');
-      tagAction(addTorus(qp, 0.17, 0.055, 'steel', [tx, 1.38, tz], [Math.PI * 0.5, 0, 0]), 'teslaCoil');
-      this._cyl(qp, 0.008, 0.008, 0.36, 8, 'steel', [tx - 0.14, 0.76, tz + 0.20], [0, 0, 0.22]);
-      this._cyl(qp, 0.008, 0.008, 0.36, 8, 'steel', [tx - 0.02, 0.76, tz + 0.20], [0, 0, -0.22]);
-      addCable(qp, [[tx - 0.17, 0.88, tz + 0.20], [tx - 0.11, 0.93, tz + 0.20], [tx - 0.05, 0.91, tz + 0.20], [tx + 0.01, 0.88, tz + 0.20]], 0.009, 'screenCyan');
-
-      this._cyl(fg, 0.07, 0.07, 0.22, 12, 'screenCyan', [-3.46, 2.45, -2.05]);
-      this._cyl(fg, 0.07, 0.07, 0.22, 12, 'accentMagenta', [-3.46, 2.45, -1.82]);
-      this._cyl(fg, 0.08, 0.08, 0.18, 12, 'copper', [-3.46, 2.43, -1.55]);
-      this._box(fg, 0.34, 0.24, 0.38, 'darkMetal', [-3.46, 2.46, -0.92]);
-      this._box(fg, 0.02, 0.14, 0.22, 'screenScope', [-3.28, 2.48, -0.92]);
-      this._box(fg, 0.28, 0.22, 0.42, 'crateTeal', [-3.46, 1.93, -0.82]);
-      this._box(fg, 0.03, 0.08, 0.26, 'accentAmber', [-3.31, 1.94, -0.82]);
-
-      [-1.95, 0.05, 1.55].forEach((vz) => {
-        this._cyl(lw, 0.025, 0.025, 0.12, 8, 'brass', [-3.70, 3.82, vz], [0, 0, Math.PI * 0.5]);
-        addTorus(lw, 0.095, 0.016, 'crateRed', [-3.63, 3.82, vz], [0, Math.PI * 0.5, 0]);
-        this._box(lw, 0.016, 0.18, 0.016, 'crateRed', [-3.63, 3.82, vz]);
-      });
-
-      this._box(fg, 0.56, 0.72, 0.46, 'darkMetal', [2.85, 0.40, 0.95], [0, -0.35, 0]);
-      this._box(fg, 0.44, 0.32, 0.38, 'steel', [2.85, 0.92, 0.95], [0, -0.35, 0]);
-      this._box(fg, 0.02, 0.20, 0.26, 'screenScope', [2.65, 0.94, 0.87], [0, -0.35, 0]);
-      this._cyl(rw, 0.085, 0.085, 0.48, 12, 'crateRed', [3.74, 1.05, 1.18]);
-      this._cyl(rw, 0.03, 0.04, 0.08, 8, 'darkMetal', [3.74, 1.33, 1.18]);
-
-      this._box(qp, 0.32, 0.04, 0.38, 'brass', [3.48, 0.90, -0.40]);
-      this._cyl(qp, 0.09, 0.10, 0.28, 14, 'copper', [3.54, 1.06, -0.48]);
-      this._cyl(qp, 0.055, 0.09, 0.08, 14, 'brass', [3.54, 1.24, -0.48]);
-      this._cyl(qp, 0.035, 0.035, 0.03, 12, 'ceramicWhite', [3.44, 1.14, -0.48], [0, 0, Math.PI * 0.5]);
-      this._cyl(qp, 0.06, 0.075, 0.13, 12, 'glass', [3.38, 0.99, -0.34], [0, 0, 0], { isGlass: true, noEdge: true });
-      this._cyl(qp, 0.055, 0.068, 0.07, 12, 'woodFloor', [3.38, 0.96, -0.34], [0, 0, 0], { noEdge: true });
-      this._cyl(qp, 0.038, 0.035, 0.08, 10, 'ceramicWhite', [3.36, 0.96, -0.18]);
-
-      this._cyl(rw, 0.018, 0.018, 0.72, 8, 'steel', [3.65, 1.90, -2.05], [Math.PI * 0.5, 0, 0]);
-      [[-2.25, 'screenCyan'], [-2.05, 'accentMagenta'], [-1.85, 'crateAmber']].forEach(([sz, mat]) => {
-        this._cyl(rw, 0.12, 0.12, 0.08, 14, 'darkMetal', [3.65, 1.90, sz], [Math.PI * 0.5, 0, 0]);
-        this._cyl(rw, 0.095, 0.095, 0.055, 14, mat, [3.65, 1.90, sz], [Math.PI * 0.5, 0, 0]);
-      });
-
-      this._cyl(cg, 0.025, 0.025, 1.25, 8, 'darkMetal', [-0.95, 3.55, -0.65]);
-      this._box(cg, 0.62, 0.38, 0.05, 'darkMetal', [-0.95, 2.85, -0.65], [0.22, 0.35, 0]);
-      this._box(cg, 0.54, 0.30, 0.02, 'screenScope', [-0.94, 2.845, -0.625], [0.22, 0.35, 0]);
-
-      this._box(lw, 0.06, 0.38, 0.54, 'darkMetal', [-3.79, 2.52, 0.25]);
-      this._cyl(lw, 0.085, 0.085, 0.05, 14, 'copper', [-3.73, 2.55, 0.10], [0, 0, Math.PI * 0.5]);
-      this._cyl(lw, 0.085, 0.085, 0.05, 14, 'copper', [-3.73, 2.55, 0.40], [0, 0, Math.PI * 0.5]);
-      this._cyl(lw, 0.065, 0.065, 0.06, 14, 'screenCyan', [-3.715, 2.55, 0.10], [0, 0, Math.PI * 0.5]);
-      this._cyl(lw, 0.065, 0.065, 0.06, 14, 'accentAmber', [-3.715, 2.55, 0.40], [0, 0, Math.PI * 0.5]);
-
-      this._box(qp, 2.15, 0.008, 1.38, 'rug', [-0.35, 0.022, -1.20], [0, 0.03, 0], { castShadow: false });
-      this._box(qp, 2.45, 0.008, 1.15, 'rug', [-2.25, 0.022, 2.45], [0, 0, 0], { castShadow: false });
-
-      tagAction(this._box(qp, 0.68, 0.92, 0.62, 'crateTeal', [-3.32, 0.46, 2.52]), 'arcade');
-      tagAction(this._box(qp, 0.68, 0.74, 0.46, 'darkMetal', [-3.32, 1.29, 2.60]), 'arcade');
-      this._box(qp, 0.70, 0.14, 0.54, 'darkMetal', [-3.32, 1.72, 2.56]);
-      tagAction(this._box(qp, 0.58, 0.10, 0.02, 'accentMagenta', [-3.32, 1.72, 2.285]), 'arcade');
-      tagAction(this._box(qp, 0.54, 0.44, 0.03, 'screenArcade', [-3.32, 1.32, 2.36], [-0.20, 0, 0]), 'arcade');
-      tagAction(this._box(qp, 0.66, 0.07, 0.24, 'darkMetal', [-3.32, 0.94, 2.24], [0.15, 0, 0]), 'arcade');
-      this._cyl(qp, 0.008, 0.008, 0.07, 6, 'steel', [-3.46, 1.00, 2.24]);
-      addSphere(qp, 0.022, 'crateRed', [-3.46, 1.04, 2.24], { noEdge: true });
-      this._cyl(qp, 0.018, 0.018, 0.02, 8, 'screenCyan', [-3.30, 0.985, 2.24]);
-      this._cyl(qp, 0.018, 0.018, 0.02, 8, 'accentAmber', [-3.22, 0.985, 2.24]);
-      this._cyl(qp, 0.018, 0.018, 0.02, 8, 'accentMagenta', [-3.14, 0.985, 2.24]);
-
-      this._box(qp, 1.65, 0.055, 0.72, 'woodPlank', [-1.95, 0.74, 2.56]);
-      [[-2.70, 2.26], [-2.70, 2.86], [-1.20, 2.26], [-1.20, 2.86]].forEach(([lx, lz]) => {
-        this._box(qp, 0.055, 0.71, 0.055, 'darkMetal', [lx, 0.355, lz]);
-      });
-
-      this._box(qp, 0.44, 0.52, 0.24, 'steel', [-2.42, 1.03, 2.66]);
-      this._cyl(qp, 0.105, 0.105, 0.03, 16, 'brass', [-2.52, 1.15, 2.52], [Math.PI * 0.5, 0, 0]);
-      this._cyl(qp, 0.105, 0.105, 0.03, 16, 'brass', [-2.32, 1.15, 2.52], [Math.PI * 0.5, 0, 0]);
-      this._cyl(qp, 0.065, 0.065, 0.035, 14, 'rubberDark', [-2.52, 1.15, 2.52], [Math.PI * 0.5, 0, 0]);
-      this._cyl(qp, 0.065, 0.065, 0.035, 14, 'rubberDark', [-2.32, 1.15, 2.52], [Math.PI * 0.5, 0, 0]);
-      this._box(qp, 0.12, 0.06, 0.02, 'accentAmber', [-2.49, 0.92, 2.535]);
-      this._box(qp, 0.12, 0.06, 0.02, 'accentAmber', [-2.35, 0.92, 2.535]);
-
-      this._box(qp, 0.56, 0.34, 0.22, 'darkMetal', [-1.78, 0.94, 2.66], [0.18, 0, 0]);
-      for (let r = 0; r < 2; r++) {
-        for (let k = 0; k < 5; k++) {
-          this._cyl(qp, 0.014, 0.014, 0.025, 8, k % 2 === 0 ? 'brass' : 'screenCyan', [-1.96 + k * 0.09, 0.90 + r * 0.10, 2.54 + r * 0.02], [Math.PI * 0.5, 0, 0]);
+        const nixieShelfGrp = makePropGroup('nixie_wall_shelf', 'Nixie Wall Shelf', 2.95, 2.02, -2.90, bw);
+        this._box(nixieShelfGrp, 0.96, 0.045, 0.28, 'woodPlank', [0, 0, 0]);
+        this._box(nixieShelfGrp, 0.04, 0.18, 0.24, 'darkMetal', [-0.37, -0.10, -0.02]);
+        this._box(nixieShelfGrp, 0.04, 0.18, 0.24, 'darkMetal', [0.37, -0.10, -0.02]);
+        this._box(nixieShelfGrp, 0.44, 0.05, 0.13, 'brass', [-0.10, 0.045, 0]);
+        for (let i = 0; i < 5; i++) {
+          const nx = -0.26 + i * 0.08;
+          this._cyl(nixieShelfGrp, 0.026, 0.026, 0.115, 10, 'glass', [nx, 0.125, 0], [0, 0, 0], { isGlass: true, noEdge: true });
+          this._cyl(nixieShelfGrp, 0.012, 0.012, 0.085, 8, 'nixieGlow', [nx, 0.12, 0], [0, 0, 0], { noEdge: true });
         }
+        this._box(nixieShelfGrp, 0.16, 0.20, 0.12, 'crateTeal', [0.29, 0.12, 0]);
+        this._box(nixieShelfGrp, 0.12, 0.10, 0.10, 'steel', [0.29, 0.27, 0]);
+        this._box(nixieShelfGrp, 0.08, 0.025, 0.02, 'screenCyan', [0.29, 0.275, 0.055]);
+
+        this._box(bw, 0.30, 0.24, 0.03, 'accentMagenta', [0.55, 3.10, -3.38]);
+        this._box(bw, 0.09, 0.11, 0.03, 'accentMagenta', [0.43, 3.25, -3.38], [0, 0, 0.35]);
+        this._box(bw, 0.09, 0.11, 0.03, 'accentMagenta', [0.67, 3.25, -3.38], [0, 0, -0.35]);
+
+        const gyroGrp = makePropGroup('wall_gyro_art', 'Kinetic Gyro Art', -2.55, 3.74, -3.01, bw);
+        this._box(gyroGrp, 0.56, 0.56, 0.04, 'darkMetal', [0, 0, 0]);
+        addSphere(gyroGrp, 0.055, 'nixieGlow', [0, 0, 0.05], { noEdge: true });
+        addTorus(gyroGrp, 0.22, 0.012, 'screenCyan', [0, 0, 0.05], [0.5, 0.4, 0.4], { noEdge: true });
+        addTorus(gyroGrp, 0.22, 0.012, 'accentMagenta', [0, 0, 0.05], [-0.5, 0.4, -0.6], { noEdge: true });
+        addTorus(gyroGrp, 0.22, 0.012, 'bioGreen', [0, 0, 0.05], [1.2, -0.3, 0.2], { noEdge: true });
+
+        this._box(bw, 0.62, 0.62, 0.12, 'darkMetal', [2.55, 2.95, -3.00]);
+        this._cyl(bw, 0.24, 0.24, 0.14, 16, 'steel', [2.55, 2.95, -2.98], [Math.PI * 0.5, 0, 0]);
+        const fanBladesGroup = new THREE.Group();
+        fanBladesGroup.position.set(2.55, 2.95, -2.90);
+        for (let b = 0; b < 4; b++) {
+          this._box(fanBladesGroup, 0.38, 0.06, 0.03, 'darkMetal', [0, 0, 0], [0, 0, (b * Math.PI) / 2 + 0.35]);
+        }
+        bw.add(fanBladesGroup);
+        this._exhaustFanBlades = fanBladesGroup;
+        this._exhaustFanSpeed = 2.6;
+
+        this._box(bw, 0.68, 0.85, 0.02, 'posterBlueprint', [1.95, 2.15, -3.02]);
+
+        const terraGrp = makePropGroup('terrarium_dome', 'Bio-Mushroom Terrarium', -0.68, 0.965, -3.02, bw);
+        this._cyl(terraGrp, 0.22, 0.24, 0.05, 16, 'brass', [0, 0.025, 0]);
+        this._cyl(terraGrp, 0.20, 0.20, 0.03, 14, 'soil', [0, 0.055, 0], [0, 0, 0], { noEdge: true });
+        addSphere(terraGrp, 0.08, 'leafMid', [-0.05, 0.075, 0.02], { noEdge: true });
+        addSphere(terraGrp, 0.07, 'leafDark', [0.07, 0.065, -0.03], { noEdge: true });
+        [[0, 0.105, 0.01], [0.06, 0.095, 0.05], [-0.06, 0.095, -0.03]].forEach(([mx, my, mz]) => {
+          this._cyl(terraGrp, 0.008, 0.01, 0.045, 6, 'ceramicWhite', [mx, my - 0.015, mz], [0, 0, 0], { noEdge: true });
+          addSphere(terraGrp, 0.022, 'bioGreen', [mx, my + 0.01, mz], { noEdge: true });
+        });
+        const domeGeo = new THREE.SphereGeometry(0.205, 18, 12, 0, Math.PI * 2, 0, Math.PI * 0.52);
+        this._addPart(terraGrp, domeGeo, 'glass', [0, 0.05, 0], [0, 0, 0], { isGlass: true, noEdge: true });
+
+        const herbGrp = makePropGroup('herb_planter', 'UV Herb Planter', 2.15, 1.17, -2.92, bw);
+        this._box(herbGrp, 0.88, 0.16, 0.26, 'woodPlank', [0, 0.08, 0]);
+        this._box(herbGrp, 0.80, 0.04, 0.20, 'soil', [0, 0.15, 0], [0, 0, 0], { noEdge: true });
+        for (let s = 0; s < 5; s++) {
+          const sx = -0.32 + s * 0.16;
+          this._cyl(herbGrp, 0.01, 0.01, 0.09, 6, 'leafDark', [sx, 0.20, 0], [0, 0, 0], { noEdge: true });
+          addSphere(herbGrp, 0.045, s % 2 === 0 ? 'leafBright' : 'leafMid', [sx, 0.25, 0], { noEdge: true });
+        }
+        this._box(herbGrp, 0.86, 0.05, 0.22, 'darkMetal', [0, 0.49, 0]);
+        this._box(herbGrp, 0.04, 0.34, 0.04, 'steel', [-0.41, 0.32, -0.04]);
+        this._box(herbGrp, 0.04, 0.34, 0.04, 'steel', [0.41, 0.32, -0.04]);
+        this._cyl(herbGrp, 0.016, 0.016, 0.78, 8, 'plasmaViolet', [0, 0.45, 0], [0, 0, Math.PI * 0.5], { noEdge: true });
+
+        const plasmaGrp = makePropGroup('plasma_tube', 'Plasma Tube', 0.28, 0.895, -1.78, fg);
+        this._cyl(plasmaGrp, 0.075, 0.075, 0.03, 14, 'copper', [0, 0.015, 0]);
+        this._cyl(plasmaGrp, 0.062, 0.062, 0.22, 14, 'glass', [0, 0.140, 0], [0, 0, 0], { isGlass: true, noEdge: true });
+        this._cyl(plasmaGrp, 0.025, 0.025, 0.16, 10, 'accentMagenta', [0, 0.140, 0]);
+        this._cyl(plasmaGrp, 0.075, 0.075, 0.03, 14, 'copper', [0, 0.265, 0]);
+
+        this._box(fg, 0.18, 0.09, 0.14, 'crateAmber', [-0.92, 0.94, -1.78], [0, 0.2, 0]);
+        this._cyl(fg, 0.045, 0.042, 0.09, 12, 'crateRed', [0.58, 0.94, -1.84]);
+
+        const nixieGrp = makePropGroup('nixie_dock', 'Nixie Clock Dock', 0.80, 0.895, -1.96, qp);
+        this._box(nixieGrp, 0.42, 0.045, 0.14, 'woodBeam', [0, 0.023, 0]);
+        for (let d = 0; d < 6; d++) {
+          const dx = -0.16 + d * 0.064;
+          this._cyl(nixieGrp, 0.022, 0.024, 0.02, 10, 'brass', [dx, 0.055, 0]);
+          this._cyl(nixieGrp, 0.019, 0.019, 0.085, 10, 'glass', [dx, 0.105, 0], [0, 0, 0], { isGlass: true, noEdge: true });
+          this._cyl(nixieGrp, 0.008, 0.008, 0.055, 8, 'nixieGlow', [dx, 0.100, 0], [0, 0, 0], { noEdge: true });
+        }
+
+        const ampGrp = makePropGroup('tube_amp', 'Vacuum Tube Amp', 0.56, 0.895, -2.28, qp);
+        this._box(ampGrp, 0.34, 0.07, 0.20, 'steel', [0, 0.035, 0]);
+        this._box(ampGrp, 0.10, 0.10, 0.09, 'darkMetal', [-0.10, 0.115, -0.04]);
+        this._box(ampGrp, 0.10, 0.10, 0.09, 'darkMetal', [0.10, 0.115, -0.04]);
+        for (let t = 0; t < 4; t++) {
+          const tx2 = -0.11 + t * 0.072;
+          this._cyl(ampGrp, 0.018, 0.018, 0.075, 10, 'glass', [tx2, 0.105, 0.06], [0, 0, 0], { isGlass: true, noEdge: true });
+          this._cyl(ampGrp, 0.007, 0.007, 0.045, 8, 'nixieGlow', [tx2, 0.100, 0.06], [0, 0, 0], { noEdge: true });
+        }
+
+        const lavaGrp = makePropGroup('lava_lamp', 'Lava Lamp', -1.36, 0.895, -1.76, qp);
+        this._cyl(lavaGrp, 0.055, 0.075, 0.08, 14, 'copper', [0, 0.040, 0]);
+        this._cyl(lavaGrp, 0.032, 0.065, 0.24, 14, 'glass', [0, 0.200, 0], [0, 0, 0], { isGlass: true, noEdge: true });
+        this._cyl(lavaGrp, 0.026, 0.032, 0.045, 14, 'copper', [0, 0.340, 0]);
+        addSphere(lavaGrp, 0.028, 'accentMagenta', [0, 0.135, 0], { noEdge: true });
+        addSphere(lavaGrp, 0.022, 'nixieGlow', [0.01, 0.215, 0.01], { noEdge: true });
+        addSphere(lavaGrp, 0.018, 'accentMagenta', [-0.01, 0.275, -0.01], { noEdge: true });
+
+        const duckGrp = makePropGroup('rubber_duck', 'Rubber Duck', 0.04, 0.895, -1.73, qp);
+        addSphere(duckGrp, 0.042, 'crateAmber', [0, 0.040, 0], { noEdge: true });
+        addSphere(duckGrp, 0.028, 'crateAmber', [0, 0.090, 0.02], { noEdge: true });
+        this._box(duckGrp, 0.028, 0.012, 0.024, 'nixieGlow', [0, 0.087, 0.048], [0, 0, 0], { noEdge: true });
+        this._box(duckGrp, 0.048, 0.014, 0.018, 'screenCyan', [0, 0.097, 0.038], [0, 0, 0], { noEdge: true });
+
+        const phoneGrp = makePropGroup('desk_phone_stand', 'Phone Dock & Copper Cup', -0.66, 0.895, -1.76, qp);
+        this._cyl(phoneGrp, 0.04, 0.05, 0.05, 10, 'darkMetal', [0, 0.025, 0]);
+        this._box(phoneGrp, 0.12, 0.09, 0.012, 'crateTeal', [0, 0.095, 0], [-0.25, 0.2, 0]);
+        this._box(phoneGrp, 0.08, 0.012, 0.015, 'screenCyan', [0, 0.095, 0.008], [-0.25, 0.2, 0], { noEdge: true });
+        this._cyl(phoneGrp, 0.042, 0.042, 0.06, 12, 'copper', [-0.13, 0.03, 0.02]);
+
+        const toolboxGrp = makePropGroup('floor_toolbox', 'Amber Toolbox', 0.35, 0.0, -1.55, fg);
+        toolboxGrp.rotation.y = -0.25;
+        this._box(toolboxGrp, 0.42, 0.22, 0.22, 'crateAmber', [0, 0.11, 0]);
+        this._box(toolboxGrp, 0.18, 0.04, 0.04, 'steel', [0, 0.24, 0]);
+
+        const botGroup = makePropGroup('floor_bot', 'Floor Robot', -0.95, 0.0, -1.35, qp);
+        botGroup.rotation.y = 0.35;
+        tagAction(this._box(botGroup, 0.24, 0.22, 0.22, 'steel', [0, 0.20, 0]), 'floorBot');
+        tagAction(this._box(botGroup, 0.20, 0.15, 0.18, 'darkMetal', [0, 0.40, 0]), 'floorBot');
+        tagAction(this._cyl(botGroup, 0.035, 0.035, 0.04, 10, 'screenCyan', [0.04, 0.41, 0.095], [Math.PI * 0.5, 0, 0]), 'floorBot');
+        tagAction(this._cyl(botGroup, 0.035, 0.035, 0.04, 10, 'screenCyan', [-0.04, 0.41, 0.095], [Math.PI * 0.5, 0, 0]), 'floorBot');
+        tagAction(this._cyl(botGroup, 0.006, 0.006, 0.16, 6, 'steel', [0, 0.55, 0]), 'floorBot');
+        tagAction(addSphere(botGroup, 0.022, 'accentAmber', [0, 0.64, 0], { noEdge: true }), 'floorBot');
+        this._floorBotGroup = botGroup;
+
+        const teslaGrp = makePropGroup('tesla_coil', 'Tesla Coil Cart', 2.35, 0.0, -2.42, qp);
+        this._box(teslaGrp, 0.64, 0.05, 0.56, 'darkMetal', [0, 0.10, 0]);
+        this._box(teslaGrp, 0.64, 0.05, 0.56, 'woodPlank', [0, 0.58, 0]);
+        [[-0.27, -0.23], [0.27, -0.23], [-0.27, 0.23], [0.27, 0.23]].forEach(([dx, dz]) => {
+          this._box(teslaGrp, 0.045, 0.50, 0.045, 'steel', [dx, 0.34, dz]);
+          this._cyl(teslaGrp, 0.035, 0.035, 0.04, 10, 'rubberDark', [dx, 0.035, dz], [Math.PI * 0.5, 0, 0]);
+        });
+        tagAction(this._box(teslaGrp, 0.36, 0.30, 0.34, 'crateRed', [0, 0.27, 0]), 'teslaCoil');
+        this._cyl(teslaGrp, 0.04, 0.05, 0.08, 10, 'ceramicWhite', [-0.12, 0.46, 0]);
+        this._cyl(teslaGrp, 0.04, 0.05, 0.08, 10, 'ceramicWhite', [0.12, 0.46, 0]);
+        tagAction(addTorus(teslaGrp, 0.21, 0.018, 'copper', [0, 0.65, 0], [Math.PI * 0.5, 0, 0]), 'teslaCoil');
+        tagAction(addTorus(teslaGrp, 0.17, 0.018, 'copper', [0, 0.68, 0], [Math.PI * 0.5, 0, 0]), 'teslaCoil');
+        tagAction(this._cyl(teslaGrp, 0.075, 0.075, 0.72, 16, 'copper', [0, 0.98, 0]), 'teslaCoil');
+        tagAction(addTorus(teslaGrp, 0.17, 0.055, 'steel', [0, 1.38, 0], [Math.PI * 0.5, 0, 0]), 'teslaCoil');
+        this._cyl(teslaGrp, 0.008, 0.008, 0.36, 8, 'steel', [-0.14, 0.76, 0.20], [0, 0, 0.22]);
+        this._cyl(teslaGrp, 0.008, 0.008, 0.36, 8, 'steel', [-0.02, 0.76, 0.20], [0, 0, -0.22]);
+        addCable(teslaGrp, [[-0.17, 0.88, 0.20], [-0.11, 0.93, 0.20], [-0.05, 0.91, 0.20], [0.01, 0.88, 0.20]], 0.009, 'screenCyan');
+
+        this._cyl(fg, 0.07, 0.07, 0.22, 12, 'screenCyan', [-3.46, 2.45, -2.05]);
+        this._cyl(fg, 0.07, 0.07, 0.22, 12, 'accentMagenta', [-3.46, 2.45, -1.82]);
+        this._cyl(fg, 0.08, 0.08, 0.18, 12, 'copper', [-3.46, 2.43, -1.55]);
+        this._box(fg, 0.34, 0.24, 0.38, 'darkMetal', [-3.46, 2.46, -0.92]);
+        this._box(fg, 0.02, 0.14, 0.22, 'screenScope', [-3.28, 2.48, -0.92]);
+        this._box(fg, 0.28, 0.22, 0.42, 'crateTeal', [-3.46, 1.93, -0.82]);
+        this._box(fg, 0.03, 0.08, 0.26, 'accentAmber', [-3.31, 1.94, -0.82]);
+
+        [-1.95, 0.05, 1.55].forEach((vz) => {
+          this._cyl(lw, 0.025, 0.025, 0.12, 8, 'brass', [-3.70, 3.82, vz], [0, 0, Math.PI * 0.5]);
+          addTorus(lw, 0.095, 0.016, 'crateRed', [-3.63, 3.82, vz], [0, Math.PI * 0.5, 0]);
+          this._box(lw, 0.016, 0.18, 0.016, 'crateRed', [-3.63, 3.82, vz]);
+        });
+
+        const oscGrp = makePropGroup('oscilloscope_cart', 'Oscilloscope Cart', 3.22, 0.0, 0.62, fg);
+        oscGrp.rotation.y = -0.35;
+        this._box(oscGrp, 0.56, 0.72, 0.46, 'darkMetal', [0, 0.40, 0]);
+        this._box(oscGrp, 0.44, 0.32, 0.38, 'steel', [0, 0.92, 0]);
+        this._box(oscGrp, 0.02, 0.20, 0.26, 'screenScope', [-0.21, 0.94, 0]);
+
+        this._cyl(rw, 0.085, 0.085, 0.48, 12, 'crateRed', [3.74, 1.05, 1.18]);
+        this._cyl(rw, 0.03, 0.04, 0.08, 8, 'darkMetal', [3.74, 1.33, 1.18]);
+
+        const dimmerGrp = makePropGroup('wall_dimmer', 'Wall Dimmer Box', 3.81, 1.66, 1.18, rw);
+        tagAction(this._box(dimmerGrp, 0.08, 0.28, 0.20, 'darkMetal', [0, 0, 0]), 'dimmerSwitch');
+        const dimmerKnob = tagAction(this._cyl(dimmerGrp, 0.042, 0.046, 0.04, 14, 'brass', [-0.06, 0.05, 0], [0, 0, Math.PI * 0.5]), 'dimmerSwitch');
+        this._dimmerKnobMesh = dimmerKnob;
+        tagAction(this._box(dimmerGrp, 0.02, 0.028, 0.08, 'accentAmber', [-0.06, -0.09, 0]), 'dimmerSwitch');
+
+        const samovarGrp = makePropGroup('samovar_set', 'Samovar Tea Set', 3.48, 0.88, -0.40, qp);
+        this._box(samovarGrp, 0.32, 0.04, 0.38, 'brass', [0, 0.02, 0]);
+        this._cyl(samovarGrp, 0.09, 0.10, 0.28, 14, 'copper', [0.06, 0.18, -0.08]);
+        this._cyl(samovarGrp, 0.055, 0.09, 0.08, 14, 'brass', [0.06, 0.36, -0.08]);
+        this._cyl(samovarGrp, 0.035, 0.035, 0.03, 12, 'ceramicWhite', [-0.04, 0.26, -0.08], [0, 0, Math.PI * 0.5]);
+        this._cyl(samovarGrp, 0.06, 0.075, 0.13, 12, 'glass', [-0.10, 0.11, 0.06], [0, 0, 0], { isGlass: true, noEdge: true });
+        this._cyl(samovarGrp, 0.055, 0.068, 0.07, 12, 'woodFloor', [-0.10, 0.08, 0.06], [0, 0, 0], { noEdge: true });
+        this._cyl(samovarGrp, 0.038, 0.035, 0.08, 10, 'ceramicWhite', [-0.12, 0.08, 0.22]);
+
+        const spoolsGrp = makePropGroup('wire_spools', 'Wire Spools Rack', 3.65, 1.90, -2.05, rw);
+        this._cyl(spoolsGrp, 0.018, 0.018, 0.72, 8, 'steel', [0, 0, 0], [Math.PI * 0.5, 0, 0]);
+        [[-0.20, 'screenCyan'], [0, 'accentMagenta'], [0.20, 'crateAmber']].forEach(([dz, mat]) => {
+          this._cyl(spoolsGrp, 0.12, 0.12, 0.08, 14, 'darkMetal', [0, 0, dz], [Math.PI * 0.5, 0, 0]);
+          this._cyl(spoolsGrp, 0.095, 0.095, 0.055, 14, mat, [0, 0, dz], [Math.PI * 0.5, 0, 0]);
+        });
+
+        const ceilMonGrp = makePropGroup('ceiling_monitor', 'Ceiling Scope Monitor', -0.95, 2.85, -0.65, cg);
+        this._cyl(ceilMonGrp, 0.025, 0.025, 1.25, 8, 'darkMetal', [0, 0.70, 0]);
+        this._box(ceilMonGrp, 0.62, 0.38, 0.05, 'darkMetal', [0, 0, 0], [0.22, 0.35, 0]);
+        this._box(ceilMonGrp, 0.54, 0.30, 0.02, 'screenScope', [0.01, -0.005, 0.025], [0.22, 0.35, 0]);
+
+        const gaugeGrp = makePropGroup('left_gauge_cluster', 'Wall Pressure Gauges', -3.79, 2.52, 0.25, lw);
+        this._box(gaugeGrp, 0.06, 0.38, 0.54, 'darkMetal', [0, 0, 0]);
+        this._cyl(gaugeGrp, 0.085, 0.085, 0.05, 14, 'copper', [0.06, 0.03, -0.15], [0, 0, Math.PI * 0.5]);
+        this._cyl(gaugeGrp, 0.085, 0.085, 0.05, 14, 'copper', [0.06, 0.03, 0.15], [0, 0, Math.PI * 0.5]);
+        this._cyl(gaugeGrp, 0.065, 0.065, 0.06, 14, 'screenCyan', [0.075, 0.03, -0.15], [0, 0, Math.PI * 0.5]);
+        this._cyl(gaugeGrp, 0.065, 0.065, 0.06, 14, 'accentAmber', [0.075, 0.03, 0.15], [0, 0, Math.PI * 0.5]);
+
+        this._box(qp, 2.15, 0.008, 1.38, 'rug', [-0.35, 0.022, -1.20], [0, 0.03, 0], { castShadow: false });
+        this._box(qp, 2.45, 0.008, 1.15, 'rug', [-2.25, 0.022, 2.45], [0, 0, 0], { castShadow: false });
+
+        const arcadeGrp = makePropGroup('arcade_cabinet', 'Arcade Cabinet', -3.32, 0.0, 2.52, qp);
+        tagAction(this._box(arcadeGrp, 0.68, 0.92, 0.62, 'crateTeal', [0, 0.46, 0]), 'arcade');
+        tagAction(this._box(arcadeGrp, 0.68, 0.74, 0.46, 'darkMetal', [0, 1.29, 0.08]), 'arcade');
+        this._box(arcadeGrp, 0.70, 0.14, 0.54, 'darkMetal', [0, 1.72, 0.04]);
+        tagAction(this._box(arcadeGrp, 0.58, 0.10, 0.02, 'accentMagenta', [0, 1.72, -0.235]), 'arcade');
+        tagAction(this._box(arcadeGrp, 0.54, 0.44, 0.03, 'screenArcade', [0, 1.32, -0.16], [-0.20, 0, 0]), 'arcade');
+        tagAction(this._box(arcadeGrp, 0.66, 0.07, 0.24, 'darkMetal', [0, 0.94, -0.28], [0.15, 0, 0]), 'arcade');
+        this._cyl(arcadeGrp, 0.008, 0.008, 0.07, 6, 'steel', [-0.14, 1.00, -0.28]);
+        addSphere(arcadeGrp, 0.022, 'crateRed', [-0.14, 1.04, -0.28], { noEdge: true });
+        this._cyl(arcadeGrp, 0.018, 0.018, 0.02, 8, 'screenCyan', [0.02, 0.985, -0.28]);
+        this._cyl(arcadeGrp, 0.018, 0.018, 0.02, 8, 'accentAmber', [0.10, 0.985, -0.28]);
+        this._cyl(arcadeGrp, 0.018, 0.018, 0.02, 8, 'accentMagenta', [0.18, 0.985, -0.28]);
+
+        const synthDeskGrp = makePropGroup('synth_desk', 'Synth & Tape Desk', -1.95, 0.0, 2.56, qp);
+        this._box(synthDeskGrp, 1.65, 0.055, 0.72, 'woodPlank', [0, 0.74, 0]);
+        [[-0.75, -0.30], [-0.75, 0.30], [0.75, -0.30], [0.75, 0.30]].forEach(([lx, lz]) => {
+          this._box(synthDeskGrp, 0.055, 0.71, 0.055, 'darkMetal', [lx, 0.355, lz]);
+        });
+
+        this._box(synthDeskGrp, 0.44, 0.52, 0.24, 'steel', [-0.47, 1.03, 0.10]);
+        this._cyl(synthDeskGrp, 0.105, 0.105, 0.03, 16, 'brass', [-0.57, 1.15, -0.04], [Math.PI * 0.5, 0, 0]);
+        this._cyl(synthDeskGrp, 0.105, 0.105, 0.03, 16, 'brass', [-0.37, 1.15, -0.04], [Math.PI * 0.5, 0, 0]);
+        this._cyl(synthDeskGrp, 0.065, 0.065, 0.035, 14, 'rubberDark', [-0.57, 1.15, -0.04], [Math.PI * 0.5, 0, 0]);
+        this._cyl(synthDeskGrp, 0.065, 0.065, 0.035, 14, 'rubberDark', [-0.37, 1.15, -0.04], [Math.PI * 0.5, 0, 0]);
+        this._box(synthDeskGrp, 0.12, 0.06, 0.02, 'accentAmber', [-0.54, 0.92, -0.025]);
+        this._box(synthDeskGrp, 0.12, 0.06, 0.02, 'accentAmber', [-0.40, 0.92, -0.025]);
+
+        this._box(synthDeskGrp, 0.56, 0.34, 0.22, 'darkMetal', [0.17, 0.94, 0.10], [0.18, 0, 0]);
+        for (let r = 0; r < 2; r++) {
+          for (let k = 0; k < 5; k++) {
+            this._cyl(synthDeskGrp, 0.014, 0.014, 0.025, 8, k % 2 === 0 ? 'brass' : 'screenCyan', [-0.01 + k * 0.09, 0.90 + r * 0.10, -0.02 + r * 0.02], [Math.PI * 0.5, 0, 0]);
+          }
+        }
+        this._box(synthDeskGrp, 0.56, 0.045, 0.22, 'darkMetal', [0.17, 0.79, -0.16]);
+        this._box(synthDeskGrp, 0.50, 0.02, 0.13, 'ceramicWhite', [0.17, 0.818, -0.18]);
+        for (let bk = 0; bk < 8; bk++) {
+          if (bk === 2 || bk === 6) continue;
+          this._box(synthDeskGrp, 0.025, 0.025, 0.08, 'rubberDark', [-0.03 + bk * 0.056, 0.83, -0.14]);
+        }
+
+        this._box(synthDeskGrp, 0.34, 0.30, 0.30, 'ceramicWhite', [0.63, 0.92, 0.06], [0, -0.25, 0]);
+        this._box(synthDeskGrp, 0.26, 0.20, 0.02, 'screenScope', [0.60, 0.93, -0.09], [0, -0.25, 0]);
+        this._box(synthDeskGrp, 0.32, 0.045, 0.32, 'crateAmber', [0.59, 0.79, -0.20], [0, 0.2, 0]);
+        this._cyl(synthDeskGrp, 0.045, 0.032, 0.09, 12, 'ceramicWhite', [0.37, 0.81, -0.26]);
+        this._cyl(synthDeskGrp, 0.004, 0.004, 0.14, 6, 'woodPlank', [0.39, 0.88, -0.26], [0.2, 0, 0.45]);
+
+        const stoolGrp = makePropGroup('synth_stool', 'Synth Stool', -1.85, 0.0, 1.98, qp);
+        this._cyl(stoolGrp, 0.18, 0.18, 0.05, 16, 'crateRed', [0, 0.48, 0]);
+        this._cyl(stoolGrp, 0.03, 0.03, 0.44, 10, 'steel', [0, 0.24, 0]);
+        this._cyl(stoolGrp, 0.20, 0.22, 0.04, 14, 'darkMetal', [0, 0.02, 0]);
+
+        const vinylCrateGrp = makePropGroup('vinyl_crate', 'Vinyl Records Crate', -0.96, 0.0, 2.55, qp);
+        vinylCrateGrp.rotation.y = 0.18;
+        this._box(vinylCrateGrp, 0.36, 0.28, 0.36, 'woodPlank', [0, 0.14, 0]);
+        this._box(vinylCrateGrp, 0.03, 0.26, 0.28, 'crateTeal', [-0.08, 0.24, 0], [0, 0, 0.2]);
+        this._box(vinylCrateGrp, 0.03, 0.26, 0.28, 'accentMagenta', [0.02, 0.24, 0], [0, 0, 0.15]);
+
+        const chalkGrp = makePropGroup('wall_chalkboard', 'Wall Chalkboard', 2.25, 1.75, 3.00, fw);
+        this._box(chalkGrp, 1.38, 0.94, 0.04, 'woodBeam', [0, 0, 0]);
+        this._box(chalkGrp, 1.28, 0.84, 0.02, 'chalkboard', [0, 0, -0.022]);
+        this._box(chalkGrp, 1.32, 0.05, 0.09, 'woodBeam', [0, -0.46, -0.05]);
+        this._cyl(chalkGrp, 0.01, 0.01, 0.08, 6, 'ceramicWhite', [-0.20, -0.43, -0.06], [0, 0, Math.PI * 0.5]);
+        this._cyl(chalkGrp, 0.01, 0.01, 0.07, 6, 'screenCyan', [-0.03, -0.43, -0.06], [0, 0, Math.PI * 0.5]);
+
+        const holoGrp = makePropGroup('hologram_pedestal', 'Hologram Pedestal', 2.16, 0.0, 2.34, qp);
+        tagAction(this._cyl(holoGrp, 0.26, 0.32, 0.10, 8, 'darkMetal', [0, 0.05, 0]), 'hologram');
+        tagAction(this._cyl(holoGrp, 0.16, 0.22, 0.64, 8, 'steel', [0, 0.42, 0]), 'hologram');
+        tagAction(this._cyl(holoGrp, 0.24, 0.18, 0.09, 8, 'darkMetal', [0, 0.78, 0]), 'hologram');
+        tagAction(this._cyl(holoGrp, 0.16, 0.16, 0.025, 16, 'screenCyan', [0, 0.83, 0], [0, 0, 0], { noEdge: true }), 'hologram');
+        addTorus(holoGrp, 0.20, 0.014, 'brass', [0, 0.83, 0], [Math.PI * 0.5, 0, 0]);
+        const holoKnot = new THREE.TorusKnotGeometry(0.15, 0.042, 48, 8, 2, 3);
+        this._holoMesh = tagAction(this._addPart(holoGrp, holoKnot, 'hologram', [0, 1.24, 0], [0.4, 0.6, 0.2], { noEdge: true, castShadow: false }), 'hologram');
+        this._holoRingMesh = addTorus(holoGrp, 0.26, 0.005, 'screenCyan', [0, 1.24, 0], [Math.PI * 0.42, 0.2, 0], { noEdge: true, castShadow: false });
+        this._holoSpinSpeed = 0.55;
       }
-      this._box(qp, 0.56, 0.045, 0.22, 'darkMetal', [-1.78, 0.79, 2.40]);
-      this._box(qp, 0.50, 0.02, 0.13, 'ceramicWhite', [-1.78, 0.818, 2.38]);
-      for (let bk = 0; bk < 8; bk++) {
-        if (bk === 2 || bk === 6) continue;
-        this._box(qp, 0.025, 0.025, 0.08, 'rubberDark', [-1.98 + bk * 0.056, 0.83, 2.42]);
-      }
-
-      this._box(qp, 0.34, 0.30, 0.30, 'ceramicWhite', [-1.32, 0.92, 2.62], [0, -0.25, 0]);
-      this._box(qp, 0.26, 0.20, 0.02, 'screenScope', [-1.35, 0.93, 2.47], [0, -0.25, 0]);
-      this._box(qp, 0.32, 0.045, 0.32, 'crateAmber', [-1.36, 0.79, 2.36], [0, 0.2, 0]);
-      this._cyl(qp, 0.045, 0.032, 0.09, 12, 'ceramicWhite', [-1.58, 0.81, 2.30]);
-      this._cyl(qp, 0.004, 0.004, 0.14, 6, 'woodPlank', [-1.56, 0.88, 2.30], [0.2, 0, 0.45]);
-
-      this._cyl(qp, 0.18, 0.18, 0.05, 16, 'crateRed', [-1.85, 0.48, 1.98]);
-      this._cyl(qp, 0.03, 0.03, 0.44, 10, 'steel', [-1.85, 0.24, 1.98]);
-      this._cyl(qp, 0.20, 0.22, 0.04, 14, 'darkMetal', [-1.85, 0.02, 1.98]);
-      this._box(qp, 0.36, 0.28, 0.36, 'woodPlank', [-0.96, 0.14, 2.55], [0, 0.18, 0]);
-      this._box(qp, 0.03, 0.26, 0.28, 'crateTeal', [-1.04, 0.24, 2.55], [0, 0.18, 0.2]);
-      this._box(qp, 0.03, 0.26, 0.28, 'accentMagenta', [-0.94, 0.24, 2.55], [0, 0.18, 0.15]);
-
-      this._box(fw, 1.38, 0.94, 0.04, 'woodBeam', [2.25, 1.75, 3.00]);
-      this._box(fw, 1.28, 0.84, 0.02, 'chalkboard', [2.25, 1.75, 2.978]);
-      this._box(fw, 1.32, 0.05, 0.09, 'woodBeam', [2.25, 1.29, 2.95]);
-      this._cyl(fw, 0.01, 0.01, 0.08, 6, 'ceramicWhite', [2.05, 1.32, 2.94], [0, 0, Math.PI * 0.5]);
-      this._cyl(fw, 0.01, 0.01, 0.07, 6, 'screenCyan', [2.22, 1.32, 2.94], [0, 0, Math.PI * 0.5]);
-
-      // Holographic Projector Pedestal shifted right to x = 2.16 for clear spiral stair walkway
-      tagAction(this._cyl(qp, 0.26, 0.32, 0.10, 8, 'darkMetal', [2.16, 0.05, 2.34]), 'hologram');
-      tagAction(this._cyl(qp, 0.16, 0.22, 0.64, 8, 'steel', [2.16, 0.42, 2.34]), 'hologram');
-      tagAction(this._cyl(qp, 0.24, 0.18, 0.09, 8, 'darkMetal', [2.16, 0.78, 2.34]), 'hologram');
-      tagAction(this._cyl(qp, 0.16, 0.16, 0.025, 16, 'screenCyan', [2.16, 0.83, 2.34], [0, 0, 0], { noEdge: true }), 'hologram');
-      addTorus(qp, 0.20, 0.014, 'brass', [2.16, 0.83, 2.34], [Math.PI * 0.5, 0, 0]);
-      const holoKnot = new THREE.TorusKnotGeometry(0.15, 0.042, 48, 8, 2, 3);
-      this._holoMesh = tagAction(this._addPart(qp, holoKnot, 'hologram', [2.16, 1.24, 2.34], [0.4, 0.6, 0.2], { noEdge: true, castShadow: false }), 'hologram');
-      addTorus(qp, 0.26, 0.005, 'screenCyan', [2.16, 1.24, 2.34], [Math.PI * 0.42, 0.2, 0], { noEdge: true, castShadow: false });
-    }
   _buildHangingPlant(parentGroup, x, y, z, roofY = null, seed = 1, scale = 1.0, pottedOnly = false) {
       const THREE = this.THREE;
       if (!parentGroup) return;
@@ -1987,12 +2071,15 @@ class CyberpunkWorkshop {
       }
     }
 
-  _buildLuxoLamp(g, bx, by, bz, yaw = -0.58) {
+  _buildLuxoLamp(g, bx, by, bz, yaw = 1.15) {
       const THREE = this.THREE;
       const lampGroup = new THREE.Group();
       lampGroup.name = 'WorkshopLuxoRedLamp';
       lampGroup.position.set(bx, by, bz);
       lampGroup.rotation.y = yaw;
+      lampGroup.userData.isRoomPropRoot = true;
+      lampGroup.userData.roomPropId = 'luxo_lamp';
+      lampGroup.userData.roomPropLabel = 'Articulated Red Luxo Lamp';
 
       const luxoRedMat = new THREE.MeshPhysicalMaterial({
         color: 0xd91c24,
@@ -2011,54 +2098,113 @@ class CyberpunkWorkshop {
       this._materials.luxoBulb = bulbMat;
       this._luxoBulbMat = bulbMat;
 
-      this._cyl(lampGroup, 0.105, 0.125, 0.026, 20, 'luxoRed', [0, 0.013, 0]);
-      this._cyl(lampGroup, 0.072, 0.095, 0.016, 18, 'darkMetal', [0, 0.032, 0]);
-      this._cyl(lampGroup, 0.022, 0.026, 0.042, 12, 'brass', [0, 0.056, 0]);
+      const tagPart = (mesh, partName) => {
+        if (mesh) {
+          mesh.userData.workshopAction = 'luxoLamp';
+          mesh.userData.luxoPart = partName;
+        }
+        return mesh;
+      };
 
+      // Weighted desktop base
+      tagPart(this._cyl(lampGroup, 0.105, 0.125, 0.026, 20, 'luxoRed', [0, 0.013, 0]), 'base');
+      tagPart(this._cyl(lampGroup, 0.072, 0.095, 0.016, 18, 'darkMetal', [0, 0.032, 0]), 'base');
+
+      // Swivel turret at base
+      const swivelGroup = new THREE.Group();
+      swivelGroup.name = 'LuxoSwivel';
+      swivelGroup.position.set(0, 0.040, 0);
+      lampGroup.add(swivelGroup);
+      tagPart(this._cyl(swivelGroup, 0.024, 0.028, 0.038, 14, 'brass', [0, 0.018, 0]), 'base');
+
+      // Shoulder joint + lower parallel-bar arm (local +Z is forward toward desk)
+      const L1 = 0.28;
+      const L2 = 0.27;
       const lowerArm = new THREE.Group();
-      lowerArm.position.set(0, 0.075, 0);
-      lowerArm.rotation.x = -0.32;
-      lampGroup.add(lowerArm);
-      this._box(lowerArm, 0.011, 0.28, 0.014, 'steel', [-0.014, 0.14, 0]);
-      this._box(lowerArm, 0.011, 0.28, 0.014, 'steel', [0.014, 0.14, 0]);
-      this._cyl(lowerArm, 0.008, 0.008, 0.16, 8, 'copper', [0, 0.14, -0.020]);
-      this._cyl(lowerArm, 0.016, 0.016, 0.046, 12, 'brass', [0, 0.28, 0], [0, 0, Math.PI * 0.5]);
+      lowerArm.name = 'LuxoLowerArm';
+      lowerArm.position.set(0, 0.036, 0);
+      swivelGroup.add(lowerArm);
+      tagPart(this._cyl(lowerArm, 0.017, 0.017, 0.048, 12, 'brass', [0, 0, 0], [0, 0, Math.PI * 0.5]), 'lowerArm');
+      tagPart(this._box(lowerArm, 0.011, L1, 0.014, 'steel', [-0.014, L1 * 0.5, 0]), 'lowerArm');
+      tagPart(this._box(lowerArm, 0.011, L1, 0.014, 'steel', [0.014, L1 * 0.5, 0]), 'lowerArm');
+      tagPart(this._cyl(lowerArm, 0.008, 0.008, 0.16, 8, 'copper', [0, L1 * 0.5, -0.020]), 'lowerArm');
 
+      // Elbow joint + upper parallel-bar arm
       const upperArm = new THREE.Group();
-      upperArm.position.set(0, 0.28, 0);
-      upperArm.rotation.x = 1.22;
+      upperArm.name = 'LuxoUpperArm';
+      upperArm.position.set(0, L1, 0);
       lowerArm.add(upperArm);
-      this._box(upperArm, 0.010, 0.27, 0.013, 'steel', [-0.012, 0.135, 0]);
-      this._box(upperArm, 0.010, 0.27, 0.013, 'steel', [0.012, 0.135, 0]);
-      this._cyl(upperArm, 0.007, 0.007, 0.14, 8, 'copper', [0, 0.13, 0.018]);
+      tagPart(this._cyl(upperArm, 0.017, 0.017, 0.048, 12, 'brass', [0, 0, 0], [0, 0, Math.PI * 0.5]), 'upperArm');
+      tagPart(this._box(upperArm, 0.010, L2, 0.013, 'steel', [-0.012, L2 * 0.5, 0]), 'upperArm');
+      tagPart(this._box(upperArm, 0.010, L2, 0.013, 'steel', [0.012, L2 * 0.5, 0]), 'upperArm');
+      tagPart(this._cyl(upperArm, 0.007, 0.007, 0.14, 8, 'copper', [0, L2 * 0.5, 0.018]), 'upperArm');
 
+      // Wrist joint + shade head (open mouth points along local -Y; negative X-rot aims -Y forward toward +Z)
       const head = new THREE.Group();
-      head.position.set(0, 0.27, 0);
-      head.rotation.x = 0.65;
+      head.name = 'LuxoHead';
+      head.position.set(0, L2, 0);
       upperArm.add(head);
 
-      this._cyl(head, 0.022, 0.022, 0.04, 12, 'brass', [0, 0.015, 0]);
-      this._cyl(head, 0.032, 0.048, 0.055, 20, 'luxoRed', [0, -0.025, 0]);
-      this._cyl(head, 0.048, 0.115, 0.105, 24, 'luxoRed', [0, -0.105, 0]);
-      this._cyl(head, 0.042, 0.108, 0.085, 20, 'ceramicWhite', [0, -0.112, 0], [0, 0, 0], { noEdge: true, castShadow: false });
-      this._addPart(head, new THREE.SphereGeometry(0.032, 14, 10), bulbMat, [0, -0.118, 0], [0, 0, 0], { noEdge: true, castShadow: false });
+      tagPart(this._cyl(head, 0.016, 0.016, 0.044, 12, 'brass', [0, 0, 0], [0, 0, Math.PI * 0.5]), 'head');
+      tagPart(this._cyl(head, 0.020, 0.022, 0.036, 12, 'brass', [0, -0.012, 0]), 'head');
+      tagPart(this._cyl(head, 0.032, 0.048, 0.055, 20, 'luxoRed', [0, -0.045, 0]), 'head');
+      tagPart(this._cyl(head, 0.048, 0.115, 0.105, 24, 'luxoRed', [0, -0.125, 0]), 'head');
+      tagPart(this._cyl(head, 0.042, 0.108, 0.085, 20, 'ceramicWhite', [0, -0.132, 0], [0, 0, 0], { noEdge: true, castShadow: false }), 'head');
+      tagPart(this._addPart(head, new THREE.SphereGeometry(0.032, 14, 10), bulbMat, [0, -0.138, 0], [0, 0, 0], { noEdge: true, castShadow: false }), 'head');
 
-      lampGroup.traverse((obj) => {
-        if (obj.isMesh) obj.userData.workshopAction = 'luxoLamp';
-      });
+      // Subtle glowing selection ring indicator around wrist/head
+      const ringGeo = new THREE.TorusGeometry(0.125, 0.0045, 8, 32);
+      const ringMat = new THREE.MeshBasicMaterial({ color: 0xfbbf24, transparent: true, opacity: 0.85, visible: false, toneMapped: false });
+      const selRing = new THREE.Mesh(ringGeo, ringMat);
+      selRing.rotation.x = Math.PI * 0.5;
+      selRing.position.set(0, -0.17, 0);
+      selRing.raycast = () => {};
+      head.add(selRing);
+
       g.add(lampGroup);
 
+      // Mount SpotLight & target inside head so the cone always aims straight out of the shade!
+      let spot = null;
       if (this.scene) {
-        const spot = new THREE.SpotLight(0xffe0b2, 1.35, 3.6, Math.PI * 0.28, 0.55, 1.3);
-        spot.position.set(bx + 0.18, by + 0.44, bz - 0.12);
-        spot.target.position.set(bx + 0.45, by, bz - 0.18);
+        spot = new THREE.SpotLight(0xffe0b2, 1.55, 3.8, Math.PI * 0.30, 0.55, 1.25);
+        spot.position.set(0, -0.08, 0);
+        spot.target.position.set(0, -0.95, 0);
         spot.userData.baseIntensity = spot.intensity;
         spot.userData.isDeskLampLight = true;
-        this.scene.add(spot);
-        this.scene.add(spot.target);
+        head.add(spot);
+        head.add(spot.target);
         this.lights.push(spot, spot.target);
         this._deskLampLight = spot;
       }
+
+      this._luxoRig = {
+        group: lampGroup,
+        swivelGroup,
+        lowerArm,
+        upperArm,
+        head,
+        bulbMat,
+        spot,
+        selRingMat: ringMat,
+        L1,
+        L2,
+        state: {
+          swivel: 0.0,
+          shoulder: -0.36,
+          elbow: 1.22,
+          headPitch: -1.24,
+          headRoll: 0.0
+        },
+        defaults: {
+          swivel: 0.0,
+          shoulder: -0.36,
+          elbow: 1.22,
+          headPitch: -1.24,
+          headRoll: 0.0
+        }
+      };
+
+      this.poseLuxoLamp(this._luxoRig.state);
       this._deskLampOn = true;
       return lampGroup;
     }
@@ -2073,13 +2219,7 @@ class CyberpunkWorkshop {
     }
 
   getGearsTableMount() {
-      return {
-        x: 1.64,
-        y: 0.90,
-        z: 0.46,
-        width: 1.40,
-        depth: 0.90
-      };
+      return this.getGearsMountPoint();
     }
   setIslandTableVisible(visible) {
       if (this._rollingIslandGroup) {
@@ -2106,11 +2246,33 @@ class CyberpunkWorkshop {
     }
 
   update(dtSec = 0.016) {
-      if (this.teslaFX) {
-        this.teslaFX.update(dtSec);
+        if (this.teslaFX) {
+          this.teslaFX.update(dtSec);
+        }
+        if (Array.isArray(this.teacups)) {
+          for (const tc of this.teacups) {
+            tc?.update?.(dtSec);
+          }
+        }
+        if (this._exhaustFanBlades) {
+          this._exhaustFanBlades.rotation.z -= dtSec * (this._exhaustFanSpeed ?? 2.6);
+        }
+        if (this._holoMesh) {
+          const t = performance.now() * 0.001;
+          this._holoMesh.rotation.y += dtSec * (this._holoSpinSpeed ?? 0.55);
+          this._holoMesh.rotation.x += dtSec * 0.22;
+          this._holoMesh.position.y = 1.24 + Math.sin(t * 2.1) * 0.03;
+        }
+        if (this._holoRingMesh) {
+          this._holoRingMesh.rotation.z += dtSec * 0.45;
+        }
+        if (this._floorBotGroup && this._floorBotHop > 0) {
+          this._floorBotHop = Math.max(0, this._floorBotHop - dtSec * 2.2);
+          const phase = Math.sin(this._floorBotHop * Math.PI * 3);
+          this._floorBotGroup.position.y = Math.max(0, phase) * 0.14;
+          this._floorBotGroup.rotation.y = 0.35 + Math.sin(this._floorBotHop * Math.PI * 4) * 0.35;
+        }
       }
-    }
-
   _buildSpiralStaircase(g, cx, cz, yBottom, yTop, radius = 0.84, steps = 13) {
       const THREE = this.THREE;
       this._cyl(g, 0.18, 0.22, 0.16, 12, 'stoneDark', [cx, yBottom + 0.08, cz]);
@@ -2340,6 +2502,360 @@ class CyberpunkWorkshop {
       }
 
       this.setRenderMode(this._renderMode);
+    }
+
+  getDeskDropZones() {
+        return [
+          {
+            name: 'main_workbench',
+            xMin: -1.16,
+            xMax: 0.46,
+            zMin: -2.28,
+            zMax: -1.68,
+            y: 0.895,
+            reserved: [
+              { x: -0.35, z: -1.78, r: 0.24 },
+              { x: -0.30, z: -2.26, r: 0.36 },
+              { x: -0.92, z: -2.14, r: 0.26 },
+              { x: 0.30, z: -2.14, r: 0.22 },
+              { x: 0.28, z: -1.78, r: 0.14 },
+              { x: -0.92, z: -1.78, r: 0.16 },
+              { x: -1.18, z: -1.74, r: 0.15 }
+            ]
+          },
+          {
+            name: 'desk_right_wing',
+            xMin: 0.50,
+            xMax: 1.08,
+            zMin: -1.48,
+            zMax: -0.70,
+            y: 0.895,
+            reserved: [
+              { x: 0.62, z: -1.36, r: 0.14 }
+            ]
+          },
+          {
+            name: 'east_side_bench',
+            xMin: 3.20,
+            xMax: 3.74,
+            zMin: -2.35,
+            zMax: -0.25,
+            y: 0.88,
+            reserved: [
+              { x: 3.48, z: -2.05, r: 0.32 },
+              { x: 3.54, z: -0.48, r: 0.22 },
+              { x: 3.36, z: -0.86, r: 0.15 }
+            ]
+          }
+        ];
+      }
+
+  getGearsMountPoint() {
+            const p = this._gearsPlinthGroup;
+            return {
+              id: 'gears_exhibit_plinth',
+              x: p ? p.position.x : 1.18,
+              y: p ? (0.86 + p.position.y) : 0.86,
+              z: p ? p.position.z : 0.06,
+              rotY: p ? p.rotation.y : -0.62,
+              width: 0.96,
+              depth: 0.96,
+              maxHeight: 0.85
+            };
+          }
+
+  _buildGearsMountPlinth() {
+          const g = this.groups.furniture;
+          if (!g || this._gearsPlinthGroup) return;
+
+          const THREE = this.THREE;
+          const mp = this.getGearsMountPoint();
+          const plinth = new THREE.Group();
+          plinth.name = 'GearsExhibitMountPlinth';
+          plinth.userData.isRoomPropRoot = true;
+          plinth.userData.roomPropId = 'GearsExhibitMountPlinth';
+          plinth.userData.roomPropLabel = 'Hypoid Gears Table & Rig';
+          plinth.position.set(mp.x, 0, mp.z);
+          plinth.rotation.y = mp.rotY;
+
+          g.add(plinth);
+          this._gearsPlinthGroup = plinth;
+          this._rollingIslandGroup = plinth;
+
+          this.resizeGearsPlinth(mp.width, mp.depth);
+        }
+  async buildStudioTeacups(env = null, resolveUrlFn = null) {
+        if (!this.THREE || !this.root) return [];
+
+        if (typeof globalThis.Teacup === 'undefined' && typeof resolveUrlFn === 'function') {
+          const url = resolveUrlFn('teacup/src/Teacup.js');
+          await new Promise((resolve, reject) => {
+            const s = document.createElement('script');
+            s.src = url;
+            s.onload = () => resolve();
+            s.onerror = () => reject(new Error('Could not load ' + url));
+            document.head.appendChild(s);
+          }).catch(() => {});
+        }
+        if (typeof globalThis.Teacup === 'undefined' || typeof globalThis.Teacup.mountInto !== 'function') {
+          return [];
+        }
+
+        if (Array.isArray(this.teacups)) {
+          this.teacups.forEach((tc) => tc?.destroy?.());
+        }
+        this.teacups = [];
+
+        const specs = [
+          {
+            id: 'coffee_maker_cup',
+            title: 'Teacup Factory — Samovar Café Cup',
+            position: [3.36, 0.88, -0.86],
+            rotY: -2.15,
+            scale: 0.095,
+            params: {
+              color: '#b91c1c',
+              cupHeight: 0.92,
+              cupRadius: 0.74,
+              baseRadius: 0.38,
+              wallThickness: 0.055,
+              cupSquareness: 0.05,
+              bulgeHeight: 0.42,
+              bulgeScale: 1.08,
+              handleSize: 0.62,
+              handleAsymmetry: 0.25,
+              handleSquareness: 0.45,
+              hasCoffee: true,
+              coffeeLevel: 0.80,
+              cremaAmount: 0.48,
+              steamEnabled: true,
+              steamIntensity: 0.90,
+              resolution: 18
+            }
+          },
+          {
+            id: 'desk_right_mug',
+            title: 'Teacup Factory — Operator Desk Mug',
+            position: [0.62, 0.895, -1.36],
+            rotY: 0.82,
+            scale: 0.10,
+            params: {
+              color: '#0f766e',
+              cupHeight: 1.24,
+              cupRadius: 0.64,
+              baseRadius: 0.50,
+              wallThickness: 0.065,
+              cupSquareness: 0.58,
+              bulgeHeight: 0.50,
+              bulgeScale: 0.96,
+              handleSize: 0.74,
+              handleStretch: 0.65,
+              handleSquareness: 0.88,
+              sectionSquareness: 0.78,
+              hasCoffee: true,
+              coffeeLevel: 0.74,
+              cremaAmount: 0.32,
+              steamEnabled: true,
+              steamIntensity: 0.75,
+              resolution: 18
+            }
+          },
+          {
+            id: 'workbench_left_cup',
+            title: 'Teacup Factory — Workbench Espresso Cup',
+            position: [-1.18, 0.895, -1.74],
+            rotY: 2.38,
+            scale: 0.088,
+            params: {
+              color: '#d97706',
+              cupHeight: 0.82,
+              cupRadius: 0.70,
+              baseRadius: 0.54,
+              wallThickness: 0.06,
+              cupSquareness: 0.28,
+              bulgeHeight: 0.35,
+              bulgeScale: 1.03,
+              handleSize: 0.56,
+              handleStretch: 0.75,
+              handleAngle: 8.0,
+              hasCoffee: true,
+              coffeeLevel: 0.84,
+              cremaAmount: 0.56,
+              steamEnabled: true,
+              steamIntensity: 0.82,
+              resolution: 18
+            }
+          },
+          {
+            id: 'synth_desk_mug',
+            title: 'Teacup Factory — Synth Desk Mug',
+            position: [-2.60, 0.768, 2.32],
+            rotY: -0.95,
+            scale: 0.095,
+            params: {
+              color: '#2563eb',
+              cupHeight: 1.08,
+              cupRadius: 0.78,
+              baseRadius: 0.42,
+              wallThickness: 0.06,
+              cupSquareness: 0.0,
+              bulgeHeight: 0.65,
+              bulgeScale: 0.92,
+              handleSize: 0.68,
+              handleAngle: 12.0,
+              handleAsymmetry: -0.15,
+              hasCoffee: true,
+              coffeeLevel: 0.68,
+              cremaAmount: 0.26,
+              steamEnabled: true,
+              steamIntensity: 0.58,
+              resolution: 18
+            }
+          }
+        ];
+
+        for (const sp of specs) {
+          const tc = globalThis.Teacup.mountInto(this.THREE, this.root, {
+            ...sp,
+            env
+          });
+          this.teacups.push(tc);
+        }
+
+        return this.teacups;
+      }
+
+  getMountSockets() {
+      return {
+        gears_front: { label: 'Beside Gears Table', pos: [1.68, 0.0, 0.82], rotY: -0.68, useStand: true, defaultTarget: 'gears' },
+        desk_right_wing: { label: 'Desk Right Wing (Beside Gears)', pos: [0.80, 0.895, -1.12], rotY: -0.42, useStand: false, defaultTarget: 'gears' },
+        console_stand: { label: 'Swap P&P Control Panel', pos: [-1.12, 0.0, 1.32], rotY: 0.46, useStand: true, defaultTarget: 'machine' },
+        operator_desk: { label: 'Operator Desk Surface', pos: [0.16, 0.895, -1.78], rotY: 0.0, useStand: false, defaultTarget: 'lights' },
+        synth_desk: { label: 'Synth Desk (Back Left)', pos: [-2.25, 0.768, 2.34], rotY: 0.15, useStand: false, defaultTarget: 'view' },
+        teacup_cafe_station: { label: 'Café Bench (Beside Teacup)', pos: [3.32, 0.88, -1.24], rotY: -1.57, useStand: false, defaultTarget: 'teacup' },
+        dj_floor_station: { label: 'DJ Floor Station (Open Aisle)', pos: [-0.65, 0.0, -0.10], rotY: -0.45, useStand: true, defaultTarget: 'lights' },
+        gears_plinth: { label: 'Circular Gears Table', pos: [1.18, 0.86, 0.06], rotY: -0.62, useStand: false, defaultTarget: 'gears' },
+        floor_stage_center: { label: 'Center Floor Stage (Human Model)', pos: [0.25, 0.0, 0.25], rotY: -0.25, useStand: false, defaultTarget: 'machine' }
+      };
+    }
+  _buildCenterStageMarker() {
+      const g = this.groups.floor;
+      if (!g) return;
+      const cx = 0.25;
+      const cz = 0.25;
+      this._cyl(g, 0.44, 0.46, 0.012, 28, 'darkMetal', [cx, 0.006, cz], [0, 0, 0], { castShadow: false });
+      this._cyl(g, 0.39, 0.39, 0.015, 28, 'slateMat' in this._materials ? 'slateMat' : 'concrete', [cx, 0.008, cz], [0, 0, 0], { castShadow: false });
+      this._addPart(
+        g,
+        new this.THREE.TorusGeometry(0.41, 0.006, 8, 36),
+        'screenCyan',
+        [cx, 0.014, cz],
+        [Math.PI * 0.5, 0, 0],
+        { noEdge: true, castShadow: false }
+      );
+    }
+
+  resizeGearsPlinth(width, depth) {
+        if (!this._gearsPlinthGroup || !this.THREE) return;
+        const plinth = this._gearsPlinthGroup;
+        const mp = this.getGearsMountPoint();
+        const deckY = mp.y;
+        const r = Math.max(0.45, Math.min(0.64, 0.5 * Math.max(Number(width) || mp.width, Number(depth) || mp.depth)));
+
+        while (plinth.children.length > 0) {
+          const child = plinth.children[0];
+          plinth.remove(child);
+          child.traverse((n) => {
+            if (n.geometry) n.geometry.dispose();
+          });
+        }
+        this.meshes = this.meshes.filter((m) => !m.userData || !m.userData.isGearsPlinth);
+        this.edgeLines = this.edgeLines.filter((l) => !l.userData || !l.userData.isGearsPlinth);
+
+        const tagPlinth = (obj) => {
+          obj.userData.isGearsPlinth = true;
+          obj.traverse((n) => { n.userData.isGearsPlinth = true; });
+          return obj;
+        };
+
+        // Circular Peninsula Extension at the front end of the desk's right wing (no blocking aisle table!)
+        tagPlinth(this._cyl(plinth, r + 0.025, r + 0.015, 0.055, 36, 'woodBeam', [0, deckY - 0.0275, 0]));
+        tagPlinth(this._cyl(plinth, r - 0.01, r - 0.01, 0.018, 36, 'woodPlank', [0, deckY - 0.004, 0]));
+        tagPlinth(this._cyl(plinth, r - 0.065, r - 0.065, 0.010, 36, 'stoneDark', [0, deckY + 0.001, 0]));
+        tagPlinth(this._addPart(
+          plinth,
+          new this.THREE.TorusGeometry(r + 0.022, 0.008, 8, 40),
+          'brass',
+          [0, deckY - 0.028, 0],
+          [Math.PI * 0.5, 0, 0],
+          { noEdge: true }
+        ));
+
+        // Single sleek central turned pedestal column & weighted foot supporting the circular deck end
+        tagPlinth(this._cyl(plinth, 0.055, 0.075, deckY - 0.07, 16, 'darkMetal', [0, (deckY - 0.07) * 0.5 + 0.02, 0]));
+        tagPlinth(this._cyl(plinth, 0.22, 0.25, 0.04, 24, 'darkMetal', [0, 0.02, 0]));
+        tagPlinth(this._cyl(plinth, 0.095, 0.11, 0.035, 16, 'brass', [0, 0.055, 0]));
+
+        this.setRenderMode(this._renderMode);
+      }
+
+  poseLuxoLamp(patch = {}) {
+      const rig = this._luxoRig;
+      if (!rig) return null;
+      const s = rig.state;
+      if (patch.swivel !== undefined) s.swivel = Math.max(-Math.PI, Math.min(Math.PI, Number(patch.swivel)));
+      if (patch.shoulder !== undefined) s.shoulder = Math.max(-1.15, Math.min(1.05, Number(patch.shoulder)));
+      if (patch.elbow !== undefined) s.elbow = Math.max(0.22, Math.min(2.35, Number(patch.elbow)));
+      if (patch.headPitch !== undefined) s.headPitch = Math.max(-2.45, Math.min(0.65, Number(patch.headPitch)));
+      if (patch.headRoll !== undefined) s.headRoll = Math.max(-0.85, Math.min(0.85, Number(patch.headRoll)));
+
+      rig.swivelGroup.rotation.y = s.swivel;
+      rig.lowerArm.rotation.x = s.shoulder;
+      rig.upperArm.rotation.x = s.elbow;
+      rig.head.rotation.set(s.headPitch, 0, s.headRoll, 'XZY');
+      rig.group.updateMatrixWorld(true);
+      return { ...s };
+    }
+
+  solveLuxoIK(worldTarget, opts = {}) {
+      const rig = this._luxoRig;
+      const THREE = this.THREE;
+      if (!rig || !THREE || !worldTarget) return null;
+
+      rig.group.updateMatrixWorld(true);
+      const localPt = rig.group.worldToLocal(worldTarget.clone());
+
+      // Swivel angle faces local (lx, lz) along swivelGroup's +Z forward axis
+      const horiz = Math.hypot(localPt.x, localPt.z);
+      let swivel = rig.state.swivel;
+      if (horiz > 0.03) {
+        swivel = Math.atan2(localPt.x, localPt.z);
+      }
+
+      // 2D IK in the swivel arm plane (r forward along +Z, y up from shoulder pivot at y=0.076)
+      const rRaw = Math.max(0.05, horiz);
+      const yRaw = Math.max(-0.04, localPt.y - 0.076);
+      const L1 = rig.L1;
+      const L2 = rig.L2;
+      const maxReach = L1 + L2 - 0.025;
+      const minReach = 0.11;
+      const d = Math.max(minReach, Math.min(maxReach, Math.hypot(rRaw, yRaw)));
+
+      const scale = d / Math.max(1e-5, Math.hypot(rRaw, yRaw));
+      const r = rRaw * scale;
+      const y = yRaw * scale;
+
+      const cosElbow = Math.max(-0.98, Math.min(0.98, (d * d - L1 * L1 - L2 * L2) / (2 * L1 * L2)));
+      const elbow = Math.acos(cosElbow); // > 0 bends upper arm forward over desk
+      const alpha = Math.atan2(L2 * Math.sin(elbow), L1 + L2 * Math.cos(elbow));
+      const baseAngle = Math.atan2(r, y); // measured from +Y toward +Z (matches rotation.x)
+      const shoulder = baseAngle - alpha;
+
+      // Keep shade aimed downward and gently forward onto the workbench unless locked
+      const desiredGlobalTilt = opts.desiredGlobalTilt !== undefined ? opts.desiredGlobalTilt : -0.38;
+      const headPitch = desiredGlobalTilt - (shoulder + elbow);
+
+      return this.poseLuxoLamp({ swivel, shoulder, elbow, headPitch });
     }
 }
 
