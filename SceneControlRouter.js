@@ -422,6 +422,16 @@ class SceneControlRouter {
       const anchors = new Map();
       let lastAnchorChain = null;
 
+      const COL = {
+        shoulder: '#ff5f56',
+        elbow:    '#fbbf24',
+        wrist:    '#3fb950',
+        fingers:  '#00f2fe',
+        thumb:    '#f472b6',
+        turntable:'#c084fc',
+        blue:     '#58a6ff'
+      };
+
       const resolveGroup = (jointName) => {
         if (!jointName) return { kind: 'arm', side: 'right', joint: 'rightShoulder' };
         if (jointName.startsWith('left') && (jointName.endsWith('Shoulder') || jointName.endsWith('Elbow') || jointName.endsWith('Wrist'))) {
@@ -468,6 +478,14 @@ class SceneControlRouter {
         onFeedback?.(`🦾 ${jName}.${axisKey}: ${Math.round(next)}°`);
       };
 
+      const rotateHumanTurntable = (human, deltaRad, speed) => {
+        const curY = human.transformOptions?.orientation?.y || 0;
+        const nextY = curY - deltaRad * 55 * speed;
+        human.setTransform({ orientation: { y: nextY } });
+        human.gizmo?.refresh?.();
+        onFeedback?.(`🔄 Turntable Yaw: ${Math.round(((nextY % 360) + 360) % 360)}°`);
+      };
+
       return {
         id: 'human',
         resetSmartAnchors() {
@@ -485,6 +503,8 @@ class SceneControlRouter {
           }
 
           const activeMeta = globalThis.HumanPresets?.JOINT_LIMITS?.[grp.joint];
+          const activePlane = human.gizmo?.activeAxisKey || activeMeta?.axes?.[0]?.key || 'flex';
+          const planeTag = activePlane ? ` • ${activePlane.toUpperCase()}` : '';
           const ax0 = activeMeta?.axes?.[0]?.key || 'flex';
           const ax1 = activeMeta?.axes?.[1]?.key || ax0;
           const ax2 = activeMeta?.axes?.[2]?.key || ax1;
@@ -504,35 +524,35 @@ class SceneControlRouter {
               : [];
 
             return {
-              label: `${s === 'left' ? 'Left' : 'Right'} Arm + Hand (${activeMeta?.label || grp.joint})`,
+              label: `${s === 'left' ? 'Left' : 'Right'} Arm + Hand (${activeMeta?.label || grp.joint}${planeTag})`,
               items: [
-                { id: 'enc1',       label: `Enc1 → ${grp.joint} ${ax0}`,      color: '#ff5f56' },
-                { id: 'encLoad',    label: `EncL → ${grp.joint} ${ax1}`,      color: '#3fb950' },
-                { id: 'enc2',       label: `Enc2 → ${grp.joint} ${ax2}`,      color: '#58a6ff' },
-                { id: 'jog',        label: `Jog → ${cap} Elbow / Twist`,      color: '#00f2fe' },
-                { id: 'gainA',      label: `${cap} Shldr Flex`,               color: '#38bdf8' },
-                { id: 'hiA',        label: `${cap} Shldr Abduct`,             color: '#38bdf8' },
-                { id: 'midA',       label: `${cap} Shldr Twist`,              color: '#38bdf8' },
-                { id: 'lowA',       label: `${cap} Elbow Flex`,               color: '#38bdf8' },
-                { id: 'gainB',      label: `${cap} Wrist Flex`,               color: '#a78bfa' },
-                { id: 'hiB',        label: `${cap} Forearm Twist`,            color: '#a78bfa' },
-                { id: 'midB',       label: `${cap} Wrist Deviate`,            color: '#a78bfa' },
-                { id: 'lowB',       label: `${cap} Thumb Opp`,                color: '#a78bfa' },
-                { id: 'faderA',     label: `${cap} 4-Finger Curl`,            color: '#00f2fe' },
-                { id: 'faderB',     label: `${cap} Finger Spread`,            color: '#fbbf24' },
-                { id: 'crossfader', label: `${cap} Thumb Curl`,               color: '#f472b6' },
-                { id: 'pflA',       label: `Select ${cap} Shldr`,             color: '#38bdf8' },
-                { id: 'pflB',       label: `Select ${cap} Elbow`,             color: '#38bdf8' },
-                { id: 'fx1',        label: `Select ${cap} Wrist`,             color: '#f59e0b' },
-                { id: 'fx2',        label: `Cycle Hand Pose`,                 color: '#06b6d4' },
-                { id: 'play',       label: `Mirror Arm L↔R`,                  color: '#84cc16' },
-                { id: 'cue',        label: `Zero ${cap} Arm`,                 color: '#ef4444' },
+                { id: 'enc1',       label: `Enc1 → ${grp.joint} ${ax0}`,   color: COL.shoulder },
+                { id: 'encLoad',    label: `EncL → ${grp.joint} ${ax1}`,   color: COL.wrist },
+                { id: 'enc2',       label: `Enc2 → ${grp.joint} ${ax2}`,   color: COL.blue },
+                { id: 'jog',        label: `Jog → Turntable Body Yaw`,     color: COL.turntable },
+                { id: 'gainA',      label: `${cap} Shldr Flex`,            color: COL.shoulder },
+                { id: 'hiA',        label: `${cap} Shldr Abduct`,          color: COL.shoulder },
+                { id: 'midA',       label: `${cap} Shldr Twist`,           color: COL.shoulder },
+                { id: 'lowA',       label: `${cap} Elbow Flex`,            color: COL.elbow },
+                { id: 'gainB',      label: `${cap} Wrist Flex`,            color: COL.wrist },
+                { id: 'hiB',        label: `${cap} Forearm Twist`,         color: COL.elbow },
+                { id: 'midB',       label: `${cap} Wrist Deviate`,         color: COL.wrist },
+                { id: 'lowB',       label: `${cap} Thumb Opp`,             color: COL.thumb },
+                { id: 'faderA',     label: `${cap} 4-Finger Curl`,         color: COL.fingers },
+                { id: 'faderB',     label: `${cap} Finger Spread`,         color: COL.fingers },
+                { id: 'crossfader', label: `${cap} Thumb Curl`,            color: COL.thumb },
+                { id: 'pflA',       label: `Focus ${cap} Shldr`,           color: COL.shoulder },
+                { id: 'pflB',       label: `Focus ${cap} Elbow`,           color: COL.elbow },
+                { id: 'fx1',        label: `Focus ${cap} Wrist`,           color: COL.wrist },
+                { id: 'fx2',        label: `Cycle Hand Pose`,              color: COL.fingers },
+                { id: 'play',       label: `Mirror Arm L↔R`,               color: '#84cc16' },
+                { id: 'cue',        label: `Zero ${cap} Arm`,              color: '#ef4444' },
               ],
               bindings: {
                 enc1:    { delta: (d, spd) => stepJointAxis(human, grp.joint, ax0, d, spd, 32) },
                 encLoad: { delta: (d, spd) => stepJointAxis(human, grp.joint, ax1, d, spd, 32) },
                 enc2:    { delta: (d, spd) => stepJointAxis(human, grp.joint, ax2, d, spd, 32) },
-                jog:     { delta: (d, spd) => stepJointAxis(human, grp.joint === sh ? sh : el, 'flex', d, spd, 36) },
+                jog:     { delta: (d, spd) => rotateHumanTurntable(human, d, spd) },
 
                 gainA: { get: () => getJointAxisNorm(human, sh, 'flex'),   set: (v) => setJointAxisNorm(human, 'gainA', sh, 'flex', v) },
                 hiA:   { get: () => getJointAxisNorm(human, sh, 'abduct'), set: (v) => setJointAxisNorm(human, 'hiA',   sh, 'abduct', v) },
@@ -547,7 +567,7 @@ class SceneControlRouter {
                   set: (v) => {
                     const smart = SceneControlRouter.applySmartSlider(anchors, 'lowB', v, getHand().thumbOpposition ?? 0.32);
                     human.setHandOptions({ thumbOpposition: smart }, s);
-                    onFeedback?.(`✋ ${cap} Thumb Opposition: ${Math.round(smart * 100)}%`);
+                    onFeedback?.(`👍 ${cap} Thumb Opposition: ${Math.round(smart * 100)}%`);
                   }
                 },
 
@@ -633,32 +653,32 @@ class SceneControlRouter {
             const cap = s === 'left' ? 'L' : 'R';
 
             return {
-              label: `${s === 'left' ? 'Left' : 'Right'} Leg (${activeMeta?.label || grp.joint})`,
+              label: `${s === 'left' ? 'Left' : 'Right'} Leg (${activeMeta?.label || grp.joint}${planeTag})`,
               items: [
-                { id: 'enc1',       label: `Enc1 → ${grp.joint} ${ax0}`, color: '#ff5f56' },
-                { id: 'encLoad',    label: `EncL → ${grp.joint} ${ax1}`, color: '#3fb950' },
-                { id: 'enc2',       label: `Enc2 → ${grp.joint} ${ax2}`, color: '#58a6ff' },
-                { id: 'jog',        label: `Jog → ${cap} Knee Flex`,     color: '#00f2fe' },
-                { id: 'gainA',      label: `${cap} Hip Flex`,            color: '#38bdf8' },
-                { id: 'hiA',        label: `${cap} Hip Abduct`,          color: '#38bdf8' },
-                { id: 'midA',       label: `${cap} Hip Twist`,           color: '#38bdf8' },
-                { id: 'lowA',       label: `${cap} Knee Flex`,           color: '#38bdf8' },
-                { id: 'gainB',      label: `${cap} Ankle Flex`,          color: '#a78bfa' },
-                { id: 'hiB',        label: `${cap} Ankle Roll`,          color: '#a78bfa' },
-                { id: 'midB',       label: `${cap} Ankle Twist`,         color: '#a78bfa' },
-                { id: 'faderA',     label: `${cap} Hip Flex`,            color: '#00f2fe' },
-                { id: 'faderB',     label: `${cap} Knee Flex`,           color: '#fbbf24' },
-                { id: 'crossfader', label: `${cap} Ankle Flex`,          color: '#f472b6' },
-                { id: 'pflA',       label: `Select ${cap} Hip`,          color: '#38bdf8' },
-                { id: 'pflB',       label: `Select ${cap} Knee`,         color: '#38bdf8' },
-                { id: 'fx1',        label: `Select ${cap} Ankle`,        color: '#f59e0b' },
+                { id: 'enc1',       label: `Enc1 → ${grp.joint} ${ax0}`, color: COL.shoulder },
+                { id: 'encLoad',    label: `EncL → ${grp.joint} ${ax1}`, color: COL.wrist },
+                { id: 'enc2',       label: `Enc2 → ${grp.joint} ${ax2}`, color: COL.blue },
+                { id: 'jog',        label: `Jog → Turntable Body Yaw`,   color: COL.turntable },
+                { id: 'gainA',      label: `${cap} Hip Flex`,            color: COL.shoulder },
+                { id: 'hiA',        label: `${cap} Hip Abduct`,          color: COL.shoulder },
+                { id: 'midA',       label: `${cap} Hip Twist`,           color: COL.shoulder },
+                { id: 'lowA',       label: `${cap} Knee Flex`,           color: COL.elbow },
+                { id: 'gainB',      label: `${cap} Ankle Flex`,          color: COL.wrist },
+                { id: 'hiB',        label: `${cap} Ankle Roll`,          color: COL.wrist },
+                { id: 'midB',       label: `${cap} Ankle Twist`,         color: COL.wrist },
+                { id: 'faderA',     label: `${cap} Hip Flex`,            color: COL.shoulder },
+                { id: 'faderB',     label: `${cap} Knee Flex`,           color: COL.elbow },
+                { id: 'crossfader', label: `${cap} Ankle Flex`,          color: COL.wrist },
+                { id: 'pflA',       label: `Focus ${cap} Hip`,           color: COL.shoulder },
+                { id: 'pflB',       label: `Focus ${cap} Knee`,          color: COL.elbow },
+                { id: 'fx1',        label: `Focus ${cap} Ankle`,         color: COL.wrist },
                 { id: 'cue',        label: `Zero ${cap} Leg`,            color: '#ef4444' },
               ],
               bindings: {
                 enc1:    { delta: (d, spd) => stepJointAxis(human, grp.joint, ax0, d, spd, 32) },
                 encLoad: { delta: (d, spd) => stepJointAxis(human, grp.joint, ax1, d, spd, 32) },
                 enc2:    { delta: (d, spd) => stepJointAxis(human, grp.joint, ax2, d, spd, 32) },
-                jog:     { delta: (d, spd) => stepJointAxis(human, knee, 'flex', d, spd, 36) },
+                jog:     { delta: (d, spd) => rotateHumanTurntable(human, d, spd) },
                 gainA:   { get: () => getJointAxisNorm(human, hip, 'flex'),   set: (v) => setJointAxisNorm(human, 'gainA', hip, 'flex', v) },
                 hiA:     { get: () => getJointAxisNorm(human, hip, 'abduct'), set: (v) => setJointAxisNorm(human, 'hiA',   hip, 'abduct', v) },
                 midA:    { get: () => getJointAxisNorm(human, hip, 'twist'),  set: (v) => setJointAxisNorm(human, 'midA',  hip, 'twist', v) },
@@ -691,31 +711,31 @@ class SceneControlRouter {
 
           const spineChain = ['pelvis', 'lumbar', 'thorax', 'neck', 'head'];
           return {
-            label: `Spine & Head (${activeMeta?.label || grp.joint})`,
+            label: `Spine & Head (${activeMeta?.label || grp.joint}${planeTag})`,
             items: [
-              { id: 'enc1',       label: `Enc1 → ${grp.joint} Pitch`, color: '#ff5f56' },
-              { id: 'encLoad',    label: `EncL → ${grp.joint} Yaw`,   color: '#3fb950' },
-              { id: 'enc2',       label: `Enc2 → ${grp.joint} Roll`,  color: '#58a6ff' },
-              { id: 'jog',        label: `Jog → ${grp.joint} Yaw`,    color: '#00f2fe' },
-              { id: 'gainA',      label: `Pelvis Pitch`,              color: '#38bdf8' },
-              { id: 'hiA',        label: `Lumbar Flex`,               color: '#38bdf8' },
-              { id: 'midA',       label: `Thorax Flex`,               color: '#38bdf8' },
-              { id: 'lowA',       label: `Head Nod`,                  color: '#38bdf8' },
-              { id: 'gainB',      label: `Pelvis Yaw`,                color: '#a78bfa' },
-              { id: 'hiB',        label: `Thorax Twist`,              color: '#a78bfa' },
-              { id: 'midB',       label: `Neck Turn`,                 color: '#a78bfa' },
-              { id: 'lowB',       label: `Head Turn`,                 color: '#a78bfa' },
-              { id: 'faderA',     label: `${grp.joint} Pitch`,        color: '#00f2fe' },
-              { id: 'faderB',     label: `${grp.joint} Roll`,         color: '#fbbf24' },
-              { id: 'crossfader', label: `${grp.joint} Yaw`,          color: '#f472b6' },
-              { id: 'pflA',       label: `Cycle Spine Joint`,         color: '#38bdf8' },
+              { id: 'enc1',       label: `Enc1 → ${grp.joint} Pitch`, color: COL.shoulder },
+              { id: 'encLoad',    label: `EncL → ${grp.joint} Yaw`,   color: COL.wrist },
+              { id: 'enc2',       label: `Enc2 → ${grp.joint} Roll`,  color: COL.blue },
+              { id: 'jog',        label: `Jog → Turntable Body Yaw`,  color: COL.turntable },
+              { id: 'gainA',      label: `Pelvis Pitch`,              color: COL.shoulder },
+              { id: 'hiA',        label: `Lumbar Flex`,               color: COL.elbow },
+              { id: 'midA',       label: `Thorax Flex`,               color: COL.wrist },
+              { id: 'lowA',       label: `Head Nod`,                  color: COL.fingers },
+              { id: 'gainB',      label: `Pelvis Yaw`,                color: COL.shoulder },
+              { id: 'hiB',        label: `Thorax Twist`,              color: COL.wrist },
+              { id: 'midB',       label: `Neck Turn`,                 color: COL.thumb },
+              { id: 'lowB',       label: `Head Turn`,                 color: COL.fingers },
+              { id: 'faderA',     label: `${grp.joint} Pitch`,        color: COL.shoulder },
+              { id: 'faderB',     label: `${grp.joint} Roll`,         color: COL.elbow },
+              { id: 'crossfader', label: `${grp.joint} Yaw`,          color: COL.wrist },
+              { id: 'pflA',       label: `Cycle Spine Joint`,         color: COL.fingers },
               { id: 'cue',        label: `Zero Spine`,                color: '#ef4444' },
             ],
             bindings: {
               enc1:    { delta: (d, spd) => stepJointAxis(human, grp.joint, 'x', d, spd, 28) },
               encLoad: { delta: (d, spd) => stepJointAxis(human, grp.joint, 'y', d, spd, 28) },
               enc2:    { delta: (d, spd) => stepJointAxis(human, grp.joint, 'z', d, spd, 28) },
-              jog:     { delta: (d, spd) => stepJointAxis(human, grp.joint, 'y', d, spd, 32) },
+              jog:     { delta: (d, spd) => rotateHumanTurntable(human, d, spd) },
               gainA:   { get: () => getJointAxisNorm(human, 'pelvis', 'x'), set: (v) => setJointAxisNorm(human, 'gainA', 'pelvis', 'x', v) },
               hiA:     { get: () => getJointAxisNorm(human, 'lumbar', 'x'), set: (v) => setJointAxisNorm(human, 'hiA',   'lumbar', 'x', v) },
               midA:    { get: () => getJointAxisNorm(human, 'thorax', 'x'), set: (v) => setJointAxisNorm(human, 'midA',  'thorax', 'x', v) },

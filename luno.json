@@ -1,7 +1,7 @@
 {
   "name": "Workshop",
-  "version": "1.3.0",
-  "description": "Three.js 3D Cyberpunk Workshop environment with Pleasure & Pain Neural Rig, Human Rig + Smart Limb MIDI, Hypoid Gears, GLB Inspector, Free 3D / AccuDraw manipulation, and DocumentReader Docs.",
+  "version": "1.4.7",
+  "description": "Three.js 3D Cyberpunk Workshop environment with Pleasure & Pain Neural Rig, Human Rig + Smart Limb MIDI, Hypoid Gears, GLB Inspector, TentativeSnap3D (LMB+RMB Snap & Two-Point Place), AccuDrawManipulator (World/Local SmartPlane, KeyCommandHandler, Camera-Facing Chips, Draggable HUD), SupportSurface3D Horizontal & Vertical Wall Sticking, HierarchyGroupKit, MaterialStudio3D, SelectionOutlineFX, ScenePropKit, and DocumentReader Docs.",
   "type": "luno-web-app",
   "mainClass": "Workshop",
   "entrypoint": {
@@ -19,7 +19,11 @@
     "MidiSurface2D.js",
     "SceneControlRouter.js",
     "WorkshopDocsContent.js",
+    "WorkshopModularPlanDoc.js",
     "WorkshopDocs.js",
+    "WorkshopMidiBridge.js",
+    "WorkshopRaycaster.js",
+    "WorkshopSidebarUI.js",
     "CyberpunkWorkshop.js",
     "Workshop.js"
   ],
@@ -33,18 +37,32 @@
         "MidiSurface2D.js",
         "SceneControlRouter.js",
         "WorkshopDocsContent.js",
+        "WorkshopModularPlanDoc.js",
         "WorkshopDocs.js",
+        "WorkshopMidiBridge.js",
+        "WorkshopRaycaster.js",
+        "WorkshopSidebarUI.js",
         "CyberpunkWorkshop.js",
         "Workshop.js"
       ],
-      "description": "Cyberpunk Workshop architectural environment with Tesla FX, Microphone3D, GlbPropInspector, Smart MIDI Router, and DocumentReader Docs"
+      "description": "Cyberpunk Workshop architectural environment with Tesla FX, Microphone3D, GlbPropInspector, Smart MIDI Router, AccuDrawManipulator props, and DocumentReader Docs"
     }
   },
   "library": [
     "DomBasics.js",
     "UITools.js",
+    "PopupBox.js",
+    "KeyCommandHandler.js",
     "ThreeJSLoader.js",
     "PlaneDrag3D.js",
+    "ViewDepth3D.js",
+    "SupportSurface3D.js",
+    "HierarchyGroupKit.js",
+    "MaterialStudio3D.js",
+    "SelectionOutlineFX.js",
+    "TentativeSnap3D.js",
+    "AccuDrawManipulator.js",
+    "ScenePropKit.js",
     "SidePanel.js",
     "DictationWidget.js",
     "SupabaseCommentsAdapter.js",
@@ -61,13 +79,19 @@
     "basic3d-lean": [
       "Workshop/luno.json",
       "Workshop/Workshop.js",
+      "Workshop/WorkshopMidiBridge.js",
+      "Workshop/WorkshopRaycaster.js",
+      "Workshop/WorkshopSidebarUI.js",
       "Workshop/ModelLoader.js",
       "Workshop/Simple3dShapes.js",
       "Workshop/TeslaCoilFX.js",
       "Workshop/Microphone3D.js",
       "Workshop/GlbPropInspector.js",
+      "Workshop/MidiControllerProfiles.js",
+      "Workshop/MidiSurface2D.js",
       "Workshop/SceneControlRouter.js",
       "Workshop/WorkshopDocsContent.js",
+      "Workshop/WorkshopModularPlanDoc.js",
       "Workshop/WorkshopDocs.js",
       "Workshop/CyberpunkWorkshop.js",
       "Workshop/basic3d.css",
@@ -75,6 +99,6 @@
     ]
   },
   "processedCountSinceCheckpoint": 0,
-  "lastCheckpointTime": "2026-11-30T07:20:00.000Z",
-  "pendingCheckpointDescription": "Deduplicated Workshop files, added Smart Limb MIDI Router, Zoom-Adaptive Gizmo, and DocumentReader Docs"
+  "lastCheckpointTime": "2026-12-02T17:00:00.000Z",
+  "pendingCheckpointDescription": "Integrated KeyCommandHandler + vertical wall SupportSurface3D + dynamic Luxo IK + toggleable exhibits"
 }

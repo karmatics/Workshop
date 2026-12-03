@@ -1,7 +1,25 @@
 <div data-page="overview">
   <div data-block="ws_intro_goal">
-    The Workshop is an interactive 3D engineering stage designed to bring disparate 3D systems together in one coherent space: our <strong>Pleasure &amp; Pain neural network machine</strong>, our parametric <strong>Human</strong> character rig, mechanical <strong>Hypoid Gears</strong>, <strong>Teacups</strong>, <strong>Tesla Coil</strong>, <strong>DJ-Tech MIX-101 MIDI</strong> hardware, and external <code>.glb</code> props imported from Sketchfab.
+    The Workshop is an interactive 3D engineering stage designed to bring disparate 3D systems together in one coherent space: our <strong>Pleasure &amp; Pain neural network machine</strong>, our parametric <strong>Human</strong> character rig, mechanical <strong>Hypoid Gears</strong>, <strong>Teacups</strong>, <strong>Tesla Coil</strong>, <strong>DJ-Tech MIX-101 MIDI</strong> hardware, context-hinted <strong>SmartPlane</strong> 3D manipulation, and external <code>.glb</code> props imported from Sketchfab.
     <br><br>
-    Unlike a pure document app, you start directly inside the 3D room. This documentation drawer opens on demand so you can read, annotate, edit in-situ, and export specs without losing your camera or scene state.
+    Unlike a pure document app, you start directly inside the 3D room. This documentation drawer opens on demand so you can read, annotate, edit in-situ, and export specs—and record the ongoing architectural direction—without losing your camera or scene state.
+  </div>
+</div>
+
+<div data-page="pleasure-pain">
+  <div data-block="ppm_concept">
+    The <strong>Pleasure &amp; Pain Machine</strong> mounted on the workshop floor pedestal demonstrates how artificial neural networks learn from valence signals. Instead of hiding weights inside opaque matrices, signal firing waves travel visibly across lattice nodes, brightening strengthened pathways on <strong>Reward (Pleasure)</strong> and damping or redirecting active routes on <strong>Punishment (Pain)</strong>.
+  </div>
+</div>
+
+<div data-page="human-midi">
+  <div data-block="hm_whole_arm">
+    When you click any joint on an arm (<code>Shoulder</code>, <code>Elbow</code>, or <code>Wrist</code>), the controller switches into <strong>Full-Arm Context</strong> rather than locking you to one isolated axis. Clicking a joint attaches <strong>SmartPlane</strong> directly via declarative <code>planeProvider</code> hints and silently aligns <strong>View Depth</strong> (<code>ViewDepth3D</code>) to that joint: tap inside the circle (or click the joint again) to flip between the two most view-aligned rotation planes, drag the ticked outer ring (or limb) to rotate, or on IK wrists/ankles drag inside to reach in 2D and drag the outer ring to rotate the hand or foot. Meanwhile, the MIX-101 rotary encoders, smart catch-up knobs, and 3 faders stay synchronized in real time.
+  </div>
+</div>
+
+<div data-page="manipulation-grouping">
+  <div data-block="pa_free_vs_accudraw">
+    Click <strong>any movable object</strong> or <strong>Human joint</strong> in the Workshop to attach <strong>SmartPlane</strong> (<code>AccuDrawManipulator</code>) passing directly through the <strong>3D point you clicked</strong>—while <code>ViewDepth3D</code> silently sets the camera's orbit depth plane to that point without changing the view's appearance. Scrolling the wheel zooms directly toward your cursor on that depth plane, and <strong>3D Camera Wobble</strong> pivots around the active SmartPlane or live dragged point (freezing it on screen so your cursor stays rock-steady while dragging). Use <code>Ctrl/Cmd+Z</code> (<code>↶ Undo</code>) to undo, <code>↺ Level</code> to restore normal upright rotation, or <code>↺ Clean All Rots</code> to clean up the whole room.
   </div>
 </div>

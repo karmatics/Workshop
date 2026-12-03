@@ -182,101 +182,119 @@ class GlbPropInspector {
   }
 
   _mountLoadedProp(cfg) {
-        const THREE = this.THREE;
-        const parent = this.workshop?.workshopScene?.root;
-        if (!parent || !cfg.scene) return null;
+          const THREE = this.THREE;
+          const parent = this.workshop?.workshopScene?.root;
+          if (!parent || !cfg.scene) return null;
 
-        const model = cfg.scene;
-        model.updateMatrixWorld(true);
-        const rawBox = new THREE.Box3().setFromObject(model);
-        const rawSize = rawBox.getSize(new THREE.Vector3());
-        const rawCenter = rawBox.getCenter(new THREE.Vector3());
-        const maxDim = Math.max(rawSize.x, rawSize.y, rawSize.z, 0.001);
-        const autoScale = (cfg.targetHeight || 1.0) / maxDim;
-
-        const normGroup = new THREE.Group();
-        normGroup.name = `GlbProp_${cfg.id}`;
-        normGroup.userData.isRoomPropRoot = true;
-        normGroup.userData.roomPropId = cfg.id;
-        normGroup.userData.roomPropLabel = cfg.label || cfg.id;
-        normGroup.userData.isGlbGroup = true;
-
-        const r = cfg.rotationDeg || [0, 0, 0];
-        const D2R = Math.PI / 180;
-
-        let normRotation = [r[0], r[1], r[2]];
-        let uprightWrap = null;
-        if (cfg.id === 'officechair') {
-          uprightWrap = new THREE.Group();
-          uprightWrap.name = 'ChairUprightWrap';
-          model.scale.setScalar(autoScale);
-          uprightWrap.add(model);
-          uprightWrap.rotation.set(r[0] * D2R, 0, r[2] * D2R);
-          uprightWrap.updateMatrixWorld(true);
-          const uBox = new THREE.Box3().setFromObject(uprightWrap);
-          const uCtr = uBox.getCenter(new THREE.Vector3());
-          uprightWrap.position.set(-uCtr.x, -uBox.min.y, -uCtr.z);
-          normGroup.add(uprightWrap);
-          normRotation = [0, r[1], 0];
-        } else {
-          model.scale.setScalar(autoScale);
+          const model = cfg.scene;
           model.updateMatrixWorld(true);
-          const scaledBox = new THREE.Box3().setFromObject(model);
-          const scaledCenter = scaledBox.getCenter(new THREE.Vector3());
-          model.position.set(
-            -scaledCenter.x,
-            cfg.seatMode === 'floor' ? -scaledBox.min.y : -scaledCenter.y,
-            -scaledCenter.z
-          );
-          normGroup.add(model);
-        }
+          const rawBox = new THREE.Box3().setFromObject(model);
+          const rawSize = rawBox.getSize(new THREE.Vector3());
+          const rawCenter = rawBox.getCenter(new THREE.Vector3());
+          const maxDim = Math.max(rawSize.x, rawSize.y, rawSize.z, 0.001);
+          const autoScale = (cfg.targetHeight || 1.0) / maxDim;
 
-        const materialsMeta = this._analyzeMaterials(model);
-        model.traverse((node) => {
-          if (!node.isMesh) return;
-          node.castShadow = true;
-          node.receiveShadow = true;
-          node.userData._origPropMat = node.material;
-          node.userData.glbPropId = cfg.id;
-          node.userData.roomPropRoot = normGroup;
-        });
+          const normGroup = new THREE.Group();
+          normGroup.name = `GlbProp_${cfg.id}`;
+          normGroup.userData.isRoomPropRoot = true;
+          normGroup.userData.roomPropId = cfg.id;
+          normGroup.userData.roomPropLabel = cfg.label || cfg.id;
+          normGroup.userData.isGlbGroup = true;
 
-        const p = cfg.position || [0, 0, 0];
-        normGroup.position.set(p[0], p[1], p[2]);
-        normGroup.rotation.set(normRotation[0] * D2R, normRotation[1] * D2R, normRotation[2] * D2R);
-        normGroup.scale.setScalar(1.0);
-        if (cfg.cameraHint) normGroup.userData.cameraHint = cfg.cameraHint;
+          const r = cfg.rotationDeg || [0, 0, 0];
+          const D2R = Math.PI / 180;
 
-        parent.add(normGroup);
-
-        const entry = {
-          id: cfg.id,
-          label: cfg.label || cfg.id,
-          url: cfg.url,
-          group: normGroup,
-          model,
-          rawSize: [Number(rawSize.x.toFixed(4)), Number(rawSize.y.toFixed(4)), Number(rawSize.z.toFixed(4))],
-          rawCenter: [Number(rawCenter.x.toFixed(4)), Number(rawCenter.y.toFixed(4)), Number(rawCenter.z.toFixed(4))],
-          autoScale: Number(autoScale.toFixed(5)),
-          materialsMeta,
-          chromeApplied: false,
-          state: {
-            x: p[0], y: p[1], z: p[2],
-            rx: normRotation[0], ry: normRotation[1], rz: normRotation[2],
-            scale: 1.0
+          let normRotation = [r[0], r[1], r[2]];
+          let uprightWrap = null;
+          if (cfg.id === 'officechair') {
+            uprightWrap = new THREE.Group();
+            uprightWrap.name = 'ChairUprightWrap';
+            model.scale.setScalar(autoScale);
+            uprightWrap.add(model);
+            uprightWrap.rotation.set(r[0] * D2R, 0, r[2] * D2R);
+            uprightWrap.updateMatrixWorld(true);
+            const uBox = new THREE.Box3().setFromObject(uprightWrap);
+            const uCtr = uBox.getCenter(new THREE.Vector3());
+            uprightWrap.position.set(-uCtr.x, -uBox.min.y, -uCtr.z);
+            normGroup.add(uprightWrap);
+            normRotation = [0, r[1], 0];
+          } else {
+            model.scale.setScalar(autoScale);
+            model.updateMatrixWorld(true);
+            const scaledBox = new THREE.Box3().setFromObject(model);
+            const scaledCenter = scaledBox.getCenter(new THREE.Vector3());
+            model.position.set(
+              -scaledCenter.x,
+              cfg.seatMode === 'floor' ? -scaledBox.min.y : -scaledCenter.y,
+              -scaledCenter.z
+            );
+            normGroup.add(model);
           }
-        };
 
-        if (cfg.id === 'officechair') {
-          this._setupArticulatedChair(entry, uprightWrap);
+          const materialsMeta = this._analyzeMaterials(model);
+          model.traverse((node) => {
+            if (!node.isMesh) return;
+            node.castShadow = true;
+            node.receiveShadow = true;
+            node.userData._origPropMat = node.material;
+            node.userData.glbPropId = cfg.id;
+            node.userData.roomPropRoot = normGroup;
+          });
+
+          const p = cfg.position || [0, 0, 0];
+          normGroup.position.set(p[0], p[1], p[2]);
+          normGroup.rotation.set(normRotation[0] * D2R, normRotation[1] * D2R, normRotation[2] * D2R);
+          normGroup.scale.setScalar(1.0);
+          if (cfg.cameraHint) normGroup.userData.cameraHint = cfg.cameraHint;
+
+          const isWallProp = cfg.id === 'guitar';
+          if (typeof globalThis.ScenePropKit !== 'undefined') {
+            globalThis.ScenePropKit.registerProp(normGroup, {
+              id: cfg.id,
+              label: cfg.label || cfg.id,
+              forceDefault: true,
+              accuDrawHints: {
+                defaultPlane: isWallProp ? 'front' : 'top',
+                planeBias: isWallProp ? { z: 0.65 } : { y: 0.55 },
+                gravityAware: !isWallProp,
+                topUpOnSurface: !isWallProp
+              }
+            });
+          }
+          if (typeof globalThis.MaterialStudio3D !== 'undefined') {
+            globalThis.MaterialStudio3D.snapshotOriginals(normGroup);
+          }
+
+          parent.add(normGroup);
+
+          const entry = {
+            id: cfg.id,
+            label: cfg.label || cfg.id,
+            url: cfg.url,
+            group: normGroup,
+            model,
+            rawSize: [Number(rawSize.x.toFixed(4)), Number(rawSize.y.toFixed(4)), Number(rawSize.z.toFixed(4))],
+            rawCenter: [Number(rawCenter.x.toFixed(4)), Number(rawCenter.y.toFixed(4)), Number(rawCenter.z.toFixed(4))],
+            autoScale: Number(autoScale.toFixed(5)),
+            materialsMeta,
+            chromeApplied: false,
+            state: {
+              x: p[0], y: p[1], z: p[2],
+              rx: normRotation[0], ry: normRotation[1], rz: normRotation[2],
+              scale: 1.0
+            }
+          };
+
+          if (cfg.id === 'officechair') {
+            this._setupArticulatedChair(entry, uprightWrap);
+          }
+
+          this.entries.set(cfg.id, entry);
+          this.activeId = cfg.id;
+          cfg.onMounted?.(entry);
+          this._syncUi();
+          return entry;
         }
-
-        this.entries.set(cfg.id, entry);
-        this.activeId = cfg.id;
-        cfg.onMounted?.(entry);
-        this._syncUi();
-        return entry;
-      }
   _getAllEntries() {
     const list = Array.from(this.entries.values());
     const mic = this.workshop?._microphone3D;
@@ -355,36 +373,46 @@ class GlbPropInspector {
       };
       return JSON.stringify(payload, null, 2);
     }
-  _toggleChromeOnEntry(entry, enable) {
-    if (!entry?.model) return;
-    const THREE = this.THREE;
-    entry.chromeApplied = Boolean(enable);
 
-    if (!enable) {
+  _toggleChromeOnEntry(entry, enable) {
+      if (!entry?.model) return;
+      const THREE = this.THREE;
+      entry.chromeApplied = Boolean(enable);
+
+      if (typeof globalThis.MaterialStudio3D !== 'undefined') {
+        const micEnv = this.workshop?._microphone3D?._getChromeEnvMap?.() || this.app?.scene?.environment || null;
+        globalThis.MaterialStudio3D.applyPreset(THREE, entry.group || entry.model, entry.chromeApplied ? 'chrome' : 'original', {
+          envMap: micEnv,
+          preserveDarkTrim: true
+        });
+        this._syncJsonBox(entry);
+        return;
+      }
+
+      if (!enable) {
+        entry.model.traverse((n) => {
+          if (n.isMesh && n.userData._origPropMat) n.material = n.userData._origPropMat;
+        });
+        this._syncJsonBox(entry);
+        return;
+      }
+
+      const micEnv = this.workshop?._microphone3D?._getChromeEnvMap?.() || this.app?.scene?.environment || null;
+      const chromeMat = new THREE.MeshPhysicalMaterial({
+        color: 0xf2f6fa, metalness: 0.96, roughness: 0.08, clearcoat: 0.75,
+        envMap: micEnv, envMapIntensity: 1.75
+      });
+      const darkMat = new THREE.MeshStandardMaterial({ color: 0x111317, roughness: 0.78, metalness: 0.12 });
+      this._disposables.push(chromeMat, darkMat);
+
       entry.model.traverse((n) => {
-        if (n.isMesh && n.userData._origPropMat) n.material = n.userData._origPropMat;
+        if (!n.isMesh) return;
+        const orig = Array.isArray(n.userData._origPropMat) ? n.userData._origPropMat[0] : n.userData._origPropMat;
+        const lum = orig?.color ? (0.299 * orig.color.r + 0.587 * orig.color.g + 0.114 * orig.color.b) : 1.0;
+        n.material = lum < 0.26 ? darkMat : chromeMat;
       });
       this._syncJsonBox(entry);
-      return;
     }
-
-    const micEnv = this.workshop?._microphone3D?._getChromeEnvMap?.() || this.app?.scene?.environment || null;
-    const chromeMat = new THREE.MeshPhysicalMaterial({
-      color: 0xf2f6fa, metalness: 0.96, roughness: 0.08, clearcoat: 0.75,
-      envMap: micEnv, envMapIntensity: 1.75
-    });
-    const darkMat = new THREE.MeshStandardMaterial({ color: 0x111317, roughness: 0.78, metalness: 0.12 });
-    this._disposables.push(chromeMat, darkMat);
-
-    entry.model.traverse((n) => {
-      if (!n.isMesh) return;
-      const orig = Array.isArray(n.userData._origPropMat) ? n.userData._origPropMat[0] : n.userData._origPropMat;
-      const lum = orig?.color ? (0.299 * orig.color.r + 0.587 * orig.color.g + 0.114 * orig.color.b) : 1.0;
-      n.material = lum < 0.26 ? darkMat : chromeMat;
-    });
-    this._syncJsonBox(entry);
-  }
-
   _syncJsonBox(entry) {
     if (this._ui.jsonBox && entry && document.activeElement !== this._ui.jsonBox) {
       this._ui.jsonBox.value = this.buildJsonSpec(entry);
@@ -433,264 +461,285 @@ class GlbPropInspector {
       }
       this._syncJsonBox(entry);
     }
+
   openDialog(envOverride = null) {
-      if (envOverride) this.env = envOverride;
-      if (this._dialog?.element && document.body.contains(this._dialog.element)) {
-        this._syncUi();
-        this._dialog.bringToFront();
-        return this._dialog;
-      }
-
-      const wrap = document.createElement('div');
-      wrap.style.cssText = 'display:flex; flex-direction:column; gap:6px; color:#cbd5e1; font-size:11px; font-family:monospace;';
-
-      const btnCss = 'padding:4px 6px; font-size:10px; font-family:monospace; background:#161b22; color:#e2e8f0; border:1px solid #30363d; border-radius:4px; cursor:pointer;';
-
-      const propSel = document.createElement('select');
-      propSel.style.cssText = btnCss + 'width:100%; color:#38bdf8;';
-      propSel.onchange = () => {
-        this.activeId = propSel.value;
-        this._syncUi();
-      };
-
-      const fileInput = document.createElement('input');
-      fileInput.type = 'file';
-      fileInput.accept = '.glb,.gltf';
-      fileInput.style.display = 'none';
-      fileInput.onchange = async (e) => {
-        const f = e.target.files?.[0];
-        e.target.value = '';
-        if (!f) return;
-        try {
-          await this.loadDroppedFile(f);
-          status.textContent = `Dropped "${f.name}" onto desk!`;
-        } catch (err) {
-          status.textContent = 'GLB error: ' + err.message;
+        if (envOverride) this.env = envOverride;
+        if (this._dialog?.element && document.body.contains(this._dialog.element)) {
+          this._syncUi();
+          this._dialog.bringToFront();
+          return this._dialog;
         }
-      };
 
-      const dropBar = document.createElement('div');
-      dropBar.textContent = '📦 Drop or Click to Load .glb / .gltf Knick-Knack';
-      dropBar.style.cssText = 'border:1px dashed #38bdf8; border-radius:4px; padding:5px; text-align:center; font-size:10px; color:#bae6fd; background:#091526; cursor:pointer;';
-      dropBar.onclick = () => fileInput.click();
-      dropBar.ondragover = (e) => { e.preventDefault(); dropBar.style.background = '#132a4a'; };
-      dropBar.ondragleave = () => { dropBar.style.background = '#091526'; };
-      dropBar.ondrop = async (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        dropBar.style.background = '#091526';
-        const f = e.dataTransfer?.files?.[0];
-        if (f) {
+        const wrap = document.createElement('div');
+        wrap.style.cssText = 'display:flex; flex-direction:column; gap:6px; color:#cbd5e1; font-size:11px; font-family:monospace;';
+
+        const btnCss = 'padding:4px 6px; font-size:10px; font-family:monospace; background:#161b22; color:#e2e8f0; border:1px solid #30363d; border-radius:4px; cursor:pointer;';
+
+        const propSel = document.createElement('select');
+        propSel.style.cssText = btnCss + 'width:100%; color:#38bdf8;';
+        propSel.onchange = () => {
+          this.activeId = propSel.value;
+          this._syncUi();
+        };
+
+        const fileInput = document.createElement('input');
+        fileInput.type = 'file';
+        fileInput.accept = '.glb,.gltf';
+        fileInput.style.display = 'none';
+        fileInput.onchange = async (e) => {
+          const f = e.target.files?.[0];
+          e.target.value = '';
+          if (!f) return;
           try {
             await this.loadDroppedFile(f);
             status.textContent = `Dropped "${f.name}" onto desk!`;
           } catch (err) {
             status.textContent = 'GLB error: ' + err.message;
           }
-        }
-      };
-
-      const makeSlider = (lbl, key, min, max, step) => {
-        const val = document.createElement('span');
-        val.style.color = '#fbbf24';
-        const inp = document.createElement('input');
-        inp.type = 'range'; inp.min = min; inp.max = max; inp.step = step;
-        inp.style.width = '100%';
-        inp.oninput = () => {
-          const e = this._getActiveEntry();
-          if (!e) return;
-          e.state[key] = parseFloat(inp.value);
-          val.textContent = e.state[key].toFixed(2);
-          this._applyTransform(e);
         };
-        this._ui[key] = { inp, val };
-        const row = document.createElement('div');
-        const hdr = document.createElement('div');
-        hdr.style.cssText = 'display:flex; justify-content:space-between; font-size:10px;';
-        hdr.append(document.createTextNode(lbl), val);
-        row.append(hdr, inp);
-        return row;
-      };
 
-      // Chair Swivel + Pneumatic Lift controls (shown automatically when officechair is selected)
-      const chairBox = document.createElement('div');
-      chairBox.style.cssText = 'display:none; flex-direction:column; gap:4px; padding:6px; background:#0c1626; border:1px solid #38bdf866; border-radius:5px;';
-      const chairReconLbl = document.createElement('div');
-      chairReconLbl.style.cssText = 'font-size:10px; color:#7dd3fc;';
-      const swivelVal = document.createElement('span');
-      swivelVal.style.color = '#fbbf24';
-      const swivelInp = document.createElement('input');
-      swivelInp.type = 'range'; swivelInp.min = '-180'; swivelInp.max = '180'; swivelInp.step = '2'; swivelInp.value = '0';
-      swivelInp.style.width = '100%';
-      swivelInp.oninput = () => {
-        const e = this._getActiveEntry();
-        if (e?.chairRig) {
-          this.setChairPose(e, { swivelDeg: parseFloat(swivelInp.value) });
-          swivelVal.textContent = `${Math.round(e.chairRig.swivelDeg)}°`;
-        }
-      };
-      const liftVal = document.createElement('span');
-      liftVal.style.color = '#fbbf24';
-      const liftInp = document.createElement('input');
-      liftInp.type = 'range'; liftInp.min = '-0.09'; liftInp.max = '0.22'; liftInp.step = '0.01'; liftInp.value = '0';
-      liftInp.style.width = '100%';
-      liftInp.oninput = () => {
-        const e = this._getActiveEntry();
-        if (e?.chairRig) {
-          this.setChairPose(e, { lift: parseFloat(liftInp.value) });
-          liftVal.textContent = `${e.chairRig.lift >= 0 ? '+' : ''}${Math.round(e.chairRig.lift * 100)} cm`;
-        }
-      };
-      const swivelHdr = document.createElement('div');
-      swivelHdr.style.cssText = 'display:flex; justify-content:space-between; font-size:10px;';
-      swivelHdr.append(document.createTextNode('Chair Top Swivel'), swivelVal);
-      const liftHdr = document.createElement('div');
-      liftHdr.style.cssText = 'display:flex; justify-content:space-between; font-size:10px;';
-      liftHdr.append(document.createTextNode('Pneumatic Seat Height'), liftVal);
-      chairBox.append(chairReconLbl, swivelHdr, swivelInp, liftHdr, liftInp);
-      this._ui.chairBox = chairBox;
-      this._ui.chairReconLbl = chairReconLbl;
-      this._ui.swivelInp = swivelInp;
-      this._ui.swivelVal = swivelVal;
-      this._ui.liftInp = liftInp;
-      this._ui.liftVal = liftVal;
-
-      const rotLbl = document.createElement('div');
-      rotLbl.style.color = '#fbbf24';
-      const rotRow = document.createElement('div');
-      rotRow.style.cssText = 'display:grid; grid-template-columns:repeat(3, 1fr); gap:3px;';
-      [['x', -90, 'X-90°'], ['x', 90, 'X+90°'], ['y', -45, 'Y-45°'], ['y', 45, 'Y+45°'], ['z', -90, 'Z-90°'], ['z', 90, 'Z+90°']].forEach(([ax, deg, lbl]) => {
-        const b = document.createElement('button');
-        b.textContent = lbl;
-        b.style.cssText = btnCss;
-        b.onclick = () => {
-          const e = this._getActiveEntry();
-          if (!e) return;
-          const k = 'r' + ax;
-          e.state[k] = ((e.state[k] + deg + 180) % 360 + 360) % 360 - 180;
-          this._applyTransform(e);
-          this._syncUi();
-        };
-        rotRow.appendChild(b);
-      });
-
-      const actRow = document.createElement('div');
-      actRow.style.cssText = 'display:flex; gap:4px; flex-wrap:wrap;';
-      const mkBtn = (txt, bg, fn) => {
-        const b = document.createElement('button');
-        b.textContent = txt;
-        b.style.cssText = btnCss + `flex:1; background:${bg};`;
-        b.onclick = fn;
-        return b;
-      };
-      actRow.append(
-        mkBtn('⬇ Floor Y=0', '#1e293b', () => {
-          const e = this._getActiveEntry();
-          if (!e?.group) return;
-          const box = new this.THREE.Box3().setFromObject(e.group);
-          e.state.y -= box.min.y;
-          this._applyTransform(e);
-          this._syncUi();
-        }),
-        mkBtn('🪑 On Desk', '#1e293b', () => {
-          const e = this._getActiveEntry();
-          if (e && !e.isExternalMic) {
-            this.placeOnOpenDeskSpot(e);
-            status.textContent = 'Placed on open desk spot.';
+        const dropBar = document.createElement('div');
+        dropBar.textContent = '📦 Drop or Click to Load .glb / .gltf Knick-Knack';
+        dropBar.style.cssText = 'border:1px dashed #38bdf8; border-radius:4px; padding:5px; text-align:center; font-size:10px; color:#bae6fd; background:#091526; cursor:pointer;';
+        dropBar.onclick = () => fileInput.click();
+        dropBar.ondragover = (e) => { e.preventDefault(); dropBar.style.background = '#132a4a'; };
+        dropBar.ondragleave = () => { dropBar.style.background = '#091526'; };
+        dropBar.ondrop = async (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          dropBar.style.background = '#091526';
+          const f = e.dataTransfer?.files?.[0];
+          if (f) {
+            try {
+              await this.loadDroppedFile(f);
+              status.textContent = `Dropped "${f.name}" onto desk!`;
+            } catch (err) {
+              status.textContent = 'GLB error: ' + err.message;
+            }
           }
-        }),
-        mkBtn('✨ Chrome', '#164e63', () => {
-          const e = this._getActiveEntry();
-          if (e && !e.isExternalMic) this._toggleChromeOnEntry(e, !e.chromeApplied);
-        }),
-        mkBtn('🎯 Focus', '#172554', () => {
-          const e = this._getActiveEntry();
-          if (!e?.group || !this.workshop?.flyToObject) return;
-          this.workshop.flyToObject(e.group);
-        })
-      );
+        };
 
-      const jsonBox = document.createElement('textarea');
-      jsonBox.rows = 8;
-      jsonBox.style.cssText = 'width:100%; background:#060a10; color:#a5f3fc; border:1px solid #263042; border-radius:4px; padding:5px; font-size:9.5px; font-family:monospace; resize:vertical;';
-
-      const jsonBtns = document.createElement('div');
-      jsonBtns.style.cssText = 'display:flex; gap:4px; flex-wrap:wrap;';
-      const status = document.createElement('div');
-      status.style.color = '#34d399';
-
-      jsonBtns.append(
-        mkBtn('📏 Measure', '#0f2d38', () => {
-          const e = this._getActiveEntry();
-          if (e) this._syncJsonBox(e);
-          status.textContent = 'Measured live world bounds & materials.';
-        }),
-        mkBtn('📋 Copy JSON', '#065f46', () => {
-          navigator.clipboard?.writeText?.(jsonBox.value).catch(() => {});
-          status.textContent = 'Copied selected GLB JSON!';
-        }),
-        mkBtn('📋 Copy All', '#064e3b', () => {
-          const allJson = this.buildAllJsonSpec();
-          jsonBox.value = allJson;
-          navigator.clipboard?.writeText?.(allJson).catch(() => {});
-          status.textContent = 'Copied ALL GLB specs JSON!';
-        }),
-        mkBtn('Apply JSON', '#1e293b', () => {
-          try {
+        const makeSlider = (lbl, key, min, max, step) => {
+          const val = document.createElement('span');
+          val.style.color = '#fbbf24';
+          const inp = document.createElement('input');
+          inp.type = 'range'; inp.min = min; inp.max = max; inp.step = step;
+          inp.style.width = '100%';
+          inp.oninput = () => {
             const e = this._getActiveEntry();
             if (!e) return;
-            const parsed = JSON.parse(jsonBox.value);
-            const xf = parsed.transform || parsed;
-            if (Array.isArray(xf.position)) {
-              e.state.x = xf.position[0]; e.state.y = xf.position[1]; e.state.z = xf.position[2];
-            }
-            if (Array.isArray(xf.rotationDeg)) {
-              e.state.rx = xf.rotationDeg[0]; e.state.ry = xf.rotationDeg[1]; e.state.rz = xf.rotationDeg[2];
-            }
-            if (typeof xf.scale === 'number') e.state.scale = xf.scale;
+            e.state[key] = parseFloat(inp.value);
+            val.textContent = e.state[key].toFixed(2);
+            this._applyTransform(e);
+          };
+          this._ui[key] = { inp, val };
+          const row = document.createElement('div');
+          const hdr = document.createElement('div');
+          hdr.style.cssText = 'display:flex; justify-content:space-between; font-size:10px;';
+          hdr.append(document.createTextNode(lbl), val);
+          row.append(hdr, inp);
+          return row;
+        };
+
+        const chairBox = document.createElement('div');
+        chairBox.style.cssText = 'display:none; flex-direction:column; gap:4px; padding:6px; background:#0c1626; border:1px solid #38bdf866; border-radius:5px;';
+        const chairReconLbl = document.createElement('div');
+        chairReconLbl.style.cssText = 'font-size:10px; color:#7dd3fc;';
+        const swivelVal = document.createElement('span');
+        swivelVal.style.color = '#fbbf24';
+        const swivelInp = document.createElement('input');
+        swivelInp.type = 'range'; swivelInp.min = '-180'; swivelInp.max = '180'; swivelInp.step = '2'; swivelInp.value = '0';
+        swivelInp.style.width = '100%';
+        swivelInp.oninput = () => {
+          const e = this._getActiveEntry();
+          if (e?.chairRig) {
+            this.setChairPose(e, { swivelDeg: parseFloat(swivelInp.value) });
+            swivelVal.textContent = `${Math.round(e.chairRig.swivelDeg)}°`;
+          }
+        };
+        const liftVal = document.createElement('span');
+        liftVal.style.color = '#fbbf24';
+        const liftInp = document.createElement('input');
+        liftInp.type = 'range'; liftInp.min = '-0.09'; liftInp.max = '0.22'; liftInp.step = '0.01'; liftInp.value = '0';
+        liftInp.style.width = '100%';
+        liftInp.oninput = () => {
+          const e = this._getActiveEntry();
+          if (e?.chairRig) {
+            this.setChairPose(e, { lift: parseFloat(liftInp.value) });
+            liftVal.textContent = `${e.chairRig.lift >= 0 ? '+' : ''}${Math.round(e.chairRig.lift * 100)} cm`;
+          }
+        };
+        const swivelHdr = document.createElement('div');
+        swivelHdr.style.cssText = 'display:flex; justify-content:space-between; font-size:10px;';
+        swivelHdr.append(document.createTextNode('Chair Top Swivel'), swivelVal);
+        const liftHdr = document.createElement('div');
+        liftHdr.style.cssText = 'display:flex; justify-content:space-between; font-size:10px;';
+        liftHdr.append(document.createTextNode('Pneumatic Seat Height'), liftVal);
+        chairBox.append(chairReconLbl, swivelHdr, swivelInp, liftHdr, liftInp);
+        this._ui.chairBox = chairBox;
+        this._ui.chairReconLbl = chairReconLbl;
+        this._ui.swivelInp = swivelInp;
+        this._ui.swivelVal = swivelVal;
+        this._ui.liftInp = liftInp;
+        this._ui.liftVal = liftVal;
+
+        const rotLbl = document.createElement('div');
+        rotLbl.style.color = '#fbbf24';
+        const rotRow = document.createElement('div');
+        rotRow.style.cssText = 'display:grid; grid-template-columns:repeat(3, 1fr); gap:3px;';
+        [['x', -90, 'X-90°'], ['x', 90, 'X+90°'], ['y', -45, 'Y-45°'], ['y', 45, 'Y+45°'], ['z', -90, 'Z-90°'], ['z', 90, 'Z+90°']].forEach(([ax, deg, lbl]) => {
+          const b = document.createElement('button');
+          b.textContent = lbl;
+          b.style.cssText = btnCss;
+          b.onclick = () => {
+            const e = this._getActiveEntry();
+            if (!e) return;
+            const k = 'r' + ax;
+            e.state[k] = ((e.state[k] + deg + 180) % 360 + 360) % 360 - 180;
             this._applyTransform(e);
             this._syncUi();
-            status.textContent = 'Applied JSON transform!';
-          } catch (err) {
-            status.textContent = 'JSON error: ' + err.message;
+          };
+          rotRow.appendChild(b);
+        });
+
+        const actRow = document.createElement('div');
+        actRow.style.cssText = 'display:flex; gap:4px; flex-wrap:wrap;';
+        const mkBtn = (txt, bg, fn) => {
+          const b = document.createElement('button');
+          b.textContent = txt;
+          b.style.cssText = btnCss + `flex:1; background:${bg};`;
+          b.onclick = fn;
+          return b;
+        };
+        actRow.append(
+          mkBtn('⬇ Seat', '#1e293b', () => {
+            const e = this._getActiveEntry();
+            if (!e?.group) return;
+            if (typeof globalThis.SupportSurface3D !== 'undefined') {
+              globalThis.SupportSurface3D.shared.seatObjectOnSurface(e.group, { THREE: this.THREE });
+              const R2D = 180 / Math.PI;
+              e.state.x = e.group.position.x;
+              e.state.y = e.group.position.y;
+              e.state.z = e.group.position.z;
+              e.state.rx = e.group.rotation.x * R2D;
+              e.state.ry = e.group.rotation.y * R2D;
+              e.state.rz = e.group.rotation.z * R2D;
+            } else {
+              const box = new this.THREE.Box3().setFromObject(e.group);
+              e.state.y -= box.min.y;
+              this._applyTransform(e);
+            }
+            this._syncUi();
+          }),
+          mkBtn('🪑 On Desk', '#1e293b', () => {
+            const e = this._getActiveEntry();
+            if (e && !e.isExternalMic) {
+              this.placeOnOpenDeskSpot(e);
+              status.textContent = 'Placed on open desk spot.';
+            }
+          }),
+          mkBtn('✨ Chrome', '#164e63', () => {
+            const e = this._getActiveEntry();
+            if (e && !e.isExternalMic) this._toggleChromeOnEntry(e, !e.chromeApplied);
+          }),
+          mkBtn('🎨 Mats', '#2e1065', () => {
+            const e = this._getActiveEntry();
+            if (e?.group && typeof globalThis.MaterialStudio3D !== 'undefined') {
+              globalThis.MaterialStudio3D.openDialog(
+                { THREE: this.THREE, scene: this.app?.scene, renderer: this.app?.renderer, env: this.env },
+                e.group,
+                { onChanged: () => this._syncJsonBox(e) }
+              );
+            }
+          }),
+          mkBtn('🎯 Focus', '#172554', () => {
+            const e = this._getActiveEntry();
+            if (!e?.group || !this.workshop?.flyToObject) return;
+            this.workshop.flyToObject(e.group);
+          })
+        );
+
+        const jsonBox = document.createElement('textarea');
+        jsonBox.rows = 8;
+        jsonBox.style.cssText = 'width:100%; background:#060a10; color:#a5f3fc; border:1px solid #263042; border-radius:4px; padding:5px; font-size:9.5px; font-family:monospace; resize:vertical;';
+
+        const jsonBtns = document.createElement('div');
+        jsonBtns.style.cssText = 'display:flex; gap:4px; flex-wrap:wrap;';
+        const status = document.createElement('div');
+        status.style.color = '#34d399';
+
+        jsonBtns.append(
+          mkBtn('📏 Measure', '#0f2d38', () => {
+            const e = this._getActiveEntry();
+            if (e) this._syncJsonBox(e);
+            status.textContent = 'Measured live world bounds & materials.';
+          }),
+          mkBtn('📋 Copy JSON', '#065f46', () => {
+            navigator.clipboard?.writeText?.(jsonBox.value).catch(() => {});
+            status.textContent = 'Copied selected GLB JSON!';
+          }),
+          mkBtn('📋 Copy All', '#064e3b', () => {
+            const allJson = this.buildAllJsonSpec();
+            jsonBox.value = allJson;
+            navigator.clipboard?.writeText?.(allJson).catch(() => {});
+            status.textContent = 'Copied ALL GLB specs JSON!';
+          }),
+          mkBtn('Apply JSON', '#1e293b', () => {
+            try {
+              const e = this._getActiveEntry();
+              if (!e) return;
+              const parsed = JSON.parse(jsonBox.value);
+              const xf = parsed.transform || parsed;
+              if (Array.isArray(xf.position)) {
+                e.state.x = xf.position[0]; e.state.y = xf.position[1]; e.state.z = xf.position[2];
+              }
+              if (Array.isArray(xf.rotationDeg)) {
+                e.state.rx = xf.rotationDeg[0]; e.state.ry = xf.rotationDeg[1]; e.state.rz = xf.rotationDeg[2];
+              }
+              if (typeof xf.scale === 'number') e.state.scale = xf.scale;
+              this._applyTransform(e);
+              this._syncUi();
+              status.textContent = 'Applied JSON transform!';
+            } catch (err) {
+              status.textContent = 'JSON error: ' + err.message;
+            }
+          })
+        );
+
+        wrap.append(
+          fileInput,
+          dropBar,
+          propSel,
+          chairBox,
+          makeSlider('Pos X', 'x', -4, 4, 0.02),
+          makeSlider('Pos Y', 'y', -0.5, 3.8, 0.02),
+          makeSlider('Pos Z', 'z', -3.5, 3.5, 0.02),
+          makeSlider('Scale', 'scale', 0.1, 3.0, 0.02),
+          rotLbl,
+          rotRow,
+          actRow,
+          jsonBox,
+          jsonBtns,
+          status
+        );
+
+        this._ui = { ...this._ui, root: wrap, propSel, rotLbl, jsonBox };
+        this._syncUi();
+
+        this._dialog = UITools.makeDialog({
+          env: this.env,
+          title: '📏 GLB Inspector & Chair Recon',
+          contentElement: wrap,
+          size: [350, 595],
+          position: [285, 20],
+          transparent: true,
+          onClose: () => {
+            this._dialog = null;
+            this._ui = {};
           }
-        })
-      );
-
-      wrap.append(
-        fileInput,
-        dropBar,
-        propSel,
-        chairBox,
-        makeSlider('Pos X', 'x', -4, 4, 0.02),
-        makeSlider('Pos Y', 'y', -0.5, 3.8, 0.02),
-        makeSlider('Pos Z', 'z', -3.5, 3.5, 0.02),
-        makeSlider('Scale', 'scale', 0.1, 3.0, 0.02),
-        rotLbl,
-        rotRow,
-        actRow,
-        jsonBox,
-        jsonBtns,
-        status
-      );
-
-      this._ui = { ...this._ui, root: wrap, propSel, rotLbl, jsonBox };
-      this._syncUi();
-
-      this._dialog = UITools.makeDialog({
-        env: this.env,
-        title: '📏 GLB Inspector & Chair Recon',
-        contentElement: wrap,
-        size: [345, 590],
-        position: [285, 20],
-        transparent: true,
-        onClose: () => {
-          this._dialog = null;
-          this._ui = {};
-        }
-      });
-      return this._dialog;
-    }
+        });
+        return this._dialog;
+      }
   destroy() {
     this._destroyed = true;
     if (this._dialog && typeof this._dialog.close === 'function') {
