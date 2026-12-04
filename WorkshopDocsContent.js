@@ -198,11 +198,11 @@ class WorkshopPropsAccuDrawDoc {
       }
 
   static pa_roadmap() {
-              return [
-                '• **Milestones 1–5 (Done)**: Whole-group oriented bounding cage + `SelectionOutlineFX`, `ScenePropKit`, `SupportSurface3D` horizontal gravity + vertical wall sticking, `HierarchyGroupKit`, `MaterialStudio3D`, World/Local SmartPlane, `TentativeSnap3D` (`LMB + RMB`), and `KeyCommandHandler` 1- & 2-letter key-ins (`T`/`F`/`S`/`I`, `C→CR/CL/CC/...`, `V→VO/VD/VC/VW/VR/VF`, `E→EG/EM/EH/ET/EF/EC/EJ`) with lazy CAD tool loading.',
-                '• **Milestone 6 (Next)**: Fork `Basic3D` into standalone `WorkshopBuilding`, `WorkshopLamp`, and `WorkshopAssets` apps and trim `CyberpunkWorkshop.js` into lean orchestration.'
-              ];
-            }
+      return [
+        '• **Milestones 1–6 (Done)**: Whole-group oriented bounding cage + `SelectionOutlineFX`, `ScenePropKit`, `SupportSurface3D`, `HierarchyGroupKit`, `MaterialStudio3D`, `TentativeSnap3D` (`LMB+RMB`), `KeyCommandHandler`, generic `Library/SceneObjectInteractor.js` + `Library/CameraViewTools.js`, and moving furniture/props/FX/GLB/MIDI into `WorkshopAssets`.',
+        '• **Next Milestones**: (1) Factor remaining `accuCad` point-input/compass/drafting internals into modular `Library/` files (`AccuDrawCore`, `AccuDrawCompass3D`, lazy `AccuDrawDraftTools`); (2) Extract `WorkshopBuilding` shell from `CyberpunkWorkshop.js` so `Workshop` is purely a lean multi-app stage.'
+      ];
+    }
 }
 
 globalThis.WorkshopOverviewDoc = WorkshopOverviewDoc;

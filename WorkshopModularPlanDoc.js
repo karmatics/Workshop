@@ -71,16 +71,15 @@ class WorkshopModularPlanDoc {
         '**Trimming Workshop into a Lean Shell**: `Workshop` should become as small as possible—mostly documentation plus the lightweight glue that discovers and strings independent 3D apps together dynamically.'
       ];
     }
-  static ws_app_inventory() {
-    return [
-      '• **Already External Apps (Verified on Disk)**: `ChristmasTree` (`src/HoloChristmasTree.js`), `Gears` (`HypoidGearGenerator.js`), `human` (`src/Human.js`), `PleasureAndPain`, `teacup` (`src/Teacup.js`), `DjController`, `Fireplace` (`src/HoloFireplace.js`), `FireplaceClaude` (`src/FireplaceFire.js`), `CyberSteamPunk` (`EspressoMachine.js` — Steampunk Coffee Maker), `ElfHouse`.',
-      '• **Building App (`WorkshopBuilding`, fork of `Basic3D`)**: Architectural shell only (floor, cable trench, back/left/right/front brick & stone walls, arched window, mezzanine & spiral stairs, roof trusses, skyline, lighting, and the **framed Fireplace wall cutout**).',
-      '• **Furniture & Props App (`WorkshopAssets`, fork of `Basic3D`)**: Selectable catalog of arbitrary standalone items (workbenches, desks, tables, shelves, server rack, chalkboard, synth desk, arcade, oscilloscope cart, Tesla coil, calibration block, etc.) that can be included selectively or as a preset layout.',
-      '• **Articulated Lamp App (`WorkshopLamp`, fork of `Basic3D`)**: Standalone articulated red Luxo lamp with 2-bone IK + `AccuDrawManipulator` support.',
-      '• **Shared Library (`Library/`)**: Holds common 3D interaction & asset infrastructure (`AccuDrawManipulator.js`, `ScenePropKit.js`, `ViewDepth3D.js`, `PlaneDrag3D.js`, `DropInAsset.js`, `GeometryInspector.js`, plus planned `SupportSurface3D.js`).'
-    ];
-  }
 
+  static ws_app_inventory() {
+      return [
+        '• **External & Composed Apps**: `ChristmasTree` (`HoloChristmasTree`), `Gears` (`HypoidGearGenerator`), `human` (`Human`), `PleasureAndPain`, `teacup` (`Teacup`), `DjController`, `Fireplace` (`HoloFireplace`), `CyberSteamPunk` (`EspressoMachine`).',
+        '• **`WorkshopAssets` (Modular Asset, Prop & Hardware Project)**: Now owns `WorkshopMaterials.js`, `WorkshopFurniture.js`, `WorkshopPropsAndPlants.js`, `TeslaCoilFX.js`, `Microphone3D.js`, `GlbPropInspector.js`, `MidiControllerProfiles.js`, `MidiSurface2D.js`, `SceneControlRouter.js`, and `WorkshopMidiBridge.js`. Runs both standalone as an interactive asset showcase and dynamically via `Workshop._loadWorkshopAssetsBundle()`.',
+        '• **Shared `Library/` Point, Object & View Stack**: `CameraViewTools.js` (fly-to, safe framing, wobble, walk, cursor pivot), `SceneObjectInteractor.js` (TentativeSnap3D `LMB+RMB`, SmartPlane `AccuDrawManipulator`, classic AccuDraw Move/Rotate/Copy, HierarchyGroupKit tree stepping/grouping, multi-select, Context Bar, KeyCommandHandler), `ViewDepth3D.js`, `SupportSurface3D.js`, `MaterialStudio3D.js`, `SelectionOutlineFX.js`, `ScenePropKit.js`.',
+        '• **Lean `Workshop` Shell (`7` core files)**: Architectural building shell (`CyberpunkWorkshop.js`), lightweight app/exhibit glue (`Workshop.js`, `WorkshopRaycaster.js`, `WorkshopSidebarUI.js`), and living documentation (`WorkshopDocs*.js`).'
+      ];
+    }
   static ws_plan_smartplane_ux() {
     return [
       'Upgrading `Library/AccuDrawManipulator.js` (SmartPlane) into a truly smart, self-contained 3D instrument:',
@@ -125,27 +124,26 @@ class WorkshopModularPlanDoc {
 
   static ws_plan_fireplace_cutout() {
     return [
-      '• **Right Wall Cutout (`z: -0.48 .. +0.58`, `y: 0 .. 0.98`)**: Cut through the stone plinth and lower brick masonry between the `-0.70` and `+0.80` pilasters, framed with a stone hearth sill and mantel lintel.',
-      '• **Behavior When Absent vs. Mounted**: When `HoloFireplace` is disabled, the wall has a clean open architectural hole (brick/stone never clips across it). When enabled, `HoloFireplace.mountInto` seats flush inside the `1.06m × 0.98m` opening at `[3.92, 0.0, 0.05]`, `rotationY: -Math.PI * 0.5`.'
+      '• **Parametric Multi-Wall Cutout (`front`, `right`, `left`)**: `CyberpunkWorkshop` exposes `getFireplaceCutout()`, `setFireplaceCutout(patch)`, `moveFireplaceCutout(center)`, `resizeFireplaceCutout(width, height)`, and `setFireplaceWall(wall, center)` with clean `_clearGroupMeshes()` disposal.',
+      '• **Live Drag Coupling**: Dragging or resizing `holo_fireplace` via `AccuDrawManipulator` in `WorkshopRaycaster` calls `setFireplaceCutout()` in real time—sliding the wall hole, stone hearth, mantel, and flue across the front, right, or left walls while keeping `HoloFireplace` synced.'
     ];
   }
 
   static ws_plan_progress_log() {
-          return [
-            '• **Note on Documentation**: All planning and handoff records live right here inside `WorkshopDocs` (no separate markdown files).',
-            '• **Steps 1–11 (Implemented)**: `ScenePropKit`, `SupportSurface3D`, `HierarchyGroupKit`, World/Local SmartPlane + auto-hiding 3D chips + draggable HUD, `MaterialStudio3D`, `SelectionOutlineFX`, under-balcony `HoloFireplace` + `EspressoMachine`, `TentativeSnap3D` (`LMB + RMB` → `LMB` Accept → Move/Place → `RMB` Reset).',
-            '• **Step 12 (Implemented — KeyCommandHandler, Wall Sticking, Compass Sizing & Exhibit Toggles)**: Fixed unwanted static 6-pointed cursor in `AccuDraw.js`; added view-adaptive `syncScaleToView` and `AL`/`AW` local-coordinate support; wired `KeyCommandHandler` + `PopupBox` into both `AccuDrawManipulator` and `Workshop` (`T`/`F`/`S`/`I`, `C→CR/CL/CC/...` lazy CAD drawing tools, `V→...` view, `E→...` exhibits); added vertical wall surfaces to `SupportSurface3D` so wall props stick flush to walls; added dynamic Luxo Lamp IK bounds and `Minimal Room` / Holo Tree toggles.'
-          ];
-        }
-
+      return [
+        '• **Steps 1–3 (Completed)**: Built `WorkshopAssets/AssetCatalog.js` with canonical `+Z`-front, local `(0,0,0)` attachment origins (`floor`, `tabletop`, `wall`, `ceiling`), soft-gravity `seatable` flags, and `SupportSurface3D` surface declarations; migrated all furniture (`WorkshopFurniture.js`) and wall/lighting/plant/prop items (`WorkshopPropsAndPlants.js`) into 1-by-1 inspectable assets.',
+        '• **Steps 4–6 (Completed)**: Added `WorkshopAssets/ExternalAssetAdapters.js`, Oriented Bounding-Box mode, declarative `WorkshopRoomLayout.js`, removed all 10 pre-split leftovers + 3 GLBs from `Workshop/` and `WorkshopAssets/src/`, and centralized GLBs/HDRs into `Assets/`.',
+        '• **Steps 7–8 (Completed Dec 3, 2026)**: Split `Library/AccuDrawManipulator.js` (5,254L -> 2,755L + 7 submodules in `Library/manipulator/`), synced `Library/cad/` from `accuCad/js/` & deduplicated 39 shared CAD files out of `accuCad`, promoted `ModelLoader`, `Simple3dShapes`, and `JogShuttleWheel` to `Library/` with `Basic3D` upgraded as the Lego starter template, and implemented real-time `front`/`right`/`left` fireplace wall-cutout API + live `WorkshopRaycaster` drag coupling.'
+      ];
+    }
   static ws_plan_next_step() {
-        return [
-          '**Immediate Testing & Next Architecture Step**:',
-          '1. **Test `KeyCommandHandler` in Workshop**: Hover the 3D canvas and try `T`/`F`/`S`/`I`, `V`→`O` (wobble), `E`→`T` (tree), or `C`→`R` / `C`→`L` to lazily summon AccuDraw Rectangle / Path; also test `T`/`F`/`S`/`W`/`P`/`G`/`Space` while SmartPlane is open on a prop.',
-          '2. **Test Wall Sticking & Lamp IK**: Drag the Acoustic Guitar, Wall Clock, or Chalkboard along the walls (`🧲 Wall` / `☁️ Float`), and drag the Red Luxo Lamp head in `IK Aim` mode after moving the lamp.',
-          '3. **Milestone 6 (Next)**: Fork `Basic3D` into standalone `WorkshopBuilding`, `WorkshopLamp`, and `WorkshopAssets` apps and trim `CyberpunkWorkshop.js` into lean orchestration.'
-        ];
-      }
+      return [
+        '**Future Goal — Extracting Remaining AccuDraw CAD Point Internals into `Library/`**:',
+        '1. **Finish `AccuDraw` & `AccuDrawManipulator` Micro-Modules**: `Library/cad/` is now the single canonical home for all 39 `accuCad` modules & commands (consumed by `CadModules.js` and `accuCad`), and `Library/manipulator/` holds 7 extracted gizmo modules. Next: extract the inline 3D HUD from `AccuDrawManipulator.attach()` into `Library/manipulator/AccuDrawWidgetHud.js` and add optional expandable Workshop inspector panels for asset apps.',
+        '2. **Split `CyberpunkWorkshop.js` Building Shell**: Move the brick/stone/loft architectural shell into `WorkshopBuilding` (a clean `Basic3D` fork) so `Workshop` becomes pure composition glue loading `WorkshopBuilding` + `WorkshopAssets` + exhibit apps.',
+        '3. **Verify in Browser**: Open `Workshop` (confirm all furniture, plants, Edison bulbs, GLB chair/guitar/mic, MIX-101 2D/3D, SmartPlane, `LMB+RMB` Tentative, and `T`/`F`/`S`/`C+R`/`V+O` shortcuts work identically) and open `WorkshopAssets` standalone to verify its asset showcase.'
+      ];
+    }
 }
 
 globalThis.WorkshopModularPlanDoc = WorkshopModularPlanDoc;

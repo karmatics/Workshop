@@ -364,40 +364,59 @@ class WorkshopSidebarUI {
         oscSpdSlider
       ]);
     }
+
   _buildRenderSection(st, feedback) {
-    const w = this.w;
-    const renderModeSelect = makeElement('select', {
-      style: {
-        width: '100%', marginTop: '3px', background: '#0d1117', color: '#00f2fe',
-        border: '1px solid #30363d', borderRadius: '4px', padding: '4px 6px',
-        fontSize: '11px', fontFamily: 'monospace'
-      },
-      onchange: (e) => {
-        const mode = e.target.value;
-        st.renderMode = mode;
-        w._saveSettings();
-        w.workshopScene?.setRenderMode(mode);
-        w._embeddedMachine?.setWorkshopRenderMode(mode);
-        w._gearsExhibit?.setRenderMode(mode);
-        feedback.textContent = 'View: ' + e.target.options[e.target.selectedIndex].text;
-      }
-    }, [
-      makeElement('option', { value: 'shaded-edges' }, 'Shaded + Crisp Edges'),
-      makeElement('option', { value: 'clay-edges' }, 'Clay Maquette + Edges'),
-      makeElement('option', { value: 'wireframe-white' }, 'Wireframe (White BG, Hidden-Line)'),
-      makeElement('option', { value: 'wireframe-dark' }, 'Wireframe (Dark BG, Hidden-Line)'),
-      makeElement('option', { value: 'xray-white' }, 'X-Ray Wireframe (White BG)'),
-      makeElement('option', { value: 'xray-dark' }, 'X-Ray Wireframe (Dark BG)'),
-      makeElement('option', { value: 'shaded' }, 'Shaded Only (No Edges)')
-    ]);
-    renderModeSelect.value = st.renderMode || 'shaded-edges';
+      const w = this.w;
+      const renderModeSelect = makeElement('select', {
+        style: {
+          width: '100%', marginTop: '3px', background: '#0d1117', color: '#00f2fe',
+          border: '1px solid #30363d', borderRadius: '4px', padding: '4px 6px',
+          fontSize: '11px', fontFamily: 'monospace'
+        },
+        onchange: (e) => {
+          const mode = e.target.value;
+          st.renderMode = mode;
+          w._saveSettings();
+          w.workshopScene?.setRenderMode(mode);
+          w._embeddedMachine?.setWorkshopRenderMode(mode);
+          w._gearsExhibit?.setRenderMode(mode);
+          feedback.textContent = 'View: ' + e.target.options[e.target.selectedIndex].text;
+        }
+      }, [
+        makeElement('option', { value: 'shaded-edges' }, 'Shaded + Crisp Edges'),
+        makeElement('option', { value: 'clay-edges' }, 'Clay Maquette + Edges'),
+        makeElement('option', { value: 'wireframe-white' }, 'Wireframe (White BG, Hidden-Line)'),
+        makeElement('option', { value: 'wireframe-dark' }, 'Wireframe (Dark BG, Hidden-Line)'),
+        makeElement('option', { value: 'xray-white' }, 'X-Ray Wireframe (White BG)'),
+        makeElement('option', { value: 'xray-dark' }, 'X-Ray Wireframe (Dark BG)'),
+        makeElement('option', { value: 'shaded' }, 'Shaded Only (No Edges)')
+      ]);
+      renderModeSelect.value = st.renderMode || 'shaded-edges';
 
-    return makeElement('div', { style: { marginBottom: '7px' } }, [
-      makeElement('div', { style: { fontSize: '10px', color: '#8b949e', textTransform: 'uppercase', letterSpacing: '0.05em' } }, 'Render / Wireframe Mode'),
-      renderModeSelect
-    ]);
-  }
+      const bboxChk = makeElement('input', {
+        type: 'checkbox',
+        id: 'wsBBoxOnlyChk',
+        checked: Boolean(w._boundingBoxOnly),
+        onchange: () => {
+          w._boundingBoxOnly = bboxChk.checked;
+          if (typeof AssetCatalog !== 'undefined' && w.workshopScene?.root && w.app?.THREE) {
+            const n = AssetCatalog.setBoundingBoxMode(w.app.THREE, w.workshopScene.root, w._boundingBoxOnly);
+            feedback.textContent = w._boundingBoxOnly
+              ? `📦 Bounding-Box-Only ON (${n} rotated asset boxes)`
+              : '📦 Restored full 3D asset meshes';
+          }
+        }
+      });
 
+      return makeElement('div', { style: { marginBottom: '7px' } }, [
+        makeElement('div', { style: { fontSize: '10px', color: '#8b949e', textTransform: 'uppercase', letterSpacing: '0.05em' } }, 'Render / Wireframe Mode'),
+        renderModeSelect,
+        makeElement('div', { style: { display: 'flex', alignItems: 'center', marginTop: '5px', fontSize: '11px', color: '#7dd3fc' } }, [
+          bboxChk,
+          makeElement('label', { htmlFor: 'wsBBoxOnlyChk', style: { marginLeft: '5px', cursor: 'pointer' } }, '📦 Bounding Boxes Only (Rotated Assets)')
+        ])
+      ]);
+    }
   _buildCameraSection(st, layerChecks, feedback) {
     const w = this.w;
     const applyPreset = (presetKey, opts = {}) => {
@@ -969,193 +988,198 @@ class WorkshopSidebarUI {
   }
 
   _buildAdvancedSection(feedback) {
-          const w = this.w;
-          const deltaReadout = makeElement('div', {
-            style: {
-              marginTop: '4px', padding: '4px 6px', background: '#11161f', border: '1px solid #263042',
-              borderRadius: '4px', fontFamily: 'monospace', fontSize: '10px', color: '#00f2fe', textAlign: 'center', display: 'none'
-            }
-          }, 'DX: 0.00  DY: 0.00');
+    const w = this.w;
+    const getInteractor = () => w._ensureRaycaster()?._interactor || null;
+    const getSlice = () => getInteractor()?.accuDrawSlice || null;
 
-          const btnStyle = { padding: '2px 5px', fontSize: '10px', cursor: 'pointer', fontFamily: 'monospace' };
-          const btnKeys = makeElement('button', {
-            style: { ...btnStyle, color: '#10b981' },
-            onclick: () => {
-              if (!w._accuDrawSlice) return;
-              const next = !w._accuDrawSlice.isKeyboardEnabled();
-              w._accuDrawSlice.setKeyboardEnabled(next);
-              btnKeys.textContent = next ? '⌨️ Keys:ON' : '⌨️ Keys:OFF';
-              btnKeys.style.color = next ? '#10b981' : '#888';
-            }
-          }, '⌨️ Keys:ON');
+    const deltaReadout = makeElement('div', {
+      style: {
+        marginTop: '4px', padding: '4px 6px', background: '#11161f', border: '1px solid #263042',
+        borderRadius: '4px', fontFamily: 'monospace', fontSize: '10px', color: '#00f2fe', textAlign: 'center', display: 'none'
+      }
+    }, 'DX: 0.00  DY: 0.00');
 
-          const btnHud = makeElement('button', {
-            style: btnStyle,
-            onclick: () => {
-              if (!w._accuDrawSlice) return;
-              w._accuDrawUiVisible = !w._accuDrawUiVisible;
-              w._accuDrawSlice.setUiVisible(w._accuDrawUiVisible);
-              btnHud.style.color = w._accuDrawUiVisible ? '#00f2fe' : '';
-            }
-          }, 'HUD');
+    const btnStyle = { padding: '2px 5px', fontSize: '10px', cursor: 'pointer', fontFamily: 'monospace' };
+    const btnKeys = makeElement('button', {
+      style: { ...btnStyle, color: '#10b981' },
+      onclick: () => {
+        const s = getSlice();
+        if (!s) return;
+        const next = !s.isKeyboardEnabled();
+        s.setKeyboardEnabled(next);
+        btnKeys.textContent = next ? '⌨️ Keys:ON' : '⌨️ Keys:OFF';
+        btnKeys.style.color = next ? '#10b981' : '#888';
+      }
+    }, '⌨️ Keys:ON');
 
-          const touchTray = makeElement('div', {
-            style: { display: 'none', marginTop: '4px', padding: '6px', background: '#0e131d', border: '1px solid #263042', borderRadius: '5px' }
-          });
-          const btnPhone = makeElement('button', {
-            style: btnStyle,
-            onclick: async () => {
-              if (!w._accuDrawSlice) return;
-              if (touchTray.style.display !== 'none') { touchTray.style.display = 'none'; return; }
-              btnPhone.textContent = '⏳';
-              try {
-                await w._accuDrawSlice.loadTouchController(touchTray);
-                touchTray.style.display = 'block';
-              } finally { btnPhone.textContent = '📱'; }
-            }
-          }, '📱');
+    const btnHud = makeElement('button', {
+      style: btnStyle,
+      onclick: () => {
+        const s = getSlice();
+        if (!s) return;
+        w._accuDrawUiVisible = !w._accuDrawUiVisible;
+        s.setUiVisible(w._accuDrawUiVisible);
+        btnHud.style.color = w._accuDrawUiVisible ? '#00f2fe' : '';
+      }
+    }, 'HUD');
 
-          const accuStrip = makeElement('div', { style: { display: 'none', flexDirection: 'column', gap: '4px', marginTop: '5px' } }, [
-            makeElement('div', { style: { display: 'flex', justifyContent: 'center', gap: '3px', flexWrap: 'wrap' } }, [
-              makeElement('button', { style: btnStyle, onclick: () => w._accuDrawSlice?.setPlane('top') }, 'T'),
-              makeElement('button', { style: btnStyle, onclick: () => w._accuDrawSlice?.setPlane('front') }, 'F'),
-              makeElement('button', { style: btnStyle, onclick: () => w._accuDrawSlice?.setPlane('side') }, 'S'),
-              makeElement('button', { style: btnStyle, onclick: () => w._accuDrawSlice?.setPlane('view') }, 'V'),
-              makeElement('button', { style: btnStyle, onclick: () => w._accuDrawSlice?.logic?.switchMode() }, 'Space')
-            ]),
-            makeElement('div', { style: { display: 'flex', justifyContent: 'center', gap: '3px', flexWrap: 'wrap' } }, [
-              makeElement('button', { style: btnStyle, onclick: () => w._accuDrawSlice?.logic?.handleSmartLock() }, 'L'),
-              makeElement('button', { style: btnStyle, onclick: () => { const pt = w._accuDrawSlice?.adapter?.getLastWorldPoint(); if (pt) w._accuDrawSlice.setOrigin(pt); } }, 'G'),
-              btnHud, btnKeys, btnPhone
-            ]),
-            deltaReadout, touchTray
-          ]);
+    const touchTray = makeElement('div', {
+      style: { display: 'none', marginTop: '4px', padding: '6px', background: '#0e131d', border: '1px solid #263042', borderRadius: '5px' }
+    });
+    const btnPhone = makeElement('button', {
+      style: btnStyle,
+      onclick: async () => {
+        const s = getSlice();
+        if (!s) return;
+        if (touchTray.style.display !== 'none') { touchTray.style.display = 'none'; return; }
+        btnPhone.textContent = '⏳';
+        try {
+          await s.loadTouchController(touchTray);
+          touchTray.style.display = 'block';
+        } finally { btnPhone.textContent = '📱'; }
+      }
+    }, '📱');
 
-          const toolsStrip = makeElement('div', {
-            style: { display: 'none', flexDirection: 'column', gap: '5px', marginTop: '6px', padding: '6px', background: '#141923', border: '1px solid #2b3545', borderRadius: '5px' }
-          });
-          const navModeSelect = makeElement('select', {
-            style: { width: '100%', background: '#0d1117', color: '#38bdf8', border: '1px solid #30363d', borderRadius: '3px', padding: '3px 4px', fontSize: '10px', fontFamily: 'monospace' },
-            onchange: (e) => w._accuDrawSlice?.setViewMode(e.target.value)
-          }, [
-            makeElement('option', { value: 'smart-drag', selected: true }, 'Nav: Click=Draw | L-Drag=Orbit'),
-            makeElement('option', { value: 'middle-right' }, 'Nav: R-Drag=Orbit | Mid=Pan'),
-            makeElement('option', { value: 'modifiers' }, 'Nav: Alt+Drag=Orbit | Shift=Pan')
-          ]);
+    const accuStrip = makeElement('div', { style: { display: 'none', flexDirection: 'column', gap: '4px', marginTop: '5px' } }, [
+      makeElement('div', { style: { display: 'flex', justifyContent: 'center', gap: '3px', flexWrap: 'wrap' } }, [
+        makeElement('button', { style: btnStyle, onclick: () => getSlice()?.setPlane('top') }, 'T'),
+        makeElement('button', { style: btnStyle, onclick: () => getSlice()?.setPlane('front') }, 'F'),
+        makeElement('button', { style: btnStyle, onclick: () => getSlice()?.setPlane('side') }, 'S'),
+        makeElement('button', { style: btnStyle, onclick: () => getSlice()?.setPlane('view') }, 'V'),
+        makeElement('button', { style: btnStyle, onclick: () => getSlice()?.logic?.switchMode() }, 'Space')
+      ]),
+      makeElement('div', { style: { display: 'flex', justifyContent: 'center', gap: '3px', flexWrap: 'wrap' } }, [
+        makeElement('button', { style: btnStyle, onclick: () => getSlice()?.logic?.handleSmartLock() }, 'L'),
+        makeElement('button', { style: btnStyle, onclick: () => { const s = getSlice(); const pt = s?.adapter?.getLastWorldPoint(); if (pt) s.setOrigin(pt); } }, 'G'),
+        btnHud, btnKeys, btnPhone
+      ]),
+      deltaReadout, touchTray
+    ]);
 
-          const ensureAccuDrawLoaded = async () => {
-            if (w._accuDrawSlice) return true;
-            btnAccuDraw.textContent = '⏳ Loading...';
-            try {
-              const extraContainers = w.controlsDialog?.element
-                ? [w.controlsDialog.element]
-                : (w._inlineControlsEl ? [w._inlineControlsEl] : []);
-              w._accuDrawSlice = await w.app.loadAccuDraw({
-                size: 0.42, autoScaleWithCamera: true, center: [0, 0.02, 0], showUi: false,
-                keyboard: w.env?.keyboard !== false, snapping: true,
-                viewMode: w.env?.viewMode || navModeSelect.value || 'smart-drag',
-                wheelZoomMode: (w.env && (w.env.inlineUi || w.env.uiContainer)) ? 'when-focused' : 'always',
-                keyboardContainer: w.rootElement, extraContainers,
-                onActiveChange: (isActive) => {
-                  w._workshopKeyScope?.setPaused?.(Boolean(isActive));
-                },
-                onMotion: (delta, logic) => {
-                  if (!delta) return;
-                  deltaReadout.textContent = logic.mode === 'polar'
-                    ? `D:${delta.dist.toFixed(2)} ∠:${delta.angle.toFixed(1)}°`
-                    : `DX:${delta.x.toFixed(2)} DY:${delta.y.toFixed(2)}`;
-                }
-              });
-              accuStrip.style.display = 'flex';
-              deltaReadout.style.display = 'block';
-              btnAccuDraw.textContent = '🧭 Unload AccuDraw';
-              return true;
-            } catch (err) {
-              btnAccuDraw.textContent = '🧭 Load AccuDraw';
-              feedback.textContent = 'AccuDraw unavailable: ' + err.message;
-              return false;
-            }
-          };
+    const toolsStrip = makeElement('div', {
+      style: { display: 'none', flexDirection: 'column', gap: '5px', marginTop: '6px', padding: '6px', background: '#141923', border: '1px solid #2b3545', borderRadius: '5px' }
+    });
+    const navModeSelect = makeElement('select', {
+      style: { width: '100%', background: '#0d1117', color: '#38bdf8', border: '1px solid #30363d', borderRadius: '3px', padding: '3px 4px', fontSize: '10px', fontFamily: 'monospace' },
+      onchange: (e) => getSlice()?.setViewMode(e.target.value)
+    }, [
+      makeElement('option', { value: 'smart-drag', selected: true }, 'Nav: Click=Draw | L-Drag=Orbit'),
+      makeElement('option', { value: 'middle-right' }, 'Nav: R-Drag=Orbit | Mid=Pan'),
+      makeElement('option', { value: 'modifiers' }, 'Nav: Alt+Drag=Orbit | Shift=Pan')
+    ]);
 
-          const toolButtonsMap = {};
-          const selectTool = async (toolId) => {
-            if (toolId !== 'orbit' && !(await ensureAccuDrawLoaded())) return;
-            w._activeCadTool = toolId;
-            if (w._accuDrawSlice) await w._accuDrawSlice.setTool(toolId);
-            w.raycastingEnabled = w._userHoverEnabled && (toolId === 'orbit');
-            if (!w.raycastingEnabled && w.intersected) {
-              w._unhighlight(w.intersected);
-              w.intersected = null;
-            }
-            Object.entries(toolButtonsMap).forEach(([k, b]) => {
-              const active = k === toolId;
-              b.style.background = active ? '#00f2fe' : '#1f2937';
-              b.style.color = active ? '#050811' : '#e2e8f0';
-            });
-          };
-
-          const toolGrid = makeElement('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '3px' } });
-          [['orbit', '🖱️ Orbit'], ['rectangle', 'Rect'], ['path', 'Path'], ['curve', 'Curve'], ['circle', 'Circle'], ['arc', 'Arc'], ['capsule', 'Capsule'], ['move', 'Move'], ['rotate', 'Rotate'], ['scale', 'Scale'], ['delete', 'Delete']].forEach(([id, label]) => {
-            const b = makeElement('button', {
-              style: { padding: '3px 4px', fontSize: '10px', cursor: 'pointer', borderRadius: '3px', border: '1px solid #374151', background: '#1f2937', color: '#e2e8f0', fontFamily: 'monospace' },
-              onclick: () => selectTool(id)
-            }, label);
-            toolButtonsMap[id] = b;
-            toolGrid.appendChild(b);
-          });
-          toolsStrip.append(toolGrid, navModeSelect);
-          w._ensureAccuDrawLoaded = ensureAccuDrawLoaded;
-          w._selectCadTool = selectTool;
-
-          const btnAccuDraw = makeElement('button', {
-            style: { display: 'block', margin: '4px auto 0', width: '100%', padding: '4px 6px', fontSize: '11px', cursor: 'pointer' },
-            onclick: async () => {
-              if (w._accuDrawSlice) {
-                w._accuDrawSlice.destroy();
-                w._accuDrawSlice = null; w._cadToolsLoaded = false; w._activeCadTool = 'orbit';
-                w._workshopKeyScope?.setPaused?.(false);
-                accuStrip.style.display = 'none'; deltaReadout.style.display = 'none'; toolsStrip.style.display = 'none';
-                btnAccuDraw.textContent = '🧭 Load AccuDraw'; btnTools.textContent = '🛠️ CAD Tools';
-                return;
-              }
-              await ensureAccuDrawLoaded();
-            }
-          }, '🧭 Load AccuDraw');
-
-          const btnTools = makeElement('button', {
-            style: { display: 'block', margin: '5px auto 0', width: '100%', padding: '4px 6px', fontSize: '11px', cursor: 'pointer' },
-            onclick: async () => {
-              if (w._cadToolsLoaded) {
-                const showing = toolsStrip.style.display !== 'none';
-                toolsStrip.style.display = showing ? 'none' : 'flex';
-                await selectTool(showing ? 'orbit' : (w._activeCadTool === 'orbit' ? 'rectangle' : w._activeCadTool));
-                btnTools.textContent = showing ? '🛠️ Show CAD Tools' : '🛠️ Hide CAD Tools';
-                return;
-              }
-              w._cadToolsLoaded = true; toolsStrip.style.display = 'flex'; btnTools.textContent = '🛠️ Hide CAD Tools';
-              await selectTool('rectangle');
-            }
-          }, '🛠️ CAD Tools');
-
-          return makeElement('details', { style: { marginTop: '4px', fontSize: '11px', padding: '4px 6px', background: '#11161f', border: '1px solid #263042', borderRadius: '5px' } }, [
-            makeElement('summary', { style: { cursor: 'pointer', color: '#8b949e', userSelect: 'none', fontWeight: 'bold' } }, '🛠 CAD Tools & Reset'),
-            makeElement('div', { style: { paddingTop: '4px' } }, [
-              btnAccuDraw, accuStrip, btnTools, toolsStrip,
-              makeElement('button', {
-                style: { display: 'block', margin: '6px auto 0', width: '100%', padding: '5px', cursor: 'pointer', fontSize: '10.5px', background: '#132433', color: '#a5f3fc', border: '1px solid #264866', borderRadius: '4px' },
-                onclick: () => w._ensureRaycaster?.()?.restoreAllRoomRotations()
-              }, '↺ Restore All Normal Rotations'),
-              makeElement('button', {
-                style: { display: 'block', margin: '5px auto 0', width: '100%', padding: '5px', cursor: 'pointer', fontSize: '10.5px', background: '#0e2938', color: '#67e8f9', border: '1px solid #0891b2', borderRadius: '4px' },
-                onclick: () => w._ensureRaycaster?.()?.restoreAllRoomTransforms()
-              }, '↺ Reset All Transforms (Pos+Rot+Scale)'),
-              makeElement('button', {
-                style: { display: 'block', margin: '5px auto 0', width: '100%', padding: '5px', cursor: 'pointer', fontSize: '10.5px', background: '#2b1b1d', color: '#f88', border: '1px solid #553035', borderRadius: '4px' },
-                onclick: () => { try { localStorage.removeItem(w._storageKey); } catch (e) {} w._workshopSettings = w._loadSavedSettings(); feedback.textContent = 'Cleared saved Workshop defaults.'; }
-              }, 'Reset Saved Workshop Defaults')
-            ])
-          ]);
+    const ensureAccuDrawLoaded = async () => {
+      const interactor = getInteractor();
+      if (!interactor) return false;
+      btnAccuDraw.textContent = '⏳ Loading...';
+      try {
+        const slice = await interactor.ensureAccuDrawObjectTools();
+        if (!slice) throw new Error('AccuDraw unavailable');
+        if (!slice._wsMotionHooked) {
+          slice._wsMotionHooked = true;
+          const origOnMotion = slice.options?.onMotion;
+          if (slice.options) {
+            slice.options.onMotion = (delta, logic) => {
+              if (origOnMotion) origOnMotion(delta, logic);
+              if (!delta) return;
+              deltaReadout.textContent = logic.mode === 'polar'
+                ? `D:${delta.dist.toFixed(2)} ∠:${delta.angle.toFixed(1)}°`
+                : `DX:${delta.x.toFixed(2)} DY:${delta.y.toFixed(2)}`;
+            };
+          }
         }
+        accuStrip.style.display = 'flex';
+        deltaReadout.style.display = 'block';
+        btnAccuDraw.textContent = '🧭 Hide AccuDraw UI';
+        return true;
+      } catch (err) {
+        btnAccuDraw.textContent = '🧭 Load AccuDraw';
+        feedback.textContent = 'AccuDraw unavailable: ' + err.message;
+        return false;
+      }
+    };
+
+    const toolButtonsMap = {};
+    const selectTool = async (toolId) => {
+      if (toolId !== 'orbit' && !(await ensureAccuDrawLoaded())) return;
+      w._activeCadTool = toolId;
+      const interactor = getInteractor();
+      await interactor?.setCadTool(toolId, { keepUiVisible: w._accuDrawUiVisible });
+      Object.entries(toolButtonsMap).forEach(([k, b]) => {
+        const active = k === toolId;
+        b.style.background = active ? '#00f2fe' : '#1f2937';
+        b.style.color = active ? '#050811' : '#e2e8f0';
+      });
+    };
+    if (getInteractor()) {
+      getInteractor().selectCadToolFn = selectTool;
+    }
+
+    const toolGrid = makeElement('div', { style: { display: 'grid', gridTemplateColumns: '1fr 1fr 1fr', gap: '3px' } });
+    [['orbit', '🖱️ Orbit'], ['rectangle', 'Rect'], ['path', 'Path'], ['curve', 'Curve'], ['circle', 'Circle'], ['arc', 'Arc'], ['capsule', 'Capsule'], ['move', 'Move'], ['rotate', 'Rotate'], ['scale', 'Scale'], ['delete', 'Delete']].forEach(([id, label]) => {
+      const b = makeElement('button', {
+        style: { padding: '3px 4px', fontSize: '10px', cursor: 'pointer', borderRadius: '3px', border: '1px solid #374151', background: '#1f2937', color: '#e2e8f0', fontFamily: 'monospace' },
+        onclick: () => selectTool(id)
+      }, label);
+      toolButtonsMap[id] = b;
+      toolGrid.appendChild(b);
+    });
+    toolsStrip.append(toolGrid, navModeSelect);
+    w._ensureAccuDrawLoaded = ensureAccuDrawLoaded;
+    w._selectCadTool = selectTool;
+
+    const btnAccuDraw = makeElement('button', {
+      style: { display: 'block', margin: '4px auto 0', width: '100%', padding: '4px 6px', fontSize: '11px', cursor: 'pointer' },
+      onclick: async () => {
+        if (accuStrip.style.display !== 'none') {
+          accuStrip.style.display = 'none';
+          deltaReadout.style.display = 'none';
+          toolsStrip.style.display = 'none';
+          await selectTool('orbit');
+          btnAccuDraw.textContent = '🧭 Load AccuDraw';
+          btnTools.textContent = '🛠️ CAD Tools';
+          return;
+        }
+        await ensureAccuDrawLoaded();
+      }
+    }, '🧭 Load AccuDraw');
+
+    const btnTools = makeElement('button', {
+      style: { display: 'block', margin: '5px auto 0', width: '100%', padding: '4px 6px', fontSize: '11px', cursor: 'pointer' },
+      onclick: async () => {
+        if (w._cadToolsLoaded) {
+          const showing = toolsStrip.style.display !== 'none';
+          toolsStrip.style.display = showing ? 'none' : 'flex';
+          await selectTool(showing ? 'orbit' : (w._activeCadTool === 'orbit' ? 'rectangle' : w._activeCadTool));
+          btnTools.textContent = showing ? '🛠️ Show CAD Tools' : '🛠️ Hide CAD Tools';
+          return;
+        }
+        w._cadToolsLoaded = true;
+        toolsStrip.style.display = 'flex';
+        btnTools.textContent = '🛠️ Hide CAD Tools';
+        await selectTool('rectangle');
+      }
+    }, '🛠️ CAD Tools');
+
+    return makeElement('details', { style: { marginTop: '4px', fontSize: '11px', padding: '4px 6px', background: '#11161f', border: '1px solid #263042', borderRadius: '5px' } }, [
+      makeElement('summary', { style: { cursor: 'pointer', color: '#8b949e', userSelect: 'none', fontWeight: 'bold' } }, '🛠 CAD Tools & Reset'),
+      makeElement('div', { style: { paddingTop: '4px' } }, [
+        btnAccuDraw, accuStrip, btnTools, toolsStrip,
+        makeElement('button', {
+          style: { display: 'block', margin: '6px auto 0', width: '100%', padding: '5px', cursor: 'pointer', fontSize: '10.5px', background: '#132433', color: '#a5f3fc', border: '1px solid #264866', borderRadius: '4px' },
+          onclick: () => w._ensureRaycaster?.()?.restoreAllRoomRotations()
+        }, '↺ Restore All Normal Rotations'),
+        makeElement('button', {
+          style: { display: 'block', margin: '5px auto 0', width: '100%', padding: '5px', cursor: 'pointer', fontSize: '10.5px', background: '#0e2938', color: '#67e8f9', border: '1px solid #0891b2', borderRadius: '4px' },
+          onclick: () => w._ensureRaycaster?.()?.restoreAllRoomTransforms()
+        }, '↺ Reset All Transforms (Pos+Rot+Scale)'),
+        makeElement('button', {
+          style: { display: 'block', margin: '5px auto 0', width: '100%', padding: '5px', cursor: 'pointer', fontSize: '10.5px', background: '#2b1b1d', color: '#f88', border: '1px solid #553035', borderRadius: '4px' },
+          onclick: () => { try { localStorage.removeItem(w._storageKey); } catch (e) {} w._workshopSettings = w._loadSavedSettings(); feedback.textContent = 'Cleared saved Workshop defaults.'; }
+        }, 'Reset Saved Workshop Defaults')
+      ])
+    ]);
+  }
   _buildQuickNavHud() {
         const w = this.w;
         if (!w.rootElement || (w.env && w.env.hideUi)) return;

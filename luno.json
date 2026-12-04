@@ -1,7 +1,7 @@
 {
   "name": "Workshop",
-  "version": "1.4.7",
-  "description": "Three.js 3D Cyberpunk Workshop environment with Pleasure & Pain Neural Rig, Human Rig + Smart Limb MIDI, Hypoid Gears, GLB Inspector, TentativeSnap3D (LMB+RMB Snap & Two-Point Place), AccuDrawManipulator (World/Local SmartPlane, KeyCommandHandler, Camera-Facing Chips, Draggable HUD), SupportSurface3D Horizontal & Vertical Wall Sticking, HierarchyGroupKit, MaterialStudio3D, SelectionOutlineFX, ScenePropKit, and DocumentReader Docs.",
+  "version": "1.6.0",
+  "description": "Lean Cyberpunk Workshop architectural shell and multi-app integrator (Human, Hypoid Gears, Pleasure & Pain, Holo Tree/Fireplace, Coffee Maker, Teacups) backed by WorkshopAssets AssetCatalog and shared Library/ interaction modules.",
   "type": "luno-web-app",
   "mainClass": "Workshop",
   "entrypoint": {
@@ -10,18 +10,10 @@
     "method": "run"
   },
   "main": [
-    "ModelLoader.js",
-    "Simple3dShapes.js",
-    "TeslaCoilFX.js",
-    "Microphone3D.js",
-    "GlbPropInspector.js",
-    "MidiControllerProfiles.js",
-    "MidiSurface2D.js",
-    "SceneControlRouter.js",
     "WorkshopDocsContent.js",
     "WorkshopModularPlanDoc.js",
     "WorkshopDocs.js",
-    "WorkshopMidiBridge.js",
+    "WorkshopRoomLayout.js",
     "WorkshopRaycaster.js",
     "WorkshopSidebarUI.js",
     "CyberpunkWorkshop.js",
@@ -30,22 +22,16 @@
   "slices": {
     "viewer": {
       "files": [
-        "TeslaCoilFX.js",
-        "Microphone3D.js",
-        "GlbPropInspector.js",
-        "MidiControllerProfiles.js",
-        "MidiSurface2D.js",
-        "SceneControlRouter.js",
         "WorkshopDocsContent.js",
         "WorkshopModularPlanDoc.js",
         "WorkshopDocs.js",
-        "WorkshopMidiBridge.js",
+        "WorkshopRoomLayout.js",
         "WorkshopRaycaster.js",
         "WorkshopSidebarUI.js",
         "CyberpunkWorkshop.js",
         "Workshop.js"
       ],
-      "description": "Cyberpunk Workshop architectural environment with Tesla FX, Microphone3D, GlbPropInspector, Smart MIDI Router, AccuDrawManipulator props, and DocumentReader Docs"
+      "description": "Lean Cyberpunk Workshop shell consuming WorkshopAssets AssetCatalog and Library/ interaction stack"
     }
   },
   "library": [
@@ -63,6 +49,8 @@
     "TentativeSnap3D.js",
     "AccuDrawManipulator.js",
     "ScenePropKit.js",
+    "CameraViewTools.js",
+    "SceneObjectInteractor.js",
     "SidePanel.js",
     "DictationWidget.js",
     "SupabaseCommentsAdapter.js",
@@ -79,26 +67,18 @@
     "basic3d-lean": [
       "Workshop/luno.json",
       "Workshop/Workshop.js",
-      "Workshop/WorkshopMidiBridge.js",
+      "Workshop/WorkshopRoomLayout.js",
       "Workshop/WorkshopRaycaster.js",
       "Workshop/WorkshopSidebarUI.js",
-      "Workshop/ModelLoader.js",
-      "Workshop/Simple3dShapes.js",
-      "Workshop/TeslaCoilFX.js",
-      "Workshop/Microphone3D.js",
-      "Workshop/GlbPropInspector.js",
-      "Workshop/MidiControllerProfiles.js",
-      "Workshop/MidiSurface2D.js",
-      "Workshop/SceneControlRouter.js",
+      "Workshop/CyberpunkWorkshop.js",
       "Workshop/WorkshopDocsContent.js",
       "Workshop/WorkshopModularPlanDoc.js",
       "Workshop/WorkshopDocs.js",
-      "Workshop/CyberpunkWorkshop.js",
       "Workshop/basic3d.css",
       "Workshop/index.html"
     ]
   },
   "processedCountSinceCheckpoint": 0,
-  "lastCheckpointTime": "2026-12-02T17:00:00.000Z",
-  "pendingCheckpointDescription": "Integrated KeyCommandHandler + vertical wall SupportSurface3D + dynamic Luxo IK + toggleable exhibits"
+  "lastCheckpointTime": "2026-12-03T23:59:00.000Z",
+  "pendingCheckpointDescription": "Step 5: Switched Workshop room assembly to declarative WorkshopRoomLayout using WorkshopAssets AssetCatalog"
 }
