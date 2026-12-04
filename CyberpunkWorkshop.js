@@ -186,368 +186,60 @@ class CyberpunkWorkshop {
   }
 
   _buildBackWall() {
-    const THREE = this.THREE;
-    const g = this.groups.backWall;
-    const zWall = -3.2;
-
-    // Stone Plinth (segmented ashlar blocks along base)
-    this._box(g, 2.75, 0.88, 0.36, 'stoneDark', [-2.625, 0.44, zWall]);
-    this._box(g, 2.75, 0.88, 0.36, 'stoneDark', [2.625, 0.44, zWall]);
-    for (let i = 0; i < 4; i++) {
-      this._box(g, 0.60, 0.88, 0.34, i % 2 === 0 ? 'stoneDark' : 'stone', [-0.93 + i * 0.62, 0.44, zWall]);
+      const g = this.groups.backWall;
+      const zWall = -3.2;
+      this._buildCutoutBrickAndPlinth(g, 'back', false, zWall, -4.0, 4.0, true);
+      [-3.75, 3.75].forEach((px) => this._box(g, 0.50, 3.30, 0.36, 'brickDark', [px, 2.53, zWall]));
+      [1.85, 2.95, 4.10].forEach((py) => {
+        this._box(g, 2.15, 0.08, 0.35, 'brickDark', [-2.68, py, zWall]);
+        this._box(g, 2.15, 0.08, 0.35, 'brickDark', [2.68, py, zWall]);
+      });
+      this._box(g, 0.55, 0.24, 0.22, 'darkMetal', [1.95, 1.25, zWall + 0.18]);
+      this._cyl(g, 0.045, 0.045, 2.8, 10, 'copper', [1.95, 2.7, zWall + 0.20]);
     }
-
-    // Brick Gable Wall with Arched Window Cutout (x: -4..4, y: 0.88..4.20..5.45)
-    const wallShape = new THREE.Shape();
-    wallShape.moveTo(-4.0, 0.88);
-    wallShape.lineTo(-1.20, 0.88);
-    wallShape.lineTo(-1.20, 2.55);
-    wallShape.absarc(0, 2.55, 1.20, Math.PI, 0, true);
-    wallShape.lineTo(1.20, 0.88);
-    wallShape.lineTo(4.0, 0.88);
-    wallShape.lineTo(4.0, 4.20);
-    wallShape.lineTo(0, 5.45);
-    wallShape.lineTo(-4.0, 4.20);
-    wallShape.closePath();
-
-    const wallGeo = new THREE.ExtrudeGeometry(wallShape, {
-      depth: 0.32,
-      bevelEnabled: false,
-      curveSegments: 24
-    });
-    wallGeo.translate(0, 0, -0.16);
-    this._addPart(g, wallGeo, 'brick', [0, 0, zWall]);
-
-    // Subtle horizontal brick relief bands & vertical corner brick piers
-    [-3.75, 3.75].forEach((px) => {
-      this._box(g, 0.50, 3.30, 0.36, 'brickDark', [px, 2.53, zWall]);
-    });
-    [1.85, 2.95, 4.10].forEach((py) => {
-      this._box(g, 2.15, 0.08, 0.35, 'brickDark', [-2.68, py, zWall]);
-      this._box(g, 2.15, 0.08, 0.35, 'brickDark', [2.68, py, zWall]);
-    });
-
-    // Elaborate Stonework around the Arched Window
-    // Heavy projecting stone sill + sub-ledge
-    this._box(g, 2.92, 0.11, 0.48, 'stone', [0, 0.91, zWall + 0.02]);
-    this._box(g, 2.68, 0.06, 0.40, 'stoneDark', [0, 0.83, zWall + 0.01]);
-
-    // Alternating Stone Quoins along Left & Right window jambs
-    const quoinRows = 6;
-    for (let r = 0; r < quoinRows; r++) {
-      const wide = r % 2 === 0;
-      const qw = wide ? 0.36 : 0.24;
-      const qh = 0.24;
-      const qy = 1.09 + r * 0.265;
-      const offset = qw * 0.5 - 0.04;
-      this._box(g, qw, qh, 0.38, wide ? 'stone' : 'stoneDark', [-1.20 - offset, qy, zWall]);
-      this._box(g, qw, qh, 0.38, wide ? 'stone' : 'stoneDark', [1.20 + offset, qy, zWall]);
-    }
-
-    // Radial Stone Arch Voussoirs + Prominent Keystone
-    const voussoirCount = 13;
-    const step = Math.PI / voussoirCount;
-    const gap = 0.014;
-    for (let i = 0; i < voussoirCount; i++) {
-      const isKeystone = i === Math.floor(voussoirCount / 2);
-      const a0 = i * step + gap * 0.5;
-      const a1 = (i + 1) * step - gap * 0.5;
-      const outerR = isKeystone ? 1.66 : (i % 2 === 0 ? 1.56 : 1.50);
-      const depth = isKeystone ? 0.44 : 0.38;
-      const vGeo = this._createArchVoussoirGeo(1.19, outerR, a0, a1, depth);
-      this._addPart(g, vGeo, isKeystone ? 'stone' : (i % 2 === 0 ? 'stone' : 'stoneDark'), [0, 2.55, zWall]);
-    }
-
-    // Steel Industrial Window Frame, Mullions & Radial Arch Spokes
-    const zFrame = zWall - 0.02;
-    // Transom bar & vertical mullions
-    this._box(g, 2.40, 0.06, 0.07, 'darkMetal', [0, 2.55, zFrame]);
-    [-1.17, -0.58, 0, 0.58, 1.17].forEach((mx) => {
-      this._box(g, 0.045, 1.62, 0.06, 'darkMetal', [mx, 1.75, zFrame]);
-    });
-    [1.48, 2.02].forEach((my) => {
-      this._box(g, 2.36, 0.035, 0.05, 'darkMetal', [0, my, zFrame]);
-    });
-
-    // Arched outer steel rim & inner concentric ring
-    const archRimGeo = this._createArchVoussoirGeo(1.14, 1.20, 0, Math.PI, 0.06);
-    this._addPart(g, archRimGeo, 'darkMetal', [0, 2.55, zFrame]);
-    const innerRingGeo = this._createArchVoussoirGeo(0.58, 0.62, 0, Math.PI, 0.05);
-    this._addPart(g, innerRingGeo, 'darkMetal', [0, 2.55, zFrame]);
-
-    // Radial spokes in arch
-    [30, 60, 90, 120, 150].forEach((deg) => {
-      const rad = (deg * Math.PI) / 180;
-      const len = 1.16;
-      const cx = Math.cos(rad) * (len * 0.5);
-      const cy = 2.55 + Math.sin(rad) * (len * 0.5);
-      this._box(g, len, 0.035, 0.05, 'darkMetal', [cx, cy, zFrame], [0, 0, rad]);
-    });
-
-    // Window Glass Panes (placed in glass group so can be toggled cleanly)
-    this._box(this.groups.glass, 2.36, 1.60, 0.015, 'glass', [0, 1.75, zFrame - 0.03], [0, 0, 0], {
-      isGlass: true,
-      noEdge: true
-    });
-    const archGlassShape = new THREE.Shape();
-    archGlassShape.absarc(0, 0, 1.16, 0, Math.PI, false);
-    archGlassShape.closePath();
-    const archGlassGeo = new THREE.ShapeGeometry(archGlassShape, 20);
-    this._addPart(this.groups.glass, archGlassGeo, 'glass', [0, 2.55, zFrame - 0.03], [0, 0, 0], {
-      isGlass: true,
-      noEdge: true
-    });
-
-    // Cyberpunk Exterior/Interior Window Details:
-    // Exterior rain/exhaust louver hood above arch & conduit junction on sill
-    this._box(g, 0.55, 0.24, 0.22, 'darkMetal', [1.95, 1.25, zWall + 0.18]);
-    this._cyl(g, 0.045, 0.045, 2.8, 10, 'copper', [1.95, 2.7, zWall + 0.20]);
-    this._box(g, 0.36, 0.14, 0.16, 'darkMetal', [0.85, 1.03, zWall + 0.16]);
-    this._box(g, 0.28, 0.03, 0.04, 'screenCyan', [0.85, 1.05, zWall + 0.24]);
-  }
 
   _buildLeftWall() {
-      const THREE = this.THREE;
-      const g = this.groups.leftWall;
-      const xWall = -4.0;
+        const g = this.groups.leftWall;
+        const xWall = -4.0;
+        this._buildCutoutBrickAndPlinth(g, 'left', true, xWall, -3.2, 3.2, false);
+        const fireC = this._wallCutouts.get('holo_fireplace');
+        const hasFire = Boolean(fireC?.enabled && fireC.wall === 'left');
+        const fz0 = (fireC?.centerU ?? 0.05) - (fireC?.width || 1.06) * 0.5;
+        const fz1 = (fireC?.centerU ?? 0.05) + (fireC?.width || 1.06) * 0.5;
 
-      const fc = this._fireplaceCutout || { enabled: true, wall: 'front', zCenter: 0.05, width: 1.06, height: 0.98 };
-      const hasFireHole = Boolean(fc.enabled && fc.wall === 'left');
-      const fz0 = (fc.zCenter ?? 0.05) - (fc.width || 1.06) * 0.5;
-      const fz1 = (fc.zCenter ?? 0.05) + (fc.width || 1.06) * 0.5;
-      const fTop = Math.max(0.90, fc.height || 0.98);
-
-      if (hasFireHole) {
-        const seg1Len = fz0 - (-3.2);
-        if (seg1Len > 0.02) this._box(g, 0.34, 0.88, seg1Len, 'stoneDark', [xWall, 0.44, (-3.2 + fz0) * 0.5]);
-        const seg2Len = 3.2 - fz1;
-        if (seg2Len > 0.02) this._box(g, 0.34, 0.88, seg2Len, 'stoneDark', [xWall, 0.44, (fz1 + 3.2) * 0.5]);
-
-        const wallShape = new THREE.Shape();
-        wallShape.moveTo(-3.2, 0.88);
-        wallShape.lineTo(fz0, 0.88);
-        wallShape.lineTo(fz0, fTop);
-        wallShape.lineTo(fz1, fTop);
-        wallShape.lineTo(fz1, 0.88);
-        wallShape.lineTo(3.2, 0.88);
-        wallShape.lineTo(3.2, 4.20);
-        wallShape.lineTo(-3.2, 4.20);
-        wallShape.closePath();
-
-        const wallGeo = new THREE.ExtrudeGeometry(wallShape, { depth: 0.32, bevelEnabled: false, curveSegments: 8 });
-        wallGeo.translate(0, 0, -0.16);
-        this._addPart(g, wallGeo, 'brick', [xWall, 0, 0], [0, Math.PI * 0.5, 0]);
-        this._box(g, 0.48, 0.035, (fc.width || 1.06) + 0.16, 'stoneDark', [xWall + 0.05, 0.0175, fc.zCenter ?? 0.05]);
-        this._box(g, 0.42, 0.08, (fc.width || 1.06) + 0.18, 'stone', [xWall + 0.02, fTop + 0.04, fc.zCenter ?? 0.05]);
-      } else {
-        this._box(g, 0.34, 0.88, 6.4, 'stoneDark', [xWall, 0.44, 0]);
-        this._box(g, 0.32, 3.32, 6.4, 'brick', [xWall, 2.54, 0]);
+        [-3.05, -0.70, 0.80, 2.30, 3.05].forEach((pz) => {
+          if (hasFire && pz + 0.19 > fz0 - 0.14 && pz - 0.19 < fz1 + 0.14) return;
+          this._box(g, 0.42, 4.18, 0.34, 'stone', [xWall + 0.02, 2.09, pz]);
+        });
+        this._box(g, 0.22, 0.05, 6.0, 'steel', [xWall + 0.28, 3.62, 0]);
+        this._cyl(g, 0.04, 0.04, 6.0, 10, 'copper', [xWall + 0.22, 3.82, 0], [Math.PI * 0.5, 0, 0]);
+        this._cyl(g, 0.032, 0.032, 6.0, 10, 'darkMetal', [xWall + 0.22, 3.94, 0], [Math.PI * 0.5, 0, 0]);
+        [-1.4, 1.45, 2.05].forEach((cz) => this._cyl(g, 0.028, 0.028, 1.75, 8, 'steel', [xWall + 0.22, 2.75, cz]));
       }
-
-      [-3.05, -0.70, 0.80, 2.30, 3.05].forEach((pz) => {
-        this._box(g, 0.42, 4.18, 0.34, 'stone', [xWall + 0.02, 2.09, pz]);
-      });
-
-      this._box(g, 0.38, 0.65, 1.10, 'stoneDark', [xWall + 0.02, 3.25, 1.55]);
-      this._box(g, 0.20, 0.52, 0.96, 'darkMetal', [xWall + 0.12, 3.25, 1.55]);
-      for (let i = 0; i < 4; i++) {
-        this._box(g, 0.08, 0.04, 0.88, 'steel', [xWall + 0.22, 3.06 + i * 0.12, 1.55], [0, 0, -0.35]);
-      }
-
-      // Overhead Pipe Run & Cable Tray along Left Wall (conduit drop clear of pilaster & gauges)
-      this._box(g, 0.22, 0.05, 6.0, 'steel', [xWall + 0.28, 3.62, 0]);
-      this._cyl(g, 0.04, 0.04, 6.0, 10, 'copper', [xWall + 0.22, 3.82, 0], [Math.PI * 0.5, 0, 0]);
-      this._cyl(g, 0.032, 0.032, 6.0, 10, 'darkMetal', [xWall + 0.22, 3.94, 0], [Math.PI * 0.5, 0, 0]);
-
-      [-1.4, 1.45, 2.05].forEach((cz) => {
-        this._cyl(g, 0.028, 0.028, 1.75, 8, 'steel', [xWall + 0.22, 2.75, cz]);
-      });
-    }
 
   _buildRightWall(opts = {}) {
-        const THREE = this.THREE;
-        const g = this.groups.rightWall;
-        const xWall = 4.0;
+          const g = this.groups.rightWall;
+          const xWall = 4.0;
+          this._buildCutoutBrickAndPlinth(g, 'right', true, xWall, -3.2, 3.2, false);
+          const fireC = this._wallCutouts.get('holo_fireplace');
+          const hasFire = Boolean(fireC?.enabled && fireC.wall === 'right');
+          const fz0 = (fireC?.centerU ?? 0.05) - (fireC?.width || 1.06) * 0.5;
+          const fz1 = (fireC?.centerU ?? 0.05) + (fireC?.width || 1.06) * 0.5;
 
-        const fc = this._fireplaceCutout || { enabled: true, wall: 'front', zCenter: 0.05, width: 1.06, height: 0.98 };
-        const hasFireHole = Boolean(fc.enabled && fc.wall === 'right');
-        const fz0 = fc.zCenter - fc.width * 0.5;
-        const fz1 = fc.zCenter + fc.width * 0.5;
-        const fTop = Math.max(0.90, fc.height || 0.98);
-
-        if (hasFireHole) {
-          const seg1Len = fz0 - (-3.2);
-          if (seg1Len > 0.02) {
-            this._box(g, 0.34, 0.88, seg1Len, 'stoneDark', [xWall, 0.44, (-3.2 + fz0) * 0.5]);
-          }
-          const seg2Len = 1.45 - fz1;
-          if (seg2Len > 0.02) {
-            this._box(g, 0.34, 0.88, seg2Len, 'stoneDark', [xWall, 0.44, (fz1 + 1.45) * 0.5]);
-          }
-          this._box(g, 0.34, 0.88, 0.65, 'stoneDark', [xWall, 0.44, 2.875]);
-        } else {
-          this._box(g, 0.34, 0.88, 4.65, 'stoneDark', [xWall, 0.44, -0.875]);
-          this._box(g, 0.34, 0.88, 0.65, 'stoneDark', [xWall, 0.44, 2.875]);
+          [-3.05, -0.70, 0.80, 3.05].forEach((pz) => {
+            if (hasFire && pz + 0.19 > fz0 - 0.14 && pz - 0.19 < fz1 + 0.14) return;
+            this._box(g, 0.42, 4.18, 0.34, 'stone', [xWall - 0.02, 2.09, pz]);
+          });
+          this._cyl(g, 0.035, 0.035, 6.0, 10, 'steel', [xWall - 0.24, 3.78, 0], [Math.PI * 0.5, 0, 0]);
         }
-
-        const wallShape = new THREE.Shape();
-        wallShape.moveTo(-3.2, 0.88);
-        if (hasFireHole) {
-          wallShape.lineTo(fz0, 0.88);
-          wallShape.lineTo(fz0, fTop);
-          wallShape.lineTo(fz1, fTop);
-          wallShape.lineTo(fz1, 0.88);
-        }
-        wallShape.lineTo(1.45, 0.88);
-        wallShape.lineTo(1.45, 2.10);
-        wallShape.absarc(2.00, 2.10, 0.55, Math.PI, 0, true);
-        wallShape.lineTo(2.55, 0.88);
-        wallShape.lineTo(3.2, 0.88);
-        wallShape.lineTo(3.2, 4.20);
-        wallShape.lineTo(-3.2, 4.20);
-        wallShape.closePath();
-
-        const wallGeo = new THREE.ExtrudeGeometry(wallShape, {
-          depth: 0.32,
-          bevelEnabled: false,
-          curveSegments: 16
-        });
-        wallGeo.translate(0, 0, -0.16);
-        this._addPart(g, wallGeo, 'brick', [xWall, 0, 0], [0, -Math.PI * 0.5, 0]);
-
-        if (hasFireHole) {
-          this._box(g, 0.48, 0.035, fc.width + 0.16, 'stoneDark', [xWall - 0.05, 0.0175, fc.zCenter]);
-          this._box(g, 0.42, 0.08, fc.width + 0.18, 'stone', [xWall - 0.02, fTop + 0.04, fc.zCenter]);
-        }
-
-        [-3.05, -0.70, 0.80, 3.05].forEach((pz) => {
-          this._box(g, 0.42, 4.18, 0.34, 'stone', [xWall - 0.02, 2.09, pz]);
-        });
-
-        for (let r = 0; r < 7; r++) {
-          const wide = r % 2 === 0;
-          const qd = wide ? 0.28 : 0.20;
-          const qy = 0.16 + r * 0.28;
-          this._box(g, 0.38, 0.24, qd, wide ? 'stone' : 'stoneDark', [xWall, qy, 1.45 - qd * 0.5 + 0.03]);
-          this._box(g, 0.38, 0.24, qd, wide ? 'stone' : 'stoneDark', [xWall, qy, 2.55 + qd * 0.5 - 0.03]);
-        }
-        const doorArchCount = 9;
-        const step = Math.PI / doorArchCount;
-        for (let i = 0; i < doorArchCount; i++) {
-          const isKey = i === 4;
-          const a0 = i * step + 0.012;
-          const a1 = (i + 1) * step - 0.012;
-          const vGeo = this._createArchVoussoirGeo(0.54, isKey ? 0.84 : 0.76, a0, a1, isKey ? 0.44 : 0.38);
-          this._addPart(g, vGeo, isKey ? 'stone' : (i % 2 === 0 ? 'stone' : 'stoneDark'), [xWall, 2.10, 2.00], [0, -Math.PI * 0.5, 0]);
-        }
-
-        this._box(g, 0.10, 2.45, 1.06, 'darkMetal', [xWall + 0.05, 1.24, 2.00]);
-        this._box(g, 0.06, 0.50, 0.55, 'glass', [xWall + 0.01, 1.72, 2.00], [0, 0, 0], { isGlass: true, noEdge: true });
-        this._box(g, 0.05, 0.05, 0.78, 'steel', [xWall - 0.03, 1.05, 2.00]);
-        this._box(g, 0.10, 0.26, 0.16, 'darkMetal', [xWall - 0.18, 1.28, 1.18]);
-        this._box(g, 0.02, 0.14, 0.10, 'screenCyan', [xWall - 0.23, 1.32, 1.18]);
-        this._box(g, 0.16, 0.12, 0.24, 'accentAmber', [xWall - 0.22, 2.95, 2.00]);
-
-        this._cyl(g, 0.035, 0.035, 6.0, 10, 'steel', [xWall - 0.24, 3.78, 0], [Math.PI * 0.5, 0, 0]);
-      }
 
   _buildFrontWallAndLoft() {
-        const THREE = this.THREE;
-        const g = this.groups.frontWall;
-        const zWall = 3.2;
-
-        const fc = this._fireplaceCutout || { enabled: true, wall: 'front', xCenter: -2.10, width: 1.06, height: 0.98 };
-        const hasFrontFireHole = Boolean(fc.enabled && fc.wall === 'front');
-        const fxCenter = fc.xCenter !== undefined ? fc.xCenter : -2.10;
-        const fx0 = fxCenter - fc.width * 0.5;
-        const fx1 = fxCenter + fc.width * 0.5;
-        const fTop = Math.max(0.90, fc.height || 0.98);
-
-        if (hasFrontFireHole) {
-          const leftLen = fx0 - (-4.0);
-          if (leftLen > 0.02) {
-            this._box(g, leftLen, 0.88, 0.34, 'stoneDark', [(-4.0 + fx0) * 0.5, 0.44, zWall]);
-          }
-          const rightLen = 4.0 - fx1;
-          if (rightLen > 0.02) {
-            this._box(g, rightLen, 0.88, 0.34, 'stoneDark', [(fx1 + 4.0) * 0.5, 0.44, zWall]);
-          }
-        } else {
-          this._box(g, 8.0, 0.88, 0.34, 'stoneDark', [0, 0.44, zWall]);
+          const g = this.groups.frontWall;
+          const zWall = 3.2;
+          this._buildCutoutBrickAndPlinth(g, 'front', false, zWall, -4.0, 4.0, true);
+          this._box(g, 0.42, 0.52, 0.18, 'darkMetal', [3.28, 1.65, 2.95]);
+          this._box(g, 0.24, 0.06, 0.04, 'accentAmber', [3.28, 1.78, 2.85]);
         }
-
-        const wallShape = new THREE.Shape();
-        wallShape.moveTo(-4.0, 0.88);
-        if (hasFrontFireHole) {
-          wallShape.lineTo(fx0, 0.88);
-          wallShape.lineTo(fx0, fTop);
-          wallShape.lineTo(fx1, fTop);
-          wallShape.lineTo(fx1, 0.88);
-        }
-        wallShape.lineTo(4.0, 0.88);
-        wallShape.lineTo(4.0, 4.20);
-        wallShape.lineTo(0, 5.45);
-        wallShape.lineTo(-4.0, 4.20);
-        wallShape.closePath();
-
-        const hole = new THREE.Path();
-        hole.absarc(0, 4.05, 0.56, 0, Math.PI * 2, true);
-        wallShape.holes.push(hole);
-
-        const wallGeo = new THREE.ExtrudeGeometry(wallShape, { depth: 0.32, bevelEnabled: false, curveSegments: 24 });
-        wallGeo.translate(0, 0, -0.16);
-        this._addPart(g, wallGeo, 'brick', [0, 0, zWall]);
-
-        if (hasFrontFireHole) {
-          // Protruding stone hearth, jambs, mantel & brick chimney breast sticking out under the balcony
-          this._box(g, fc.width + 0.30, 0.04, 0.58, 'stoneDark', [fxCenter, 0.02, 2.94]);
-          this._box(g, 0.14, fTop, 0.44, 'stone', [fx0 - 0.07, fTop * 0.5, 3.00]);
-          this._box(g, 0.14, fTop, 0.44, 'stone', [fx1 + 0.07, fTop * 0.5, 3.00]);
-          this._box(g, fc.width + 0.34, 0.10, 0.52, 'stone', [fxCenter, fTop + 0.05, 2.96]);
-          const flueH = Math.max(0.2, 2.50 - (fTop + 0.10));
-          this._box(g, fc.width + 0.14, flueH, 0.36, 'brickDark', [fxCenter, fTop + 0.10 + flueH * 0.5, 3.03]);
-        }
-
-        const oculusSegs = 12;
-        const oStep = (Math.PI * 2) / oculusSegs;
-        for (let i = 0; i < oculusSegs; i++) {
-          const vGeo = this._createArchVoussoirGeo(0.55, 0.76, i * oStep + 0.015, (i + 1) * oStep - 0.015, 0.38);
-          this._addPart(g, vGeo, i % 2 === 0 ? 'stone' : 'stoneDark', [0, 4.05, zWall]);
-        }
-        this._box(g, 1.10, 0.04, 0.05, 'darkMetal', [0, 4.05, zWall]);
-        this._box(g, 0.04, 1.10, 0.05, 'darkMetal', [0, 4.05, zWall]);
-        const oculusGlass = this._cyl(this.groups.glass, 0.55, 0.55, 0.02, 20, 'glass', [0, 4.05, zWall], [Math.PI * 0.5, 0, 0], { isGlass: true, noEdge: true });
-        if (oculusGlass) oculusGlass.userData._frontWallGlass = true;
-
-        // Cantilevered Timber & Stone-Corbel Mezzanine Balcony
-        this._box(g, 4.12, 0.14, 1.18, 'woodPlank', [-1.78, 2.62, 2.47]);
-        this._box(g, 4.18, 0.20, 0.14, 'woodBeam', [-1.78, 2.56, 1.88]);
-        this._box(g, 4.18, 0.05, 0.16, 'darkMetal', [-1.78, 2.46, 1.88]);
-
-        [-3.40, -2.10, -0.90, 0.16].forEach((cx) => {
-          this._box(g, 0.24, 0.36, 0.34, 'stone', [cx, 2.38, 2.94]);
-        });
-
-        this._box(g, 4.04, 0.07, 0.09, 'woodBeam', [-1.74, 3.46, 1.89]);
-        this._box(g, 4.04, 0.04, 0.05, 'woodPlank', [-1.74, 3.02, 1.89]);
-        for (let rx = -3.72; rx <= 0.10; rx += 0.37) {
-          const isPost = Math.abs(rx - -3.72) < 0.08;
-          const w = isPost ? 0.095 : 0.045;
-          this._box(g, w, 0.78, w, 'woodBeam', [rx, 3.07, 1.89]);
-          if (isPost) this._box(g, 0.12, 0.04, 0.12, 'brass', [rx, 3.51, 1.89]);
-        }
-
-        this._box(g, 0.09, 0.78, 0.09, 'woodBeam', [0.28, 3.07, 2.94]);
-        this._box(g, 0.12, 0.04, 0.12, 'brass', [0.28, 3.51, 2.94]);
-
-        this._buildSpiralStaircase(g, 0.30, 1.92, 0.0, 2.62, 0.84, 13);
-
-        this._box(g, 0.42, 0.52, 0.18, 'darkMetal', [3.28, 1.65, 2.95]);
-        this._box(g, 0.24, 0.06, 0.04, 'accentAmber', [3.28, 1.78, 2.85]);
-        this._box(g, 0.65, 0.52, 0.55, 'crateAmber', [-2.85, 2.95, 2.52]);
-        this._box(g, 0.52, 0.44, 0.52, 'crateTeal', [-2.15, 2.91, 2.52]);
-        this._cyl(g, 0.28, 0.28, 0.35, 14, 'woodBeam', [-1.15, 2.86, 2.54]);
-      }
   _buildCeilingAndTrusses() {
     const g = this.groups.ceiling;
     const theta = Math.atan2(1.25, 4.0); // ~17.35 deg slope from (4.0, 4.20) to (0, 5.45)
@@ -612,18 +304,15 @@ class CyberpunkWorkshop {
   _buildFurniture() {
       globalThis.WorkshopFurniture?.buildFurniture?.(this);
     }
-  _buildDistantSkyline() {
-    const g = this.groups.skyline;
-    // Blocked distant brutalist cyberpunk buildings outside the arched window (z < -6)
-    this._box(g, 3.2, 11.0, 2.5, 'stoneDark', [-3.4, 3.5, -8.5]);
-    this._box(g, 2.8, 14.0, 2.8, 'concrete', [0.6, 4.8, -10.2]);
-    this._box(g, 3.6, 9.5, 2.4, 'stoneDark', [4.2, 2.8, -8.8]);
-    // Rooftop antenna & distant neon signage silhouette
-    this._cyl(g, 0.05, 0.08, 3.2, 8, 'steel', [0.6, 13.0, -10.2]);
-    this._box(g, 1.8, 0.55, 0.14, 'accentMagenta', [0.6, 5.2, -8.75]);
-    this._box(g, 1.4, 0.35, 0.14, 'screenCyan', [-2.6, 4.0, -7.2]);
-  }
 
+  _buildDistantSkyline() {
+      // Skyline towers are placed as toggleable assets in WorkshopRoomLayout; fallback if AssetCatalog absent
+      if (typeof globalThis.AssetCatalog !== 'undefined') return;
+      const g = this.groups.skyline;
+      this._box(g, 3.2, 11.0, 2.5, 'stoneDark', [-3.4, 3.5, -8.5]);
+      this._box(g, 2.8, 14.0, 2.8, 'concrete', [0.6, 4.8, -10.2]);
+      this._box(g, 3.6, 9.5, 2.4, 'stoneDark', [4.2, 2.8, -8.8]);
+    }
   _setupWorkshopLighting() {
     const THREE = this.THREE;
     if (!this.scene) return;
@@ -659,71 +348,45 @@ class CyberpunkWorkshop {
   }
 
   setRenderMode(mode) {
-      this._renderMode = mode || 'shaded-edges';
-      const THREE = this.THREE;
-      if (!this.scene) return;
+        this._renderMode = mode || 'shaded-edges';
+        const THREE = this.THREE;
+        if (!this.scene) return;
 
-      const showEdges = this._renderMode !== 'shaded';
-      const isWhiteBg = this._renderMode === 'wireframe-white' || this._renderMode === 'xray-white';
-      const isDarkWire = this._renderMode === 'wireframe-dark' || this._renderMode === 'xray-dark';
-      const isXray = this._renderMode === 'xray-white' || this._renderMode === 'xray-dark';
-      const isClay = this._renderMode === 'clay-edges';
+        const showEdges = this._renderMode !== 'shaded';
+        const isWhiteBg = this._renderMode === 'wireframe-white' || this._renderMode === 'xray-white';
+        const isDarkWire = this._renderMode === 'wireframe-dark' || this._renderMode === 'xray-dark';
+        const isXray = this._renderMode === 'xray-white' || this._renderMode === 'xray-dark';
+        const isClay = this._renderMode === 'clay-edges';
 
-      if (isWhiteBg) {
-        this.scene.background = new THREE.Color(0xffffff);
-      } else if (isDarkWire) {
-        this.scene.background = new THREE.Color(0x090d14);
-      } else {
-        this.scene.background = new THREE.Color(0x11161f);
-      }
+        this.scene.background = new THREE.Color(isWhiteBg ? 0xffffff : (isDarkWire ? 0x090d14 : 0x11161f));
+        const targetEdgeMat = isWhiteBg ? this._edgeMaterials.whiteBg : (isDarkWire ? this._edgeMaterials.darkBg : this._edgeMaterials.subtleDark);
 
-      const targetEdgeMat = isWhiteBg
-        ? this._edgeMaterials.whiteBg
-        : isDarkWire
-          ? this._edgeMaterials.darkBg
-          : this._edgeMaterials.subtleDark;
-
-      this.edgeLines.forEach((line) => {
-        line.visible = showEdges;
-        line.material = targetEdgeMat;
-      });
-
-      if (Array.isArray(this._hangingSprites)) {
-        const showSprites = !isWhiteBg && !isDarkWire && !isClay && !isXray;
-        this._hangingSprites.forEach((sp) => { sp.visible = showSprites; });
-      }
-
-      this.meshes.forEach((m) => {
-        if (!m.userData || !m.userData.architectural) return;
-        if (m.userData._hiddenForMachine) {
-          m.visible = false;
-          return;
+        this.edgeLines.forEach((line) => { line.visible = showEdges; line.material = targetEdgeMat; });
+        if (Array.isArray(this._hangingSprites)) {
+          const showSprites = !isWhiteBg && !isDarkWire && !isClay && !isXray;
+          this._hangingSprites.forEach((sp) => { sp.visible = showSprites; });
         }
 
-        if (isXray) {
-          m.visible = true;
-          if (!this._xrayInvisibleMat) {
-            this._xrayInvisibleMat = new THREE.MeshBasicMaterial({
-              colorWrite: false,
-              depthWrite: false
-            });
+        this.meshes.forEach((m) => {
+          if (!m.userData || !m.userData.architectural) return;
+          if (m.userData._hiddenForMachine) { m.visible = false; return; }
+          if (isXray) {
+            m.visible = true;
+            if (!this._xrayInvisibleMat) this._xrayInvisibleMat = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: false });
+            m.material = this._xrayInvisibleMat;
+            return;
           }
-          m.material = this._xrayInvisibleMat;
-          return;
-        }
+          m.visible = true;
+          if (this._renderMode === 'wireframe-white') m.material = m.userData.isGlass ? this._materials.glass : this._whiteMaskMaterial;
+          else if (this._renderMode === 'wireframe-dark') m.material = m.userData.isGlass ? this._materials.glass : this._darkMaskMaterial;
+          else if (isClay) m.material = m.userData.isGlass ? this._materials.glass : this._clayMaterial;
+          else m.material = m.userData.originalMaterial;
+        });
 
-        m.visible = true;
-        if (this._renderMode === 'wireframe-white') {
-          m.material = m.userData.isGlass ? this._materials.glass : this._whiteMaskMaterial;
-        } else if (this._renderMode === 'wireframe-dark') {
-          m.material = m.userData.isGlass ? this._materials.glass : this._darkMaskMaterial;
-        } else if (isClay) {
-          m.material = m.userData.isGlass ? this._materials.glass : this._clayMaterial;
-        } else {
-          m.material = m.userData.originalMaterial;
+        if (this._boundingBoxOnly && this.root && typeof globalThis.AssetCatalog !== 'undefined') {
+          globalThis.AssetCatalog.setBoundingBoxMode(THREE, this.root, true);
         }
-      });
-    }
+      }
   setLayerVisibility(layerName, visible) {
     const g = this.groups[layerName];
     if (g) g.visible = Boolean(visible);
@@ -997,43 +660,31 @@ class CyberpunkWorkshop {
     }
 
   _buildLuxoLamp(g, bx, by, bz, yaw = 1.15) {
-          const THREE = this.THREE;
-          if (typeof globalThis.LuxoLamp3D !== 'undefined') {
-            if (this.luxoLamp) {
-              this.luxoLamp.dispose();
-              this.luxoLamp = null;
-            }
-            const lamp = globalThis.LuxoLamp3D.mountInto({ THREE, scene: this.scene }, g, {
-              position: [bx, by, bz],
-              rotationY: yaw,
-              materials: this._materials,
-              edgeMaterial: this._edgeMaterials.subtleDark,
-              enabled: true,
-              onPartCreated: (mesh, line) => {
-                this.meshes.push(mesh);
-                if (line) this.edgeLines.push(line);
-              },
-              onLightCreated: (spot, target) => {
-                if (this.scene) {
-                  this.lights.push(spot, target);
-                }
-              }
-            });
-            this.luxoLamp = lamp;
-            this._luxoRig = lamp.getRig();
-            if (this._luxoRig?.group) {
-              this._luxoRig.group.name = 'WorkshopLuxoRedLamp';
-              this._luxoRig.group.userData.isRoomPropRoot = true;
-              this._luxoRig.group.userData.roomPropId = 'WorkshopLuxoRedLamp';
-              this._luxoRig.group.userData.roomPropLabel = 'Red Luxo Lamp';
-            }
-            this._luxoBulbMat = this._luxoRig.bulbMat;
-            this._deskLampLight = this._luxoRig.spot;
-            this._deskLampOn = true;
-            return lamp.getObject3D();
-          }
-          return null;
+      const THREE = this.THREE;
+      if (typeof globalThis.LuxoLamp3D !== 'undefined') {
+        if (this.luxoLamp) { this.luxoLamp.dispose(); this.luxoLamp = null; }
+        const lamp = globalThis.LuxoLamp3D.mountInto({ THREE, scene: this.scene }, g, {
+          position: [bx, by, bz], rotationY: yaw, materials: this._materials,
+          edgeMaterial: this._edgeMaterials.subtleDark, enabled: true,
+          onPartCreated: (mesh, line) => { this.meshes.push(mesh); if (line) this.edgeLines.push(line); },
+          onLightCreated: (spot, target) => { if (this.scene) this.lights.push(spot, target); }
+        });
+        this.luxoLamp = lamp;
+        this._luxoRig = lamp.getRig();
+        if (this._luxoRig?.group) {
+          this._luxoRig.group.name = 'WorkshopLuxoRedLamp';
+          this._luxoRig.group.userData.isRoomPropRoot = true;
+          this._luxoRig.group.userData.roomPropId = 'WorkshopLuxoRedLamp';
+          this._luxoRig.group.userData.roomPropLabel = 'Red Luxo Lamp';
         }
+        this._luxoBulbMat = this._luxoRig.bulbMat;
+        this._deskLampLight = this._luxoRig.spot;
+        this._deskLampOn = true;
+        globalThis.WorkshopPropsAndPlants?.configureLuxoCapabilities?.(this, lamp);
+        return lamp.getObject3D();
+      }
+      return null;
+    }
   setDeskLampOn(on) {
         this._deskLampOn = Boolean(on);
         if (this.luxoLamp) {
@@ -1355,87 +1006,138 @@ class CyberpunkWorkshop {
     }
 
   _syncFireplaceToCutout() {
-      const grp = this._holoFireplaceGroup;
-      if (!grp) return null;
-      const fc = this._fireplaceCutout || { enabled: true, wall: 'front', xCenter: -2.10, zCenter: 0.05, width: 1.06, height: 0.98 };
-      const wall = fc.wall || 'front';
-      let pos = [fc.xCenter ?? -2.10, 0.0, 2.84];
-      let rotY = Math.PI;
-      if (wall === 'right') {
-        pos = [3.92, 0.0, fc.zCenter ?? 0.05];
-        rotY = -Math.PI * 0.5;
-      } else if (wall === 'left') {
-        pos = [-3.92, 0.0, fc.zCenter ?? 0.05];
-        rotY = Math.PI * 0.5;
+        const grp = this._holoFireplaceGroup;
+        if (!grp) return null;
+        const fc = this._fireplaceCutout || { enabled: true, wall: 'front', xCenter: -2.10, zCenter: 0.05, width: 1.06, height: 0.98 };
+        const wall = fc.wall || 'front';
+        const sx = Math.max(0.45, (fc.width || 1.06) / 1.06);
+        const sy = Math.max(0.55, (fc.height || 0.98) / 0.98);
+        const sz = Math.min(1.35, (sx + 1.0) * 0.5);
+
+        const lb = this._measureFireplaceLocalBox(grp) || { minY: 0, minZ: -0.25, maxZ: 0.25 };
+        const localD = Math.max(0.25, lb.maxZ - lb.minZ);
+        const backTarget = Math.min(0.13, Math.max(-0.06, localD * sz - 0.34));
+        const yPos = -lb.minY * sy;
+
+        let pos = [fc.xCenter ?? -2.10, yPos, 3.20 + backTarget + lb.minZ * sz];
+        let rotY = Math.PI;
+        if (wall === 'right') {
+          pos = [4.00 + backTarget + lb.minZ * sz, yPos, fc.zCenter ?? 0.05];
+          rotY = -Math.PI * 0.5;
+        } else if (wall === 'left') {
+          pos = [-4.00 - backTarget - lb.minZ * sz, yPos, fc.zCenter ?? 0.05];
+          rotY = Math.PI * 0.5;
+        }
+
+        grp.position.set(pos[0], pos[1], pos[2]);
+        grp.rotation.set(0, rotY, 0);
+        grp.scale.set(sx, sy, sz);
+        grp.visible = Boolean(fc.enabled);
+
+        const ws = this;
+        const onFront = wall === 'front';
+        grp.userData.accuDrawHints = {
+          ...(grp.userData.accuDrawHints || {}),
+          defaultPlane: onFront ? 'front' : 'side',
+          planeBias: onFront ? { z: 0.65 } : { x: 0.65 },
+          keepGrounded: true, groundY: 0.0, wallCutoutCoupled: true
+        };
+
+        if (typeof globalThis.ScenePropKit !== 'undefined') {
+          globalThis.ScenePropKit.setCapabilities(grp, {
+            midiTarget: 'fireplace',
+            midiLabel: '🎛️ MIDI Fire',
+            manipulatorHints: {
+              defaultPlane: onFront ? 'front' : 'side',
+              gravityAware: false,
+              keepGrounded: true,
+              groundY: 0.0,
+              clampFn: (nextWorld, ctxInfo) => {
+                const cur = ws.getFireplaceCutout();
+                let nextWall = cur.wall || 'front';
+                if (ctxInfo?.planeKey === 'y' || Math.abs(nextWorld.x) > 2.65 || nextWorld.z < 2.05) {
+                  const dFront = Math.max(0, 3.04 - nextWorld.z);
+                  const dRight = nextWorld.z < 1.38 ? Math.max(0, 3.84 - nextWorld.x) : 99;
+                  const dLeft = nextWorld.z < 2.35 ? Math.max(0, nextWorld.x - (-3.84)) : 99;
+                  if (dRight <= dFront && dRight <= dLeft && nextWorld.x > 2.55 && nextWorld.z < 1.38) nextWall = 'right';
+                  else if (dLeft <= dFront && dLeft <= dRight && nextWorld.x < -2.55 && nextWorld.z < 2.35) nextWall = 'left';
+                  else if (nextWorld.z > 2.00 && Math.abs(nextWorld.x) < 3.25) nextWall = 'front';
+                }
+                if (nextWall !== cur.wall && ctxInfo?.manip && ctxInfo.manip.planeFlipper?.activePlane !== 'y') {
+                  ctxInfo.manip.setPlane?.(nextWall === 'front' ? 'z' : 'x');
+                }
+                ws._syncingFireplaceCutout = true;
+                try {
+                  const patch = { wall: nextWall };
+                  if (nextWall === 'front') patch.xCenter = nextWorld.x;
+                  else patch.zCenter = nextWorld.z;
+                  ws.setFireplaceCutout(patch);
+                } finally {
+                  ws._syncingFireplaceCutout = false;
+                }
+                return grp.position.clone();
+              }
+            },
+            onTransformChanged: (obj, fullSave) => {
+              if (ws._syncingFireplaceCutout) return;
+              const cur = ws.getFireplaceCutout();
+              const nextW = Math.max(0.55, Math.min(2.20, obj.scale.x * 1.06));
+              const nextH = Math.max(0.65, Math.min(1.85, obj.scale.y * 0.98));
+              if (Math.abs(nextW - cur.width) > 0.015 || Math.abs(nextH - cur.height) > 0.015 || fullSave) {
+                ws._syncingFireplaceCutout = true;
+                try { ws.setFireplaceCutout({ width: nextW, height: nextH }); }
+                finally { ws._syncingFireplaceCutout = false; }
+              }
+            },
+            contextActions: () => [
+              { label: '🔥 Fire On/Off', onClick: () => ws.holoFireplace?.setEnabled?.(!ws.holoFireplace.enabled) },
+              {
+                label: '🧱 Next Wall',
+                onClick: () => {
+                  const walls = ['front', 'right', 'left'];
+                  const curW = ws.getFireplaceCutout().wall || 'front';
+                  ws.setFireplaceWall(walls[(walls.indexOf(curW) + 1) % walls.length]);
+                }
+              }
+            ]
+          });
+        }
+
+        grp.updateMatrixWorld(true);
+        return grp;
       }
-      const sx = Math.max(0.45, (fc.width || 1.06) / 1.06);
-      const sy = Math.max(0.55, (fc.height || 0.98) / 0.98);
-      grp.position.set(pos[0], pos[1], pos[2]);
-      grp.rotation.set(0, rotY, 0);
-      grp.scale.set(sx, sy, Math.min(1.35, (sx + 1.0) * 0.5));
-      grp.visible = Boolean(fc.enabled);
-      const onFront = wall === 'front';
-      grp.userData.accuDrawHints = {
-        ...(grp.userData.accuDrawHints || {}),
-        defaultPlane: onFront ? 'front' : 'side',
-        planeBias: onFront ? { z: 0.65 } : { x: 0.65 },
-        keepGrounded: true,
-        groundY: 0.0,
-        wallCutoutCoupled: true
-      };
-      grp.updateMatrixWorld(true);
-      return grp;
-    }
 
   setFireplaceCutout(patch = {}, opts = {}) {
-      const prev = this._fireplaceCutout || { enabled: true, wall: 'front', xCenter: -2.10, zCenter: 0.05, width: 1.06, height: 0.98 };
-      const wall = ['front', 'right', 'left'].includes(patch.wall) ? patch.wall : (prev.wall || 'front');
-      const width = Math.max(0.55, Math.min(2.20, Number(patch.width ?? prev.width ?? 1.06)));
-      const height = Math.max(0.65, Math.min(1.85, Number(patch.height ?? prev.height ?? 0.98)));
-      const halfW = width * 0.5;
-      const xCenter = Math.max(-3.80 + halfW, Math.min(3.80 - halfW, Number(patch.xCenter ?? prev.xCenter ?? -2.10)));
-      const zMax = wall === 'right' ? (1.35 - halfW) : (3.00 - halfW);
-      const zCenter = Math.max(-3.00 + halfW, Math.min(zMax, Number(patch.zCenter ?? prev.zCenter ?? 0.05)));
+        const prev = this._fireplaceCutout || { enabled: true, wall: 'front', xCenter: -2.10, zCenter: 0.05, width: 1.06, height: 0.98 };
+        const wall = ['front', 'right', 'left'].includes(patch.wall) ? patch.wall : (prev.wall || 'front');
+        const width = Math.max(0.55, Math.min(2.20, Number(patch.width ?? prev.width ?? 1.06)));
+        const height = Math.max(0.65, Math.min(1.85, Number(patch.height ?? prev.height ?? 0.98)));
+        const halfW = width * 0.5;
+        const xCenter = Math.max(-3.35 + halfW, Math.min(3.35 - halfW, Number(patch.xCenter ?? prev.xCenter ?? -2.10)));
+        const zMax = wall === 'right' ? (1.30 - halfW) : (2.70 - halfW);
+        const zCenter = Math.max(-2.75 + halfW, Math.min(zMax, Number(patch.zCenter ?? prev.zCenter ?? 0.05)));
 
-      this._fireplaceCutout = {
-        enabled: patch.enabled !== undefined ? Boolean(patch.enabled) : Boolean(prev.enabled),
-        wall,
-        xCenter,
-        zCenter,
-        width,
-        height
-      };
+        this._fireplaceCutout = {
+          enabled: patch.enabled !== undefined ? Boolean(patch.enabled) : Boolean(prev.enabled),
+          wall, xCenter, zCenter, width, height
+        };
 
-      const wallsToRebuild = new Set();
-      if (prev.wall !== wall) {
-        wallsToRebuild.add(prev.wall || 'front');
-        wallsToRebuild.add(wall);
-      } else {
-        wallsToRebuild.add(wall);
-      }
+        this.setWallCutout('holo_fireplace', {
+          enabled: this._fireplaceCutout.enabled,
+          wall,
+          centerU: wall === 'front' ? xCenter : zCenter,
+          bottomY: 0.0,
+          width,
+          height
+        });
 
-      if (wallsToRebuild.has('front') && this.groups?.frontWall) {
-        this._clearGroupMeshes(this.groups.frontWall, true);
-        this._buildFrontWallAndLoft();
+        if (this._fireplaceCutout.enabled && !this._holoFireplaceGroup && opts.autoMount !== false) {
+          this._mountHoloFireplace().catch(() => {});
+        } else {
+          this._syncFireplaceToCutout();
+        }
+        return this.getFireplaceCutout();
       }
-      if (wallsToRebuild.has('right') && this.groups?.rightWall) {
-        this._clearGroupMeshes(this.groups.rightWall, false);
-        this._buildRightWall(opts);
-      }
-      if (wallsToRebuild.has('left') && this.groups?.leftWall) {
-        this._clearGroupMeshes(this.groups.leftWall, false);
-        this._buildLeftWall();
-      }
-
-      this.setRenderMode(this._renderMode);
-      if (this._fireplaceCutout.enabled && !this._holoFireplaceGroup && opts.autoMount !== false) {
-        this._mountHoloFireplace().catch(() => {});
-      } else {
-        this._syncFireplaceToCutout();
-      }
-      return this.getFireplaceCutout();
-    }
-
   moveFireplaceCutout(center) {
       const wall = this._fireplaceCutout?.wall || 'front';
       return wall === 'front'
@@ -1497,36 +1199,16 @@ class CyberpunkWorkshop {
         }
 
   _registerSupportSurfaces() {
-      const reg = globalThis.SupportSurface3D?.shared;
-      if (!reg) return;
-      reg.THREE = this.THREE || reg.THREE;
-      reg.clearByOwner('workshop');
+        const reg = globalThis.SupportSurface3D?.shared;
+        if (!reg) return;
+        reg.THREE = this.THREE || reg.THREE;
+        reg.clearByOwner('workshop');
 
-      reg.registerSurface({
-        id: 'workshop_floor', label: 'Workshop Floor', owner: 'workshop',
-        topY: 0.0, minX: -3.90, maxX: 3.90, minZ: -3.10, maxZ: 3.10, priority: -10, isFloor: true
-      });
-      reg.registerSurface({
-        id: 'mezzanine_deck', label: 'Mezzanine Loft', owner: 'workshop',
-        topY: 2.69, minX: -3.84, maxX: 0.28, minZ: 1.88, maxZ: 3.06, priority: 4
-      });
-      reg.registerSurface({
-        id: 'window_sill', label: 'Window Sill', owner: 'workshop',
-        topY: 0.965, minX: -1.46, maxX: 1.46, minZ: -3.42, maxZ: -2.94, priority: 3
-      });
-
-      const walls = [
-        { id: 'back_wall_interior', label: 'Back Brick Wall', normal: [0, 0, 1], uAxis: [1, 0, 0], planeOffset: -3.04, minU: -3.80, maxU: 3.80 },
-        { id: 'front_wall_interior', label: 'Front Wall', normal: [0, 0, -1], uAxis: [1, 0, 0], planeOffset: -3.04, minU: -3.80, maxU: 3.80 },
-        { id: 'left_wall_interior', label: 'Left Brick Wall', normal: [1, 0, 0], uAxis: [0, 0, 1], planeOffset: -3.84, minU: -3.04, maxU: 3.04 },
-        { id: 'right_wall_interior', label: 'Right Brick Wall', normal: [-1, 0, 0], uAxis: [0, 0, 1], planeOffset: -3.84, minU: -3.04, maxU: 3.04 }
-      ];
-      for (const w of walls) {
         reg.registerSurface({
-          ...w, owner: 'workshop', orientation: 'vertical', vAxis: [0, 1, 0], minV: 0.10, maxV: 4.10, priority: 4
+          id: 'workshop_floor', label: 'Workshop Floor', owner: 'workshop',
+          topY: 0.0, minX: -3.90, maxX: 3.90, minZ: -3.10, maxZ: 3.10, priority: -10, isFloor: true
         });
       }
-    }
   async setChristmasTreeEnabled(enabled) {
             if (!enabled) {
               if (this.holoTree) {
@@ -1538,6 +1220,142 @@ class CyberpunkWorkshop {
             await this._mountHoloChristmasTree();
             return Boolean(this.holoTree);
           }
+
+  _measureFireplaceLocalBox(grp) {
+      const THREE = this.THREE;
+      if (!grp || !THREE) return null;
+      if (grp.userData._fpLocalBox) return grp.userData._fpLocalBox;
+      const p = grp.position.clone(), r = grp.rotation.clone(), s = grp.scale.clone();
+      grp.position.set(0, 0, 0); grp.rotation.set(0, 0, 0); grp.scale.set(1, 1, 1);
+      grp.updateMatrixWorld(true);
+      const box = new THREE.Box3();
+      grp.traverse((n) => {
+        if (!n.isMesh || n.userData?.isAccuDrawManipulator || n.userData?.isInspectorHelper) return;
+        box.expandByObject(n);
+      });
+      grp.position.copy(p); grp.rotation.copy(r); grp.scale.copy(s); grp.updateMatrixWorld(true);
+      if (box.isEmpty()) return null;
+      const lb = { minX: box.min.x, maxX: box.max.x, minY: box.min.y, maxY: box.max.y, minZ: box.min.z, maxZ: box.max.z };
+      grp.userData._fpLocalBox = lb;
+      return lb;
+    }
+
+  _ensureWallCutouts() {
+      if (this._wallCutouts) return this._wallCutouts;
+      const fc = this._fireplaceCutout || { enabled: true, wall: 'front', xCenter: -2.10, zCenter: 0.05, width: 1.06, height: 0.98 };
+      this._wallCutouts = new Map([
+        ['back_arched_window', { id: 'back_arched_window', wall: 'back', kind: 'arch', centerU: 0, bottomY: 0.88, width: 2.40, archCenterY: 2.55, radius: 1.20, enabled: true }],
+        ['right_arched_door', { id: 'right_arched_door', wall: 'right', kind: 'arch', centerU: 2.00, bottomY: 0.0, width: 1.10, archCenterY: 2.10, radius: 0.55, enabled: true }],
+        ['front_oculus_window', { id: 'front_oculus_window', wall: 'front', kind: 'circle', centerU: 0, centerY: 4.05, radius: 0.56, enabled: true }],
+        ['left_wall_vent', { id: 'left_wall_vent', wall: 'left', kind: 'rect', centerU: 1.55, bottomY: 2.925, width: 1.10, height: 0.65, enabled: true }],
+        ['holo_fireplace', { id: 'holo_fireplace', wall: fc.wall || 'front', kind: 'rect', centerU: fc.wall === 'front' ? (fc.xCenter ?? -2.10) : (fc.zCenter ?? 0.05), bottomY: 0.0, width: fc.width || 1.06, height: fc.height || 0.98, enabled: Boolean(fc.enabled) }]
+      ]);
+      return this._wallCutouts;
+    }
+
+  setWallCutout(id, patch = {}) {
+      this._ensureWallCutouts();
+      const prev = this._wallCutouts.get(id);
+      if (!prev) return null;
+      const next = { ...prev, ...patch };
+      this._wallCutouts.set(id, next);
+      const walls = new Set([next.wall]);
+      if (prev.wall !== next.wall) walls.add(prev.wall);
+      if (walls.has('back') && this.groups?.backWall) { this._clearGroupMeshes(this.groups.backWall, false); this._buildBackWall(); }
+      if (walls.has('left') && this.groups?.leftWall) { this._clearGroupMeshes(this.groups.leftWall, false); this._buildLeftWall(); }
+      if (walls.has('right') && this.groups?.rightWall) { this._clearGroupMeshes(this.groups.rightWall, false); this._buildRightWall(); }
+      if (walls.has('front') && this.groups?.frontWall) { this._clearGroupMeshes(this.groups.frontWall, true); this._buildFrontWallAndLoft(); }
+      this.setRenderMode(this._renderMode);
+      return next;
+    }
+
+  _buildCutoutBrickAndPlinth(g, wallKey, isXWall, wallCoord, uMin, uMax, isGable = false) {
+      const THREE = this.THREE;
+      const cutouts = Array.from(this._ensureWallCutouts().values()).filter((c) => c.enabled && c.wall === wallKey);
+      const rotY = isXWall ? (wallKey === 'left' ? Math.PI * 0.5 : -Math.PI * 0.5) : 0;
+      const toShapeU = (worldU) => (wallKey === 'left' ? -worldU : worldU);
+
+      // 1. Stone Plinth (y: 0..0.88) in world coordinates
+      const plinthCuts = cutouts
+        .filter((c) => c.kind !== 'circle' && (c.bottomY || 0) < 0.88)
+        .map((c) => {
+          const topY = c.kind === 'arch' ? (c.archCenterY + c.radius) : ((c.bottomY || 0) + (c.height || 0.98));
+          return { u0: c.centerU - c.width * 0.5, u1: c.centerU + c.width * 0.5, bottomY: c.bottomY || 0, topY };
+        })
+        .sort((a, b) => a.u0 - b.u0);
+
+      let cursor = uMin;
+      const addPlinthBox = (a, b, y0, y1) => {
+        const len = b - a, h = y1 - y0;
+        if (len <= 0.02 || h <= 0.02) return;
+        const mid = (a + b) * 0.5, my = (y0 + y1) * 0.5;
+        if (isXWall) this._box(g, 0.34, h, len, 'stoneDark', [wallCoord, my, mid]);
+        else this._box(g, len, h, 0.34, 'stoneDark', [mid, my, wallCoord]);
+      };
+
+      for (const pc of plinthCuts) {
+        addPlinthBox(cursor, Math.min(uMax, pc.u0), 0, 0.88);
+        if (pc.bottomY > 0.02) addPlinthBox(Math.max(uMin, pc.u0), Math.min(uMax, pc.u1), 0, Math.min(0.88, pc.bottomY));
+        if (pc.topY < 0.86) addPlinthBox(Math.max(uMin, pc.u0), Math.min(uMax, pc.u1), pc.topY, 0.88);
+        cursor = Math.max(cursor, pc.u1);
+      }
+      addPlinthBox(cursor, uMax, 0, 0.88);
+
+      // 2. Brick Wall (y: 0.88..4.20 / gable 5.45) in shape U-space
+      const shapeBottomCuts = cutouts
+        .filter((c) => c.kind !== 'circle' && (c.bottomY || 0) <= 0.90)
+        .map((c) => {
+          const sCenter = toShapeU(c.centerU);
+          const topY = c.kind === 'arch' ? c.archCenterY : ((c.bottomY || 0) + (c.height || 0.98));
+          if (c.kind === 'rect' && topY <= 0.88) return null;
+          return { ...c, sCenter, s0: sCenter - c.width * 0.5, s1: sCenter + c.width * 0.5, topY };
+        })
+        .filter(Boolean)
+        .sort((a, b) => a.s0 - b.s0);
+
+      const wallShape = new THREE.Shape();
+      wallShape.moveTo(uMin, 0.88);
+      for (const sc of shapeBottomCuts) {
+        wallShape.lineTo(sc.s0, 0.88);
+        if (sc.kind === 'arch') {
+          wallShape.lineTo(sc.s0, sc.archCenterY);
+          wallShape.absarc(sc.sCenter, sc.archCenterY, sc.radius, Math.PI, 0, true);
+        } else {
+          wallShape.lineTo(sc.s0, sc.topY);
+          wallShape.lineTo(sc.s1, sc.topY);
+        }
+        wallShape.lineTo(sc.s1, 0.88);
+      }
+      wallShape.lineTo(uMax, 0.88);
+      wallShape.lineTo(uMax, 4.20);
+      if (isGable) wallShape.lineTo(0, 5.45);
+      wallShape.lineTo(uMin, 4.20);
+      wallShape.closePath();
+
+      // Inner holes (circles & elevated rectangles like vents)
+      for (const c of cutouts) {
+        const sCenter = toShapeU(c.centerU);
+        if (c.kind === 'circle') {
+          const p = new THREE.Path();
+          p.absarc(sCenter, c.centerY, c.radius, 0, Math.PI * 2, true);
+          wallShape.holes.push(p);
+        } else if (c.kind === 'rect' && (c.bottomY || 0) > 0.90) {
+          const p = new THREE.Path();
+          const hw = c.width * 0.5, y0 = c.bottomY, y1 = y0 + c.height;
+          p.moveTo(sCenter - hw, y0);
+          p.lineTo(sCenter - hw, y1);
+          p.lineTo(sCenter + hw, y1);
+          p.lineTo(sCenter + hw, y0);
+          p.closePath();
+          wallShape.holes.push(p);
+        }
+      }
+
+      const wallGeo = new THREE.ExtrudeGeometry(wallShape, { depth: 0.32, bevelEnabled: false, curveSegments: 20 });
+      wallGeo.translate(0, 0, -0.16);
+      const wallPos = isXWall ? [wallCoord, 0, 0] : [0, 0, wallCoord];
+      this._addPart(g, wallGeo, 'brick', wallPos, [0, rotY, 0]);
+    }
 }
 
 globalThis.CyberpunkWorkshop = CyberpunkWorkshop;

@@ -33,116 +33,83 @@ class WorkshopRaycaster {
   }
 
   _setupRaycasting() {
-      const w = this.w;
-      if (!w.app?.renderer || !w.app?.THREE || typeof SceneObjectInteractor === 'undefined') return;
-      const THREE = w.app.THREE;
-      const dom = w.app.renderer.domElement;
-      w.pointer = new THREE.Vector2();
-      w.intersected = null;
-      w._lastRayTime = performance.now();
-      w._ensureControlRouter?.();
+        const w = this.w;
+        if (!w.app?.renderer || !w.app?.THREE || typeof SceneObjectInteractor === 'undefined') return;
+        const THREE = w.app.THREE;
+        const dom = w.app.renderer.domElement;
+        w.pointer = new THREE.Vector2();
+        w.intersected = null;
+        w._lastRayTime = performance.now();
+        w._ensureControlRouter?.();
 
-      this._interactor = new SceneObjectInteractor({
-        app: w.app, rootElement: w.rootElement, env: w.env,
-        storageKey: 'luno_workshop_room_edits_v1',
-        getRootGroup: () => w.workshopScene?.root,
-        isBackgroundMesh: (obj) => this._isWallOrFloor(obj),
-        getWallPropIds: () => ({
-          zWall: new Set(['guitar', 'wall_clock', 'nixie_wall_shelf', 'wall_gyro_art', 'wall_chalkboard', 'neon_cat_sign', 'exhaust_fan', 'blueprint_poster']),
-          xWall: new Set(['left_gauge_cluster', 'wall_dimmer', 'wire_spools', 'tool_pegboard', 'wall_monitor', 'breaker_box', 'steam_valve_0', 'steam_valve_1', 'steam_valve_2'])
-        }),
-        getCadPaused: () => Boolean(w._cadToolsLoaded && w._activeCadTool !== 'orbit'),
-        setCadToolState: (loaded, tool) => { if (loaded !== null) w._cadToolsLoaded = Boolean(loaded); if (tool) w._activeCadTool = tool; },
-        onFeedback: (msg) => { if (w._feedbackEl && msg) w._feedbackEl.textContent = msg; },
-        onFlyTo: (obj, opts) => { if (opts?.flyState) { w._camFlyAnim = opts.flyState; return; } w.flyToObject(obj, opts); },
-        onBringMidi: (obj) => w.scootMidiControllerToObject(obj),
-        onOpenMoveMidi: (obj) => { w._selectedRoomObj = obj; w.autoSummonMidiForTarget('object', w._djSocketKey || 'gears_front'); },
-        onResolveTentative: (hitObj) => {
-          let c = hitObj;
-          while (c) {
-            if (c.userData?.humanInstance?.rootGroup) {
-              const hh = c.userData.humanInstance;
-              return { target: hh.rootGroup, highlightObj: hh.rootGroup, label: 'Human', onAccept: () => { hh.deselectJoint?.(); w._activeHuman = hh; } };
-            }
-            c = c.parent;
-          }
-          return null;
-        },
-        onObjectTransformChanged: (obj, fullSave) => {
-          w._selectedRoomObj = obj;
-          const R2D = 180 / Math.PI;
-          const gi = w._glbInspector;
-          const pid = obj.userData?.glbPropId;
-          if (pid && gi?.entries?.has(pid)) {
-            const entry = gi.entries.get(pid);
-            Object.assign(entry.state, {
-              x: obj.position.x, y: obj.position.y, z: obj.position.z,
-              rx: obj.rotation.x * R2D, ry: obj.rotation.y * R2D, rz: obj.rotation.z * R2D, scale: obj.scale.x
-            });
-            if (fullSave) gi._syncUi?.();
-          }
-          if (obj.userData?.humanInstance) {
-            const h = obj.userData.humanInstance;
-            h.transformOptions.position = { x: obj.position.x, y: obj.position.y, z: obj.position.z };
-            h.transformOptions.orientation = { x: obj.rotation.x * R2D, y: obj.rotation.y * R2D, z: obj.rotation.z * R2D };
-            h.transformOptions.scale = obj.scale.x;
-            h.gizmo?.refresh?.();
-          }
-          if (obj === w.workshopScene?._gearsPlinthGroup && w._gearsExhibit?.mountGroup) w._syncGearsTableFit?.();
-          if (obj === w.workshopScene?._holoFireplaceGroup && !w._syncingFireplaceCutout && typeof w.workshopScene.setFireplaceCutout === 'function') {
-            w._syncingFireplaceCutout = true;
-            try {
-              const cur = w.workshopScene.getFireplaceCutout();
-              let nextWall = cur.wall || 'front';
-              if (obj.position.z > 2.0 && Math.abs(obj.position.x) < 3.45) nextWall = 'front';
-              else if (obj.position.x > 2.75) nextWall = 'right';
-              else if (obj.position.x < -2.75) nextWall = 'left';
-              const nextW = Math.max(0.55, Math.min(2.20, obj.scale.x * 1.06));
-              const nextH = Math.max(0.65, Math.min(1.85, obj.scale.y * 0.98));
-              const nextCenter = nextWall === 'front' ? obj.position.x : obj.position.z;
-              const curCenter = nextWall === 'front' ? cur.xCenter : cur.zCenter;
-              const moved = Math.abs(nextCenter - curCenter) > 0.02 || Math.abs(nextW - cur.width) > 0.02 || Math.abs(nextH - cur.height) > 0.02 || nextWall !== cur.wall;
-              if (moved || fullSave) {
-                const patch = { wall: nextWall, width: nextW, height: nextH };
-                if (nextWall === 'front') patch.xCenter = obj.position.x;
-                else patch.zCenter = obj.position.z;
-                w.workshopScene.setFireplaceCutout(patch);
+        this._interactor = new SceneObjectInteractor({
+          app: w.app, rootElement: w.rootElement, env: w.env,
+          storageKey: 'luno_workshop_room_edits_v1',
+          getRootGroup: () => w.workshopScene?.root,
+          isBackgroundMesh: (obj) => this._isWallOrFloor(obj),
+          getWallPropIds: () => ({
+            zWall: new Set(['guitar', 'wall_clock', 'nixie_wall_shelf', 'wall_gyro_art', 'wall_chalkboard', 'neon_cat_sign', 'exhaust_fan', 'blueprint_poster']),
+            xWall: new Set(['left_gauge_cluster', 'wall_dimmer', 'wire_spools', 'tool_pegboard', 'wall_monitor', 'breaker_box', 'steam_valve_0', 'steam_valve_1', 'steam_valve_2'])
+          }),
+          getCadPaused: () => Boolean(w._cadToolsLoaded && w._activeCadTool !== 'orbit'),
+          setCadToolState: (loaded, tool) => { if (loaded !== null) w._cadToolsLoaded = Boolean(loaded); if (tool) w._activeCadTool = tool; },
+          onFeedback: (msg) => { if (w._feedbackEl && msg) w._feedbackEl.textContent = msg; },
+          onFlyTo: (obj, opts) => { if (opts?.flyState) { w._camFlyAnim = opts.flyState; return; } w.flyToObject(obj, opts); },
+          onBringMidi: (obj) => w.scootMidiControllerToObject(obj),
+          onOpenMoveMidi: (obj, caps) => {
+            w._selectedRoomObj = obj;
+            const tgt = caps?.midiTarget || 'object';
+            const sock = caps?.midiSocket || w._djSocketKey || 'gears_front';
+            w.autoSummonMidiForTarget(tgt, sock, caps?.midiOpts || {});
+          },
+          onResolveTentative: (hitObj) => {
+            let c = hitObj;
+            while (c) {
+              if (c.userData?.humanInstance?.rootGroup) {
+                const hh = c.userData.humanInstance;
+                return { target: hh.rootGroup, highlightObj: hh.rootGroup, label: 'Human', onAccept: () => { hh.deselectJoint?.(); w._activeHuman = hh; } };
               }
-            } finally {
-              w._syncingFireplaceCutout = false;
+              c = c.parent;
             }
-          }
-        },
-        onRestoreDefaultsExtra: () => {
-          let n = 0;
-          if (w.workshopScene?._luxoRig) {
-            const rig = w.workshopScene._luxoRig;
-            rig.group.position.set(-1.60, 0.895, -2.06); rig.group.rotation.set(0, 1.15, 0); rig.group.scale.set(1, 1, 1);
-            rig.group.updateMatrixWorld(true); w.workshopScene.poseLuxoLamp(rig.defaults); n++;
-          }
-          if (w._djWrapper && w.workshopScene?.getMountSockets) {
-            const sock = w.workshopScene.getMountSockets()[w._djSocketKey || 'gears_front'];
-            if (sock) { w._djWrapper.position.set(...sock.pos); w._djWrapper.rotation.set(0, sock.rotY || 0, 0); w._djWrapper.scale.set(1, 1, 1); w._djWrapper.updateMatrixWorld(true); n++; }
-          }
-          if (w._humans?.floor) { w._humans.floor.setTransform({ position: { x: 0.25, y: 0.0, z: 0.25 }, orientation: { x: 0, y: -15, z: 0 }, scale: 1.0 }); w._humans.floor.setPosePreset?.('contrapposto'); n++; }
-          if (w._humans?.mini) { w._humans.mini.setTransform({ position: { x: 0.08, y: 0.76, z: -1.78 }, orientation: { x: 0, y: -10, z: 0 }, scale: 0.28 / 1.72 }); w._humans.mini.setPosePreset?.('contrapposto'); n++; }
-          if (w._gearsExhibit?.isMounted) w._syncGearsTableFit?.();
-          return n;
-        },
-        onSelectHit: (frontHit, e, interactor) => this._handleExhibitHit(frontHit, e, interactor),
-        onRegisterKeyCommands: (scope, interactor, isReady) => this._registerWorkshopKeyCommands(scope, interactor, isReady)
-      });
+            return null;
+          },
+          onObjectTransformChanged: (obj) => {
+            w._selectedRoomObj = obj;
+            const R2D = 180 / Math.PI;
+            if (obj.userData?.humanInstance) {
+              const h = obj.userData.humanInstance;
+              h.transformOptions.position = { x: obj.position.x, y: obj.position.y, z: obj.position.z };
+              h.transformOptions.orientation = { x: obj.rotation.x * R2D, y: obj.rotation.y * R2D, z: obj.rotation.z * R2D };
+              h.transformOptions.scale = obj.scale.x;
+              h.gizmo?.refresh?.();
+            }
+            if (obj === w.workshopScene?._gearsPlinthGroup && w._gearsExhibit?.mountGroup) w._syncGearsTableFit?.();
+          },
+          onRestoreDefaultsExtra: () => {
+            let n = 0;
+            if (w._djWrapper && w.workshopScene?.getMountSockets) {
+              const sock = w.workshopScene.getMountSockets()[w._djSocketKey || 'gears_front'];
+              if (sock) { w._djWrapper.position.set(...sock.pos); w._djWrapper.rotation.set(0, sock.rotY || 0, 0); w._djWrapper.scale.set(1, 1, 1); w._djWrapper.updateMatrixWorld(true); n++; }
+            }
+            if (w._humans?.floor) { w._humans.floor.setTransform({ position: { x: 0.25, y: 0.0, z: 0.25 }, orientation: { x: 0, y: -15, z: 0 }, scale: 1.0 }); w._humans.floor.setPosePreset?.('contrapposto'); n++; }
+            if (w._humans?.mini) { w._humans.mini.setTransform({ position: { x: 0.08, y: 0.76, z: -1.78 }, orientation: { x: 0, y: -10, z: 0 }, scale: 0.28 / 1.72 }); w._humans.mini.setPosePreset?.('contrapposto'); n++; }
+            if (w._gearsExhibit?.isMounted) w._syncGearsTableFit?.();
+            return n;
+          },
+          onSelectHit: (frontHit, e, interactor) => this._handleExhibitHit(frontHit, e, interactor),
+          onRegisterKeyCommands: (scope, interactor, isReady) => this._registerWorkshopKeyCommands(scope, interactor, isReady)
+        });
 
-      this._interactor.attach();
-      const cleanupDj = this._bindDjPointerEvents(dom);
-      w.cleanupFns.push(() => { this._interactor?.dispose(); this._interactor = null; cleanupDj(); });
+        this._interactor.attach();
+        const cleanupDj = this._bindDjPointerEvents(dom);
+        w.cleanupFns.push(() => { this._interactor?.dispose(); this._interactor = null; cleanupDj(); });
 
-      const originalOnUpdate = w.app.onUpdateCallback;
-      w.app.onUpdateCallback = () => {
-        if (originalOnUpdate) originalOnUpdate();
-        this._updateRaycasting();
-      };
-    }
+        const originalOnUpdate = w.app.onUpdateCallback;
+        w.app.onUpdateCallback = () => {
+          if (originalOnUpdate) originalOnUpdate();
+          this._updateRaycasting();
+        };
+      }
   _updateRaycasting() {
     const w = this.w;
     const now = performance.now();
@@ -309,164 +276,100 @@ class WorkshopRaycaster {
     }
 
   _handleExhibitHit(frontHit, e, interactor) {
-      const w = this.w;
-      const hitObj = frontHit.object;
-      const hitPt = frontHit.point ? frontHit.point.clone() : null;
-      const findAnc = (pred) => { let c = hitObj; while (c) { if (pred(c)) return c; c = c.parent; } return null; };
+        const w = this.w;
+        const hitObj = frontHit.object;
+        const hitPt = frontHit.point ? frontHit.point.clone() : null;
+        const findAnc = (pred) => { let c = hitObj; while (c) { if (pred(c)) return c; c = c.parent; } return null; };
 
-      if (w.workshopScene?._luxoRig?.group && this._hasAncestor(hitObj, w.workshopScene._luxoRig.group)) {
-        this._selectLampHit(hitObj, { hitPoint: hitPt });
-        return true;
-      }
-
-      if (w._embeddedMachine?.machineRoot && this._hasAncestor(hitObj, w._embeddedMachine.machineRoot)) {
-        w._selectedRoomObj = w._embeddedMachine.machineRoot;
-        interactor.selectedObject = w._selectedRoomObj;
-        interactor.attachManipulator(w._selectedRoomObj, { hitPoint: hitPt });
-        w.autoSummonMidiForTarget('machine', 'console_stand');
-        interactor.showContextBar({
-          title: '🧠 Pleasure & Pain Rig',
-          onZoom: () => w.focusOnMachine(true),
-          onCenter: () => interactor.pickPivotFromClientXY(e.clientX, e.clientY),
-          midiLabel: '🎛️ MIDI Rig',
-          onMidi: () => w.autoSummonMidiForTarget('machine', 'console_stand'),
-          extras: [
-            { label: '⚡ Fire', onClick: () => w._embeddedMachine?.triggerHighlightSequence?.() },
-            { label: '👍', onClick: () => w._embeddedMachine?.rewardPunish?.(true) },
-            { label: '👎', onClick: () => w._embeddedMachine?.rewardPunish?.(false) },
-            { label: '🧬 Trainer', onClick: () => w.openPleasureAndPainTrainer() }
-          ]
-        });
-        return true;
-      }
-
-      if (w._gearsExhibit?.isMounted && w._gearsExhibit.mountGroup && !w._embeddedMachine && this._hasAncestor(hitObj, w._gearsExhibit.mountGroup)) {
-        const target = w.workshopScene?._gearsPlinthGroup || w._gearsExhibit.mountGroup;
-        w._selectedRoomObj = target;
-        interactor.selectedObject = target;
-        interactor.attachManipulator(target, { hitPoint: hitPt });
-        w.autoSummonMidiForTarget('gears', 'gears_front');
-        if (hitObj.userData?.gearAction === 'toggleMotor') w._gearsExhibit.setMotorEnabled(!w._gearsExhibit.motorEnabled);
-        interactor.showContextBar({
-          title: '⚙ Hypoid Gears', zoomLabel: '🔍 Zoom to Teeth',
-          onZoom: () => w._gearsExhibit.zoomToMeshingTeeth(),
-          onCenter: () => interactor.pickPivotFromClientXY(e.clientX, e.clientY),
-          midiLabel: '🎛️ MIDI Gears', onMidi: () => w.autoSummonMidiForTarget('gears', 'gears_front'),
-          extras: [{ label: '⚙ Tune', onClick: () => w._gearsExhibit.openSettingsDialog() }, { label: '📋 Deck', onClick: () => w._applyCameraPreset?.('gears-table') }]
-        });
-        return true;
-      }
-
-      const hitHuman = findAnc((c) => c.userData?.humanInstance)?.userData?.humanInstance;
-      if (hitHuman) {
-        interactor.detachManipulator();
-        w._activeHuman = hitHuman;
-        w._selectedRoomObj = hitHuman.rootGroup;
-        interactor.selectedObject = hitHuman.rootGroup;
-        let jName = typeof hitObj.userData?.pickJointFn === 'function' ? hitObj.userData.pickJointFn(frontHit) : hitObj.userData?.jointName;
-        if (!jName || !hitHuman.joints?.[jName]) jName = hitHuman.selectedJoint || 'rightShoulder';
-        hitHuman.selectJoint(jName);
-        const sock = hitHuman._variantKey === 'mini' ? 'operator_desk' : 'gears_front';
-        w.autoSummonMidiForTarget('human', sock);
-        w._updateHumanJointGizmo();
-        interactor.showContextBar({
-          title: `🧍 Human [${jName}]`, zoomLabel: '🔍 Zoom In',
-          onZoom: () => w.flyToObject(hitHuman.rootGroup || hitObj, { cameraHint: hitHuman.rootGroup?.userData?.cameraHint }),
-          onCenter: () => interactor.pickPivotFromClientXY(e.clientX, e.clientY),
-          midiLabel: '🎛️ MIDI Limb', onMidi: () => w.autoSummonMidiForTarget('human', sock),
-          extras: [
-            { label: '✥ Move/Rotate Body', onClick: () => { hitHuman.deselectJoint?.(); interactor.attachManipulator(hitHuman.rootGroup, { groundY: 0, hitPoint: hitPt }); } },
-            { label: '🤖 Swap Body', onClick: () => w.setHumanFigure() },
-            { label: '💃 Dance', onClick: () => w.toggleHumanDance() },
-            { label: '⚙ Human Studio', onClick: () => w.openHumanEditor() }
-          ]
-        });
-        return true;
-      }
-
-      if (hitObj.userData?.microphoneInstance) {
-        const mic = hitObj.userData.microphoneInstance;
-        w._selectedRoomObj = mic.group;
-        interactor.selectedObject = mic.group;
-        interactor.highlightPickedObject(hitObj);
-        interactor.attachManipulator(mic.group, { hitPoint: hitPt });
-        w._ensureGlbInspector().then((gi) => { if (gi) gi.activeId = 'microphone'; });
-        w.autoSummonMidiForTarget('object', w._djSocketKey || 'gears_front');
-        interactor.showContextBar({
-          title: '🎙️ Shure Microphone',
-          onZoom: () => w.flyToObject(mic.group, { cameraHint: { dir: [0.35, 0.28, 0.90], distance: 0.50, targetOffset: [0, 0.14, 0] } }),
-          onCenter: () => interactor.pickPivotFromClientXY(e.clientX, e.clientY),
-          midiLabel: '🎛️ Move 3D', onMidi: () => w.autoSummonMidiForTarget('object', w._djSocketKey || 'gears_front'),
-          extras: [{ label: '💬 Dictate', onClick: () => { mic.openDialog(w.env); mic.toggleListening(); } }]
-        });
-        return true;
-      }
-
-      if (w._djWrapper && this._hasAncestor(hitObj, w._djWrapper)) {
-        w._selectedRoomObj = w._djWrapper;
-        interactor.selectedObject = w._djWrapper;
-        interactor.highlightPickedObject(hitObj);
-        interactor.attachManipulator(w._djWrapper, { hitPoint: hitPt });
-        w.autoSummonMidiForTarget('object', w._djSocketKey || 'gears_front');
-        interactor.showContextBar({
-          title: '🎛️ MIX-101 Stand', onBringMidi: false,
-          onZoom: () => w.flyToObject(w._djWrapper, { cameraHint: { dir: [-0.25, 0.85, 0.85], distance: 0.72 } }),
-          onCenter: () => interactor.pickPivotFromClientXY(e.clientX, e.clientY),
-          midiLabel: '🎛️ Move & Extend', onMidi: () => w.autoSummonMidiForTarget('object', w._djSocketKey || 'gears_front'),
-          extras: [{ label: '⚙ Setup / Targets', onClick: () => w._openDjInspectorDialog() }]
-        });
-        return true;
-      }
-
-      const tc = findAnc((c) => c.userData?.teacupInstance)?.userData?.teacupInstance;
-      if (tc) {
-        const cupObj = tc.getObject3D?.() || hitObj;
-        w._selectedRoomObj = cupObj;
-        interactor.selectedObject = cupObj;
-        interactor.attachManipulator(cupObj, { hitPoint: hitPt });
-        const cups = w.workshopScene?.teacups || [];
-        const cupIdx = Math.max(0, cups.indexOf(tc));
-        const cupSock = tc.id === 'desk_right_mug' ? 'desk_right_wing' : 'operator_desk';
-        w.autoSummonMidiForTarget('teacup', cupSock, { cupIndex: cupIdx });
-        interactor.showContextBar({
-          title: `☕ ${tc.title}`,
-          onZoom: () => w.flyToObject(hitObj, { cameraHint: { dir: [0.55, 0.52, 0.75], distance: 0.42, targetOffset: [0, 0.04, 0] } }),
-          onCenter: () => interactor.pickPivotFromClientXY(e.clientX, e.clientY),
-          midiLabel: '🎛️ MIDI Cup', onMidi: () => w.autoSummonMidiForTarget('teacup', cupSock, { cupIndex: cupIdx }),
-          extras: [{ label: '☕ Cup Controls', onClick: () => tc.openControlsDialog(w.env) }]
-        });
-        return true;
-      }
-
-      if (hitObj.userData?.workshopAction) {
-        const act = hitObj.userData.workshopAction;
-        const resolvedProp = interactor.resolveTarget(hitObj);
-        w._selectedRoomObj = resolvedProp;
-        interactor.selectedObject = resolvedProp;
-        if (resolvedProp) interactor.attachManipulator(resolvedProp, { hitPoint: hitPt });
-        if (act === 'teslaCoil') { w.workshopScene.triggerTeslaBurst?.(4.5); interactor.showToast('⚡ Tesla Coil Discharge!', { tone: 'info' }); }
-        else if (act === 'dimmerSwitch') {
-          const steps = [0.20, 0.45, 0.85, 1.30];
-          const cur = Number(w._workshopSettings.lightLevel ?? 0.45);
-          const next = steps.find((s) => s > cur + 0.05) ?? steps[0];
-          w._workshopSettings.lightLevel = next;
-          w._saveSettings();
-          w.setWorkshopLightLevel(next);
-          if (w.workshopScene._dimmerKnobMesh) w.workshopScene._dimmerKnobMesh.rotation.x = next * 1.8;
-          interactor.showToast(`💡 Room Lights: ${Math.round(next * 100)}%`, { tone: 'info' });
+        if (w._gearsExhibit?.isMounted && w._gearsExhibit.mountGroup && !w._embeddedMachine && this._hasAncestor(hitObj, w._gearsExhibit.mountGroup)) {
+          const target = w._gearsExhibit.mountGroup;
+          w._selectedRoomObj = target;
+          interactor.selectedObject = target;
+          interactor.attachManipulator(target, { hitPoint: hitPt });
+          w.autoSummonMidiForTarget('gears', 'gears_front');
+          if (hitObj.userData?.gearAction === 'toggleMotor') w._gearsExhibit.setMotorEnabled(!w._gearsExhibit.motorEnabled);
+          interactor.showContextBar({
+            title: '⚙ Hypoid Gears (Independent Asset)', zoomLabel: '🔍 Zoom to Teeth',
+            onZoom: () => w._gearsExhibit.zoomToMeshingTeeth(),
+            onCenter: () => interactor.pickPivotFromClientXY(e.clientX, e.clientY),
+            midiLabel: '🎛️ MIDI Gears', onMidi: () => w.autoSummonMidiForTarget('gears', 'gears_front'),
+            extras: [{ label: '⚙ Settings / Tune', onClick: () => w._gearsExhibit.openSettingsDialog() }, { label: '📋 Deck', onClick: () => w._applyCameraPreset?.('gears-table') }]
+          });
+          return true;
         }
-        w.autoSummonMidiForTarget('lights', 'gears_front');
-        interactor.showContextBar({
-          title: `✨ ${resolvedProp?.userData?.roomPropLabel || act}`,
-          onZoom: () => w.flyToObject(resolvedProp || hitObj),
-          onCenter: () => interactor.pickPivotFromClientXY(e.clientX, e.clientY),
-          midiLabel: '🎛️ Move 3D', onMidi: () => w.autoSummonMidiForTarget('object', w._djSocketKey || 'gears_front'),
-          extras: [{ label: '💡 Lights/FX', onClick: () => w.autoSummonMidiForTarget('lights', 'gears_front') }]
-        });
-        return true;
+
+        const hitHuman = findAnc((c) => c.userData?.humanInstance)?.userData?.humanInstance;
+        if (hitHuman) {
+          interactor.detachManipulator();
+          w._activeHuman = hitHuman;
+          w._selectedRoomObj = hitHuman.rootGroup;
+          interactor.selectedObject = hitHuman.rootGroup;
+          let jName = typeof hitObj.userData?.pickJointFn === 'function' ? hitObj.userData.pickJointFn(frontHit) : hitObj.userData?.jointName;
+          if (!jName || !hitHuman.joints?.[jName]) jName = hitHuman.selectedJoint || 'rightShoulder';
+          hitHuman.selectJoint(jName);
+          const sock = hitHuman._variantKey === 'mini' ? 'operator_desk' : 'gears_front';
+          w.autoSummonMidiForTarget('human', sock);
+          w._updateHumanJointGizmo();
+          interactor.showContextBar({
+            title: `🧍 Human [${jName}]`, zoomLabel: '🔍 Zoom In',
+            onZoom: () => w.flyToObject(hitHuman.rootGroup || hitObj, { cameraHint: hitHuman.rootGroup?.userData?.cameraHint }),
+            onCenter: () => interactor.pickPivotFromClientXY(e.clientX, e.clientY),
+            midiLabel: '🎛️ MIDI Limb', onMidi: () => w.autoSummonMidiForTarget('human', sock),
+            extras: [
+              { label: '✥ Move/Rotate Body', onClick: () => { hitHuman.deselectJoint?.(); interactor.attachManipulator(hitHuman.rootGroup, { groundY: 0, hitPoint: hitPt }); } },
+              { label: '🤖 Swap Body', onClick: () => w.setHumanFigure() },
+              { label: '💃 Dance', onClick: () => w.toggleHumanDance() },
+              { label: '⚙ Human Studio', onClick: () => w.openHumanEditor() }
+            ]
+          });
+          return true;
+        }
+
+        if (w._djWrapper && this._hasAncestor(hitObj, w._djWrapper)) {
+          w._selectedRoomObj = w._djWrapper;
+          interactor.selectedObject = w._djWrapper;
+          interactor.highlightPickedObject(hitObj);
+          interactor.attachManipulator(w._djWrapper, { hitPoint: hitPt });
+          w.autoSummonMidiForTarget('object', w._djSocketKey || 'gears_front');
+          interactor.showContextBar({
+            title: '🎛️ MIX-101 Stand', onBringMidi: false,
+            onZoom: () => w.flyToObject(w._djWrapper, { cameraHint: { dir: [-0.25, 0.85, 0.85], distance: 0.72 } }),
+            onCenter: () => interactor.pickPivotFromClientXY(e.clientX, e.clientY),
+            midiLabel: '🎛️ Move & Extend', onMidi: () => w.autoSummonMidiForTarget('object', w._djSocketKey || 'gears_front'),
+            extras: [{ label: '⚙ Setup / Targets', onClick: () => w._openDjInspectorDialog() }]
+          });
+          return true;
+        }
+
+        if (hitObj.userData?.workshopAction) {
+          const act = hitObj.userData.workshopAction;
+          const resolvedProp = interactor.resolveTarget(hitObj);
+          w._selectedRoomObj = resolvedProp;
+          interactor.selectedObject = resolvedProp;
+          if (resolvedProp) interactor.attachManipulator(resolvedProp, { hitPoint: hitPt });
+          if (act === 'teslaCoil') { w.workshopScene.triggerTeslaBurst?.(4.5); interactor.showToast('⚡ Tesla Coil Discharge!', { tone: 'info' }); }
+          else if (act === 'dimmerSwitch') {
+            const steps = [0.20, 0.45, 0.85, 1.30];
+            const cur = Number(w._workshopSettings.lightLevel ?? 0.45);
+            const next = steps.find((s) => s > cur + 0.05) ?? steps[0];
+            w._workshopSettings.lightLevel = next;
+            w._saveSettings();
+            w.setWorkshopLightLevel(next);
+            if (w.workshopScene._dimmerKnobMesh) w.workshopScene._dimmerKnobMesh.rotation.x = next * 1.8;
+            interactor.showToast(`💡 Room Lights: ${Math.round(next * 100)}%`, { tone: 'info' });
+          }
+          w.autoSummonMidiForTarget('lights', 'gears_front');
+          interactor.showContextBar({
+            title: `✨ ${resolvedProp?.userData?.roomPropLabel || act}`,
+            onZoom: () => w.flyToObject(resolvedProp || hitObj),
+            onCenter: () => interactor.pickPivotFromClientXY(e.clientX, e.clientY),
+            midiLabel: '🎛️ Move 3D', onMidi: () => w.autoSummonMidiForTarget('object', w._djSocketKey || 'gears_front'),
+            extras: [{ label: '💡 Lights/FX', onClick: () => w.autoSummonMidiForTarget('lights', 'gears_front') }]
+          });
+          return true;
+        }
+        return false;
       }
-      return false;
-    }
 }
 
 globalThis.WorkshopRaycaster = WorkshopRaycaster;

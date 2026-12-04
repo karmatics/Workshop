@@ -90,57 +90,68 @@ class WorkshopRoomLayout {
   }
 
   static placeAsset(ws, spec, ctx) {
-    if (typeof AssetCatalog === 'undefined' || !ws.THREE) return null;
-    const parent = ws.groups[spec.group] || ws.root;
-    const obj = AssetCatalog.buildAsset(ws.THREE, spec.assetId, {
-      ctx,
-      parent,
-      instanceId: spec.id,
-      label: spec.label,
-      surfaceOwner: 'workshop',
-      ...(spec.opts || {})
-    });
-    if (!obj) return null;
+      if (typeof AssetCatalog === 'undefined' || !ws.THREE) return null;
+      const parent = ws.groups[spec.group] || ws.root;
+      const obj = AssetCatalog.buildAsset(ws.THREE, spec.assetId, {
+        ctx, parent, instanceId: spec.id, label: spec.label, surfaceOwner: 'workshop', ...(spec.opts || {})
+      });
+      if (!obj) return null;
 
-    obj.position.set(spec.pos[0], spec.pos[1], spec.pos[2]);
-    obj.rotation.y = spec.rotY || 0;
-    obj.updateMatrixWorld(true);
+      obj.position.set(spec.pos[0], spec.pos[1], spec.pos[2]);
+      obj.rotation.y = spec.rotY || 0;
+      obj.updateMatrixWorld(true);
 
-    obj.traverse((n) => {
-      if (n.isMesh && !n.userData.architectural) {
-        n.userData.architectural = true;
-        n.userData.preserveMaterial = true;
+      obj.traverse((n) => {
+        if (n.isMesh && !n.userData.architectural) {
+          n.userData.architectural = true;
+          n.userData.preserveMaterial = true;
+        }
+        if (n.name === 'workshopCenterMonitorScreen') ws.droneCamScreenMesh = n;
+        if (spec.assetId === 'tesla_coil_cart' && n.isMesh) n.userData.workshopAction = 'teslaCoil';
+        else if (spec.assetId === 'hologram_pedestal' && n.isMesh) n.userData.workshopAction = 'hologram';
+      });
+
+      if (spec.ref) ws[spec.ref] = obj;
+      if (obj.userData.dimmerKnobMesh) ws._dimmerKnobMesh = obj.userData.dimmerKnobMesh;
+      if (typeof obj.userData.updateFn === 'function') {
+        ws._animatedAssetUpdates = ws._animatedAssetUpdates || [];
+        ws._animatedAssetUpdates.push(obj.userData.updateFn);
       }
-      if (spec.assetId === 'tesla_coil_cart' && n.isMesh) {
-        n.userData.workshopAction = 'teslaCoil';
-      } else if (spec.assetId === 'hologram_pedestal' && n.isMesh) {
-        n.userData.workshopAction = 'hologram';
-      }
-    });
-
-    if (spec.ref) ws[spec.ref] = obj;
-    if (obj.userData.dimmerKnobMesh) ws._dimmerKnobMesh = obj.userData.dimmerKnobMesh;
-    if (typeof obj.userData.updateFn === 'function') {
-      ws._animatedAssetUpdates = ws._animatedAssetUpdates || [];
-      ws._animatedAssetUpdates.push(obj.userData.updateFn);
+      return obj;
     }
-    return obj;
-  }
 
   static populateRoom(ws) {
-    const ctx = this.createContext(ws);
-    if (!ctx) return false;
-    ws._animatedAssetUpdates = [];
+      const ctx = this.createContext(ws);
+      if (!ctx) return false;
+      ws._animatedAssetUpdates = [];
 
-    for (const spec of this.getFurnitureLayout()) this.placeAsset(ws, spec, ctx);
-    for (const spec of this.getPropsLayout()) this.placeAsset(ws, spec, ctx);
-    ws._rollingIslandGroup = ws._gearsPlinthGroup || null;
-    ws._buildLuxoLamp?.(ws.groups.furniture, -1.60, 0.895, -2.06, 1.15);
-    this.populatePlants(ws, ws._plantLushness || 1.25);
-    this.populateEdisonLights(ws);
-    return true;
-  }
-
+      for (const spec of this.getArchitectureLayout()) {
+        const obj = this.placeAsset(ws, spec, ctx);
+        if (obj && spec.cutoutId && typeof globalThis.ScenePropKit !== 'undefined') {
+          globalThis.ScenePropKit.setCapabilities(obj, {
+            cutoutId: spec.cutoutId,
+            onTransformChanged: (curObj, fullSave) => {
+              const c = ws.getWallCutout?.(spec.cutoutId) || ws._wallCutouts?.get(spec.cutoutId);
+              if (!c) return;
+              const centerU = (c.wall === 'front' || c.wall === 'back') ? curObj.position.x : curObj.position.z;
+              const patch = { centerU, enabled: curObj.visible };
+              if (c.kind === 'circle') patch.centerY = curObj.position.y;
+              else if (c.kind === 'rect') patch.bottomY = curObj.position.y - (c.height || 0.65) * 0.5;
+              else patch.bottomY = curObj.position.y;
+              if (fullSave) ws.setWallCutout?.(spec.cutoutId, patch);
+            },
+            onToggleVisible: (vis) => ws.setWallCutout?.(spec.cutoutId, { enabled: vis })
+          });
+        }
+      }
+      for (const spec of this.getFurnitureLayout()) this.placeAsset(ws, spec, ctx);
+      for (const spec of this.getPropsLayout()) this.placeAsset(ws, spec, ctx);
+      ws._rollingIslandGroup = ws._gearsPlinthGroup || null;
+      ws._buildLuxoLamp?.(ws.groups.furniture, -1.60, 0.895, -2.06, 1.15);
+      this.populatePlants(ws, ws._plantLushness || 1.25);
+      this.populateEdisonLights(ws);
+      return true;
+    }
   static populateEdisonLights(ws) {
     const THREE = ws.THREE;
     const g = ws.groups.ceiling;
@@ -206,6 +217,23 @@ class WorkshopRoomLayout {
       try { fn(dtSec); } catch (e) {}
     }
   }
+
+  static getArchitectureLayout() {
+      return [
+        {
+          id: 'mezzanine_balcony_stairs', assetId: 'mezzanine_balcony_stairs', group: 'frontWall',
+          pos: [-1.78, 0, 2.23], rotY: Math.PI, label: 'Mezzanine Balcony & Spiral Stairs',
+          opts: { balconyWidth: 4.12, balconyDepth: 1.62, balconyHeight: 2.62, stairRadius: 0.86, stairSteps: 13 }
+        },
+        { id: 'workshop_arched_window', assetId: 'workshop_arched_window', group: 'backWall', pos: [0, 0.88, -3.20], rotY: 0, label: 'Back Arched Window', cutoutId: 'back_arched_window' },
+        { id: 'workshop_arched_door', assetId: 'workshop_arched_door', group: 'rightWall', pos: [4.00, 0, 2.00], rotY: -Math.PI * 0.5, label: 'East Arched Door', cutoutId: 'right_arched_door' },
+        { id: 'workshop_oculus_window', assetId: 'workshop_oculus_window', group: 'frontWall', pos: [0, 4.05, 3.20], rotY: Math.PI, label: 'Loft Oculus Window', cutoutId: 'front_oculus_window' },
+        { id: 'workshop_wall_vent', assetId: 'workshop_wall_vent', group: 'leftWall', pos: [-4.00, 3.25, 1.55], rotY: Math.PI * 0.5, label: 'Left Wall Louver Vent', cutoutId: 'left_wall_vent' },
+        { id: 'skyline_tower_left', assetId: 'skyline_tower', group: 'skyline', pos: [-3.4, -2.0, -8.5], rotY: 0, label: 'Skyline Tower West', opts: { width: 3.2, height: 11.0, depth: 2.5, matKey: 'stoneDark', signColor: 'screenCyan' } },
+        { id: 'skyline_tower_center', assetId: 'skyline_tower', group: 'skyline', pos: [0.6, -2.2, -10.2], rotY: 0, label: 'Skyline Spire Center', opts: { width: 2.8, height: 14.0, depth: 2.8, matKey: 'concrete', hasAntenna: true, signColor: 'accentMagenta' } },
+        { id: 'skyline_tower_right', assetId: 'skyline_tower', group: 'skyline', pos: [4.2, -2.0, -8.8], rotY: 0, label: 'Skyline Tower East', opts: { width: 3.6, height: 9.5, depth: 2.4, matKey: 'stoneDark' } }
+      ];
+    }
 }
 
 globalThis.WorkshopRoomLayout = WorkshopRoomLayout;

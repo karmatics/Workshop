@@ -497,62 +497,70 @@ class Workshop {
       await ThreeJSLoader.loadGlobal(gName, this._resolveCrossAppUrl(rel), { optional: true });
     }
   }
+
   async _mountNeuralMachine(feedbackEl, opts = {}) {
-    if (!this.workshopScene || !this.app) return;
-    if (feedbackEl) feedbackEl.textContent = 'Loading Pleasure & Pain machine...';
-    await this._loadPleasureAndPainModules();
-    if (this.destroyed) return;
+      if (!this.workshopScene || !this.app) return;
+      if (feedbackEl) feedbackEl.textContent = 'Loading Pleasure & Pain machine...';
+      await this._loadPleasureAndPainModules();
+      if (this.destroyed) return;
 
-    const scale = Number(this._workshopSettings.machineScale) || 0.42;
-    const includeConsole = this._workshopSettings.consoleEnabled !== false;
-    const sock = this.workshopScene.getMountSockets().console_stand;
-    const aimYaw = sock ? Math.atan2(sock.pos[0] - (-1.55), sock.pos[2] - 0.45) : 0.46;
-    this.workshopScene.setIslandPropVisible(true);
+      const scale = Number(this._workshopSettings.machineScale) || 0.42;
+      const includeConsole = this._workshopSettings.consoleEnabled !== false;
+      const sock = this.workshopScene.getMountSockets().console_stand;
+      const aimYaw = sock ? Math.atan2(sock.pos[0] - (-1.55), sock.pos[2] - 0.45) : 0.46;
+      this.workshopScene.setIslandPropVisible(true);
 
-    let firstMount = false;
-    if (!this._embeddedMachine) {
-      firstMount = true;
-      this._embeddedMachine = new PleasureAndPain();
-      this._embeddedMachine.mountInto(this.app, this.workshopScene.root, {
-        pos: [0, 0, 0],
-        scale,
-        workshopScene: this.workshopScene,
-        includeConsole,
-        consoleParent: this.workshopScene.root,
-        consolePos: sock?.pos,
-        consoleRotY: aimYaw,
-        enablePropStudio: !this._propStudio,
-        installOscillation: false,
-        canInteract: () => !this._cadToolsLoaded || this._activeCadTool === 'orbit',
-        onGridRebuilt: (dims) => {
-          const s = Number(this._workshopSettings.machineScale) || 0.42;
-          const p = this.workshopScene.buildMachineCradle('floor-pedestal', s, dims);
-          if (p) this._embeddedMachine.setMountTransform([p.x, p.y, p.z], p.scale);
-        },
-        onStatus: (msg) => {
-          if (feedbackEl && msg) feedbackEl.textContent = msg;
-        }
-      });
+      let firstMount = false;
+      if (!this._embeddedMachine) {
+        firstMount = true;
+        this._embeddedMachine = new PleasureAndPain();
+        this._embeddedMachine.mountInto(this.app, this.workshopScene.root, {
+          pos: [0, 0, 0], scale, workshopScene: this.workshopScene, includeConsole,
+          consoleParent: this.workshopScene.root, consolePos: sock?.pos, consoleRotY: aimYaw,
+          enablePropStudio: !this._propStudio, installOscillation: false,
+          canInteract: () => !this._cadToolsLoaded || this._activeCadTool === 'orbit',
+          onGridRebuilt: (dims) => {
+            const s = Number(this._workshopSettings.machineScale) || 0.42;
+            const p = this.workshopScene.buildMachineCradle('floor-pedestal', s, dims);
+            if (p) this._embeddedMachine.setMountTransform([p.x, p.y, p.z], p.scale);
+          },
+          onStatus: (msg) => { if (feedbackEl && msg) feedbackEl.textContent = msg; }
+        });
+      }
+
+      const placement = this.workshopScene.buildMachineCradle('floor-pedestal', scale, this._embeddedMachine._getFrameDims());
+      this._embeddedMachine.setMountTransform([placement.x, placement.y, placement.z], placement.scale);
+      if (this._machineYawRad) this.setMachineYaw(this._machineYawRad);
+
+      const mRoot = this._embeddedMachine.machineRoot;
+      if (mRoot && typeof globalThis.ScenePropKit !== 'undefined') {
+        mRoot.userData.assetId = 'pleasure_and_pain';
+        globalThis.ScenePropKit.registerProp(mRoot, {
+          id: 'pleasure_and_pain', label: 'Pleasure & Pain Neural Machine', forceDefault: true,
+          accuDrawHints: { defaultPlane: 'top', gravityAware: true, topUpOnSurface: true }
+        });
+        globalThis.ScenePropKit.setCapabilities(mRoot, {
+          midiTarget: 'machine', midiSocket: 'console_stand',
+          openSettings: () => this.openPleasureAndPainTrainer(),
+          onZoom: () => this.focusOnMachine(true),
+          contextActions: [
+            { label: '⚡ Fire', onClick: () => this._embeddedMachine?.triggerHighlightSequence?.() },
+            { label: '👍', onClick: () => this._embeddedMachine?.rewardPunish?.(true) },
+            { label: '👎', onClick: () => this._embeddedMachine?.rewardPunish?.(false) },
+            { label: '⚙ Settings / Trainer', onClick: () => this.openPleasureAndPainTrainer() }
+          ]
+        });
+      }
+
+      this._repositionMachineConsole();
+      setTimeout(() => { if (!this.destroyed) this._repositionMachineConsole(); }, 150);
+      this._embeddedMachine.setWorkshopRenderMode(this._workshopSettings.renderMode || 'shaded-edges');
+      if (this.workshopScene._boundingBoxOnly && typeof globalThis.AssetCatalog !== 'undefined') {
+        globalThis.AssetCatalog.setBoundingBoxMode(this.app.THREE, this.workshopScene.root, true);
+      }
+      if (firstMount && opts.focusCamera !== false) this.focusOnMachine(true);
+      if (feedbackEl) feedbackEl.textContent = `Neural Machine mounted${includeConsole ? ' + 3D Control Panel' : ''}.`;
     }
-
-    const placement = this.workshopScene.buildMachineCradle(
-      'floor-pedestal',
-      scale,
-      this._embeddedMachine._getFrameDims()
-    );
-    this._embeddedMachine.setMountTransform([placement.x, placement.y, placement.z], placement.scale);
-    if (this._machineYawRad) {
-      this.setMachineYaw(this._machineYawRad);
-    }
-    this._repositionMachineConsole();
-    setTimeout(() => { if (!this.destroyed) this._repositionMachineConsole(); }, 150);
-    this._embeddedMachine.setWorkshopRenderMode(this._workshopSettings.renderMode || 'shaded-edges');
-    if (firstMount && opts.focusCamera !== false) {
-      this.focusOnMachine(true);
-    }
-    if (feedbackEl) feedbackEl.textContent = `Neural Machine mounted${includeConsole ? ' + 3D Control Panel' : ''}.`;
-  }
-
   _unmountNeuralMachine() {
     if (this._embeddedMachine) {
       this._embeddedMachine.unmountEmbedded();
@@ -628,55 +636,61 @@ class Workshop {
   }
 
   async toggleGearsExhibit(forceState = null, opts = {}) {
-    if (!this.workshopScene || !this.app) return false;
-    if (!this._gearsExhibit) {
-      if (typeof globalThis.GearsExhibit === 'undefined') {
-        const url = this._resolveCrossAppUrl('PleasureAndPain/src/GearsExhibit.js');
-        await new Promise((resolve, reject) => {
-          const s = document.createElement('script');
-          s.src = url;
-          s.onload = () => resolve();
-          s.onerror = () => reject(new Error('Failed to load ' + url));
-          document.head.appendChild(s);
-        });
+      if (!this.workshopScene || !this.app) return false;
+      if (!this._gearsExhibit) {
+        if (typeof globalThis.GearsExhibit === 'undefined') {
+          await ThreeJSLoader.loadGlobal('GearsExhibit', this._resolveCrossAppUrl('PleasureAndPain/src/GearsExhibit.js'));
+        }
+        this._gearsExhibit = new globalThis.GearsExhibit(this.app, this);
       }
-      this._gearsExhibit = new globalThis.GearsExhibit(this.app, this);
-    }
 
-    const want = forceState === null ? !this._gearsExhibit.isMounted : Boolean(forceState);
-    if (want) {
-      await this._gearsExhibit.mount();
-      const gearsInst = this._gearsExhibit.gearsInstance;
-      if (gearsInst) {
-        if (!gearsInst.app?.renderer && this.app?.renderer) {
-          gearsInst.app = { ...gearsInst.app, renderer: this.app.renderer };
+      const want = forceState === null ? !this._gearsExhibit.isMounted : Boolean(forceState);
+      if (want) {
+        await this._gearsExhibit.mount();
+        const gearsInst = this._gearsExhibit.gearsInstance;
+        if (gearsInst) {
+          if (!gearsInst.app?.renderer && this.app?.renderer) gearsInst.app = { ...gearsInst.app, renderer: this.app.renderer };
+          if (!gearsInst._studioEnvMap && gearsInst.app?.renderer) gearsInst._buildStudioEnvironments();
+          gearsInst.setBodiesVisible?.(true);
+          gearsInst.setJigVisible?.(true);
+          if (this._workshopSettings.gearsMaterialPreset) gearsInst.setMaterialPreset?.(this._workshopSettings.gearsMaterialPreset);
+          gearsInst.setRenderMode?.(this._workshopSettings.gearsRenderMode || 'machined');
         }
-        if (!gearsInst._studioEnvMap && gearsInst.app?.renderer) {
-          gearsInst._buildStudioEnvironments();
-        }
-        gearsInst.setBodiesVisible?.(true);
-        gearsInst.setJigVisible?.(true);
-        if (this._workshopSettings.gearsMaterialPreset) {
-          gearsInst.setMaterialPreset?.(this._workshopSettings.gearsMaterialPreset);
-        }
-        gearsInst.setRenderMode?.(this._workshopSettings.gearsRenderMode || 'machined');
-      }
-      this._syncGearsTableFit();
-      if (opts.focusCamera !== false) {
-        this._gearsExhibit.focusOnTable();
-      }
-      if (this._embeddedMachine) {
-        this._embeddedMachine.gearsExhibit = this._gearsExhibit;
-      }
-      this._propStudio?.registerBuiltInAdapters?.();
-      this._pluginBus?._registerCorePlugins?.();
-      this._syncGearsUiFromInstance?.();
-      return true;
-    }
-    this._gearsExhibit.unmount();
-    return false;
-  }
+        this._syncGearsTableFit(true);
 
+        const mg = this._gearsExhibit.mountGroup;
+        if (mg && typeof globalThis.ScenePropKit !== 'undefined') {
+          mg.userData.assetId = 'hypoid_gears';
+          globalThis.ScenePropKit.registerProp(mg, {
+            id: 'hypoid_gears', label: 'Hypoid Differential Gears', forceDefault: true,
+            accuDrawHints: { defaultPlane: 'top', gravityAware: true, topUpOnSurface: true }
+          });
+          globalThis.ScenePropKit.setCapabilities(mg, {
+            midiTarget: 'gears', midiSocket: 'gears_front',
+            openSettings: () => this._gearsExhibit.openSettingsDialog(),
+            onZoom: () => this._gearsExhibit.zoomToMeshingTeeth(),
+            onTransformChanged: () => { mg.userData._userMoved = true; },
+            onRestoreDefault: () => { mg.userData._userMoved = false; this._syncGearsTableFit(true); },
+            contextActions: [
+              { label: '⚙ Settings / Tune', onClick: () => this._gearsExhibit.openSettingsDialog() },
+              { label: '📋 Deck', onClick: () => this._applyCameraPreset?.('gears-table') }
+            ]
+          });
+        }
+
+        if (this.workshopScene._boundingBoxOnly && typeof globalThis.AssetCatalog !== 'undefined') {
+          globalThis.AssetCatalog.setBoundingBoxMode(this.app.THREE, this.workshopScene.root, true);
+        }
+        if (opts.focusCamera !== false) this._gearsExhibit.focusOnTable();
+        if (this._embeddedMachine) this._embeddedMachine.gearsExhibit = this._gearsExhibit;
+        this._propStudio?.registerBuiltInAdapters?.();
+        this._pluginBus?._registerCorePlugins?.();
+        this._syncGearsUiFromInstance?.();
+        return true;
+      }
+      this._gearsExhibit.unmount();
+      return false;
+    }
   async setConsoleIncluded(enabled) {
     this._workshopSettings.consoleEnabled = Boolean(enabled);
     this._saveSettings();
@@ -719,58 +733,41 @@ class Workshop {
     }
     return this._pluginBus;
   }
-  _syncGearsTableFit() {
-    if (!this._gearsExhibit || !this.workshopScene) return;
-    const mountGroup = this._gearsExhibit.mountGroup;
-    if (!mountGroup) return;
 
-    const mp = this.workshopScene.getGearsMountPoint();
-    mountGroup.position.set(mp.x, mp.y, mp.z);
-    mountGroup.rotation.set(0, mp.rotY, 0);
-    mountGroup.updateMatrixWorld(true);
+  _syncGearsTableFit(forceSeatOnTable = false) {
+      if (!this._gearsExhibit || !this.workshopScene) return;
+      const mountGroup = this._gearsExhibit.mountGroup;
+      if (!mountGroup) return;
 
-    let gearsRoot = null;
-    mountGroup.traverse((c) => {
-      if (!gearsRoot && c.userData?.gearsInstance) {
-        gearsRoot = c;
+      const mp = this.workshopScene.getGearsMountPoint();
+      if (forceSeatOnTable || !mountGroup.userData._userMoved) {
+        mountGroup.position.set(mp.x, mp.y, mp.z);
+        mountGroup.rotation.set(0, mp.rotY, 0);
       }
-    });
-    const gearsInst = gearsRoot?.userData?.gearsInstance;
-    if (!gearsRoot || !gearsInst) return;
+      mountGroup.updateMatrixWorld(true);
 
-    if (!gearsInst._wsFitHooked) {
-      gearsInst._wsFitHooked = true;
-      const prevCb = gearsInst._onRebuildCallback;
-      gearsInst._onRebuildCallback = (info) => {
-        if (typeof prevCb === 'function') prevCb(info);
-        this._syncGearsTableFit();
-      };
+      let gearsRoot = null;
+      mountGroup.traverse((c) => { if (!gearsRoot && c.userData?.gearsInstance) gearsRoot = c; });
+      const gearsInst = gearsRoot?.userData?.gearsInstance;
+      if (!gearsRoot || !gearsInst) return;
+
+      if (!gearsInst._wsFitHooked) {
+        gearsInst._wsFitHooked = true;
+        const prevCb = gearsInst._onRebuildCallback;
+        gearsInst._onRebuildCallback = (info) => {
+          if (typeof prevCb === 'function') prevCb(info);
+          this._syncGearsTableFit(false);
+        };
+      }
+
+      const b = gearsInst.jigController?.bounds;
+      if (!b) return;
+      const diag = Math.hypot(b.plateW, b.plateD);
+      const fitScale = Math.min(0.22, Math.max(0.14, 0.90 / Math.max(1.0, diag)));
+      gearsRoot.scale.setScalar(fitScale);
+      gearsRoot.position.set(-b.centerX * fitScale, -b.baseY * fitScale, -b.centerZ * fitScale);
+      mountGroup.updateMatrixWorld(true);
     }
-
-    const b = gearsInst.jigController?.bounds;
-    if (!b) return;
-
-    const diag = Math.hypot(b.plateW, b.plateD);
-    const fitScale = Math.min(0.22, Math.max(0.14, 0.90 / Math.max(1.0, diag)));
-    gearsRoot.scale.setScalar(fitScale);
-
-    gearsRoot.position.set(-b.centerX * fitScale, -b.baseY * fitScale, -b.centerZ * fitScale);
-    if (gearsRoot.parent !== mountGroup) {
-      gearsRoot.updateMatrixWorld(true);
-      const worldPt = new this.app.THREE.Vector3(b.centerX, b.baseY, b.centerZ).applyMatrix4(gearsRoot.matrixWorld);
-      mountGroup.position.set(
-        mountGroup.position.x + (mp.x - worldPt.x),
-        mountGroup.position.y + (mp.y - worldPt.y),
-        mountGroup.position.z + (mp.z - worldPt.z)
-      );
-    }
-    mountGroup.updateMatrixWorld(true);
-
-    const tableW = Math.max(0.88, b.plateW * fitScale + 0.12);
-    const tableD = Math.max(0.88, b.plateD * fitScale + 0.12);
-    this.workshopScene.resizeGearsPlinth(tableW, tableD);
-  }
-
   _repositionMachineConsole() {
     if (!this._embeddedMachine || !this.workshopScene) return;
     const sock = this.workshopScene.getMountSockets().console_stand;
