@@ -73,13 +73,13 @@ class WorkshopModularPlanDoc {
     }
 
   static ws_app_inventory() {
-      return [
-        '• **External & Composed Apps**: `ChristmasTree` (`HoloChristmasTree`), `Gears` (`HypoidGearGenerator`), `human` (`Human`), `PleasureAndPain`, `teacup` (`Teacup`), `DjController`, `Fireplace` (`HoloFireplace`), `CyberSteamPunk` (`EspressoMachine`).',
-        '• **`WorkshopAssets` (Modular Asset, Prop & Hardware Project)**: Now owns `WorkshopMaterials.js`, `WorkshopFurniture.js`, `WorkshopPropsAndPlants.js`, `TeslaCoilFX.js`, `Microphone3D.js`, `GlbPropInspector.js`, `MidiControllerProfiles.js`, `MidiSurface2D.js`, `SceneControlRouter.js`, and `WorkshopMidiBridge.js`. Runs both standalone as an interactive asset showcase and dynamically via `Workshop._loadWorkshopAssetsBundle()`.',
-        '• **Shared `Library/` Point, Object & View Stack**: `CameraViewTools.js` (fly-to, safe framing, wobble, walk, cursor pivot), `SceneObjectInteractor.js` (TentativeSnap3D `LMB+RMB`, SmartPlane `AccuDrawManipulator`, classic AccuDraw Move/Rotate/Copy, HierarchyGroupKit tree stepping/grouping, multi-select, Context Bar, KeyCommandHandler), `ViewDepth3D.js`, `SupportSurface3D.js`, `MaterialStudio3D.js`, `SelectionOutlineFX.js`, `ScenePropKit.js`.',
-        '• **Lean `Workshop` Shell (`7` core files)**: Architectural building shell (`CyberpunkWorkshop.js`), lightweight app/exhibit glue (`Workshop.js`, `WorkshopRaycaster.js`, `WorkshopSidebarUI.js`), and living documentation (`WorkshopDocs*.js`).'
-      ];
-    }
+    return [
+      '• **External & Composed Apps**: `ChristmasTree` (`HoloChristmasTree`), `Gears` (`HypoidGearGenerator`), `human` (`Human`), `PleasureAndPain`, `teacup` (`Teacup`), `DjController`, `Fireplace` (`HoloFireplace`), `CyberSteamPunk` (`EspressoMachine`), and upcoming **`Piano3D` + GlowTunes YouTube-Sync Keyboard** (electronic/Wurlitzer-cased 88-key 3D asset shared with `AardvarkPlaylist`).',
+      '• **`WorkshopAssets` (Modular Asset, Prop & Hardware Project)**: Owns `WorkshopMaterials.js`, `AssetCatalog.js`, `ExternalAssetAdapters.js`, `WorkshopFurniture.js`, `WorkshopPropsAndPlants.js`, `TeslaCoilFX.js`, `Microphone3D.js`, `GlbPropInspector.js`, `MidiControllerProfiles.js`, `MidiSurface2D.js`, `SceneControlRouter.js`, and `WorkshopMidiBridge.js`. Runs both standalone as an interactive asset showcase and dynamically via `Workshop._loadWorkshopAssetsBundle()`.',
+      '• **Shared `Library/` Point, Object & View Stack**: `CameraViewTools.js` (fly-to, safe framing, wobble, walk, cursor pivot), `SceneObjectInteractor.js` (TentativeSnap3D `LMB+RMB`, SmartPlane `AccuDrawManipulator`, classic AccuDraw Move/Rotate/Copy, HierarchyGroupKit tree stepping/grouping, multi-select, Context Bar, KeyCommandHandler), `ViewDepth3D.js`, `SupportSurface3D.js`, `MaterialStudio3D.js`, `SelectionOutlineFX.js`, `ScenePropKit.js`.',
+      '• **Lean `Workshop` Shell (`7` core files)**: Architectural building shell (`CyberpunkWorkshop.js`), lightweight app/exhibit glue (`Workshop.js`, `WorkshopRaycaster.js`, `WorkshopSidebarUI.js`), and living documentation (`WorkshopDocs*.js`).'
+    ];
+  }
   static ws_plan_smartplane_ux() {
     return [
       'Upgrading `Library/AccuDrawManipulator.js` (SmartPlane) into a truly smart, self-contained 3D instrument:',
@@ -136,14 +136,16 @@ class WorkshopModularPlanDoc {
         '• **Steps 7–8 (Completed Dec 3, 2026)**: Split `Library/AccuDrawManipulator.js` (5,254L -> 2,755L + 7 submodules in `Library/manipulator/`), synced `Library/cad/` from `accuCad/js/` & deduplicated 39 shared CAD files out of `accuCad`, promoted `ModelLoader`, `Simple3dShapes`, and `JogShuttleWheel` to `Library/` with `Basic3D` upgraded as the Lego starter template, and implemented real-time `front`/`right`/`left` fireplace wall-cutout API + live `WorkshopRaycaster` drag coupling.'
       ];
     }
+
   static ws_plan_next_step() {
-      return [
-        '**Future Goal — Extracting Remaining AccuDraw CAD Point Internals into `Library/`**:',
-        '1. **Finish `AccuDraw` & `AccuDrawManipulator` Micro-Modules**: `Library/cad/` is now the single canonical home for all 39 `accuCad` modules & commands (consumed by `CadModules.js` and `accuCad`), and `Library/manipulator/` holds 7 extracted gizmo modules. Next: extract the inline 3D HUD from `AccuDrawManipulator.attach()` into `Library/manipulator/AccuDrawWidgetHud.js` and add optional expandable Workshop inspector panels for asset apps.',
-        '2. **Split `CyberpunkWorkshop.js` Building Shell**: Move the brick/stone/loft architectural shell into `WorkshopBuilding` (a clean `Basic3D` fork) so `Workshop` becomes pure composition glue loading `WorkshopBuilding` + `WorkshopAssets` + exhibit apps.',
-        '3. **Verify in Browser**: Open `Workshop` (confirm all furniture, plants, Edison bulbs, GLB chair/guitar/mic, MIX-101 2D/3D, SmartPlane, `LMB+RMB` Tentative, and `T`/`F`/`S`/`C+R`/`V+O` shortcuts work identically) and open `WorkshopAssets` standalone to verify its asset showcase.'
-      ];
-    }
+    return [
+      '**Active Milestone — 3D Piano & GlowTunes YouTube-Sync in Workshop**:',
+      '1. **Standalone Dual-Mode `Piano3D` Asset**: Extract/share the 88-key 3D keyboard (`KeyGeometry.js`, `KeyVisuals.js`, `Piano3DApp.js`) so it runs cleanly standalone (for fast lean LLM iteration) AND mounts into `WorkshopAssets` + `AardvarkPlaylist/GlowTunes` with zero code duplication.',
+      '2. **Deeper Keys + Electronic/Wurlitzer Casing (`KeyboardCase3D.js`)**: Give the white keys real physical depth (instead of flat floating slabs) and wrap the keybed in a sleek electronic keyboard / Wurlitzer-style chassis (toggled off in GlowTunes 2D-aligned mode, toggled on in Workshop & standalone).',
+      '3. **Workshop Registration + GlowTunes Sync**: Register the 3D Piano in `WorkshopAssets/ExternalAssetAdapters.js` (canonical `+Z` front, `tabletop`/`floor` seating) with MIDI + YouTube-synced GlowTunes playback hooks.',
+      '4. **Demand-Paged Lean Contexts**: Use the new partial `visibilitySets` (`workshop-light`, `assets-integration-light`, `piano3d-only`, `glowtunes-piano-light`) and `application/luno-request` pulls so every future thread stays fast and focused.'
+    ];
+  }
 }
 
 globalThis.WorkshopModularPlanDoc = WorkshopModularPlanDoc;

@@ -46,32 +46,33 @@ class Workshop {
   }
 
   _buildPrimitives() {
-    const THREE = this.app.THREE;
-    if (typeof CyberpunkWorkshop !== 'undefined') {
-      this.workshopScene = new CyberpunkWorkshop();
-      this.workshopScene._getInteractor = () => this._raycaster?._interactor || null;
-      const st = this._workshopSettings || {};
-      const built = this.workshopScene.build(this.app, this.app.scene, {
-        includeChristmasTree: st.christmasTreeEnabled !== false,
-        includeFireplace: st.fireplaceEnabled !== false,
-        includeCoffeeMaker: st.coffeeMakerEnabled !== false
-      });
-      this.meshes.push(...built.meshes);
-      this._ensureRaycaster()?.snapshotDefaultRoomTransforms();
-      this.workshopScene.buildStudioTeacups?.(this.env, (p) => this._resolveCrossAppUrl(p))
-        .then(() => {
-          this._ensureRaycaster()?.snapshotDefaultRoomTransforms();
-          this._propStudio?.registerBuiltInAdapters?.();
-        })
-        .catch(() => {});
-    }
+      const THREE = this.app.THREE;
+      if (typeof CyberpunkWorkshop !== 'undefined') {
+        this.workshopScene = new CyberpunkWorkshop();
+        this.workshopScene._getInteractor = () => this._raycaster?._interactor || null;
+        const st = this._workshopSettings || {};
+        const built = this.workshopScene.build(this.app, this.app.scene, {
+          includeChristmasTree: st.christmasTreeEnabled !== false,
+          includeFireplace: st.fireplaceEnabled !== false,
+          includeCoffeeMaker: st.coffeeMakerEnabled !== false,
+          includePiano: st.pianoEnabled !== false
+        });
+        this.meshes.push(...built.meshes);
+        this._ensureRaycaster()?.snapshotDefaultRoomTransforms();
+        this.workshopScene.buildStudioTeacups?.(this.env, (p) => this._resolveCrossAppUrl(p))
+          .then(() => {
+            this._ensureRaycaster()?.snapshotDefaultRoomTransforms();
+            this._propStudio?.registerBuiltInAdapters?.();
+          })
+          .catch(() => {});
+      }
 
-    const grid = new THREE.GridHelper(12, 24, 0x00f2fe, 0x21262d);
-    grid.position.y = -0.015;
-    grid.visible = false;
-    this.app.scene.add(grid);
-    this.grid = grid;
-  }
+      const grid = new THREE.GridHelper(12, 24, 0x00f2fe, 0x21262d);
+      grid.position.y = -0.015;
+      grid.visible = false;
+      this.app.scene.add(grid);
+      this.grid = grid;
+    }
   _assignColorsRandomly() {
     const colors = this.getThemeColors();
     const shuffled = [...colors].sort(() => Math.random() - 0.5);
@@ -398,60 +399,61 @@ class Workshop {
   }
 
   _loadSavedSettings() {
-        const params = (typeof window !== 'undefined' && window.location?.search)
-          ? new URLSearchParams(window.location.search)
-          : null;
-        const minimalUrl = params?.get('minimal') === '1';
+          const params = (typeof window !== 'undefined' && window.location?.search)
+            ? new URLSearchParams(window.location.search)
+            : null;
+          const minimalUrl = params?.get('minimal') === '1';
 
-        const defaults = {
-          renderMode: 'shaded-edges',
-          gearsRenderMode: 'machined',
-          gearsMaterialPreset: 'steel_bronze',
-          midiAutoSummon: !minimalUrl,
-          midiListen: true,
-          micAutoSpawn: !minimalUrl,
-          humanAutoSpawn: !minimalUrl,
-          cameraPreset: 'inside-wide',
-          fov: 50,
-          studioLightsEnabled: false,
-          lightLevel: 0.45,
-          autoCutaway: true,
-          oscillationEnabled: false,
-          oscillationRadius: 0.10,
-          oscillationSpeed: 0.32,
-          layers: {
-            ceiling: true,
-            frontWall: true,
-            backWall: true,
-            leftWall: true,
-            rightWall: true,
-            skyline: true,
-            glass: true,
-            quirkyProps: true
-          },
-          showGrid: false,
-          gearsEnabled: !minimalUrl,
-          machineEnabled: false,
-          consoleEnabled: true,
-          machineScale: 0.42,
-          christmasTreeEnabled: !minimalUrl,
-          fireplaceEnabled: !minimalUrl,
-          coffeeMakerEnabled: !minimalUrl
-        };
-        if (minimalUrl) return defaults;
-        try {
-          const raw = localStorage.getItem('luno_workshop_settings_v1');
-          if (!raw) return defaults;
-          const parsed = JSON.parse(raw);
-          return {
-            ...defaults,
-            ...parsed,
-            layers: { ...defaults.layers, ...(parsed.layers || {}) }
+          const defaults = {
+            renderMode: 'shaded-edges',
+            gearsRenderMode: 'machined',
+            gearsMaterialPreset: 'steel_bronze',
+            midiAutoSummon: !minimalUrl,
+            midiListen: true,
+            micAutoSpawn: !minimalUrl,
+            humanAutoSpawn: !minimalUrl,
+            cameraPreset: 'inside-wide',
+            fov: 50,
+            studioLightsEnabled: false,
+            lightLevel: 0.45,
+            autoCutaway: true,
+            oscillationEnabled: false,
+            oscillationRadius: 0.10,
+            oscillationSpeed: 0.32,
+            layers: {
+              ceiling: true,
+              frontWall: true,
+              backWall: true,
+              leftWall: true,
+              rightWall: true,
+              skyline: true,
+              glass: true,
+              quirkyProps: true
+            },
+            showGrid: false,
+            gearsEnabled: !minimalUrl,
+            machineEnabled: false,
+            consoleEnabled: true,
+            machineScale: 0.42,
+            christmasTreeEnabled: !minimalUrl,
+            fireplaceEnabled: !minimalUrl,
+            coffeeMakerEnabled: !minimalUrl,
+            pianoEnabled: !minimalUrl
           };
-        } catch (e) {
-          return defaults;
+          if (minimalUrl) return defaults;
+          try {
+            const raw = localStorage.getItem('luno_workshop_settings_v1');
+            if (!raw) return defaults;
+            const parsed = JSON.parse(raw);
+            return {
+              ...defaults,
+              ...parsed,
+              layers: { ...defaults.layers, ...(parsed.layers || {}) }
+            };
+          } catch (e) {
+            return defaults;
+          }
         }
-      }
   _saveSettings() {
     try {
       localStorage.setItem(this._storageKey, JSON.stringify(this._workshopSettings));
@@ -605,23 +607,27 @@ class Workshop {
   }
 
   _installWorkshopOscillation() {
-      if (!this.app?.controls || !this.app?.camera || !this.app?.THREE || typeof CameraViewTools === 'undefined') return;
-      if (this._wsOscInstalled) return;
-      this._wsOscInstalled = true;
-      const cleanup = CameraViewTools.installCameraWobble(this.app.THREE, this.app.camera, this.app.controls, {
-        getSettings: () => this._workshopSettings,
-        getActiveManipulator: () => (
-          this._raycaster?._interactor?.activeManipulator ||
-          this.workshopScene?._workshopManipulator ||
-          this._activeHuman?.gizmo?.jointManipulator ||
-          null
-        )
-      });
-      this.cleanupFns.push(() => {
-        cleanup();
-        this._wsOscInstalled = false;
-      });
-    }
+        if (!this.app?.controls || !this.app?.camera || !this.app?.THREE || typeof CameraViewTools === 'undefined') return;
+        if (this._wsOscInstalled) return;
+        this._wsOscInstalled = true;
+        const cleanup = CameraViewTools.installCameraWobble(this.app.THREE, this.app.camera, this.app.controls, {
+          getSettings: () => this._workshopSettings,
+          getActiveManipulator: () => (
+            this._activeHuman?.torsoEditor?.isActive
+              ? this._activeHuman.torsoEditor.manip
+              : (
+                this._raycaster?._interactor?.activeManipulator ||
+                this.workshopScene?._workshopManipulator ||
+                this._activeHuman?.gizmo?.jointManipulator ||
+                null
+              )
+          )
+        });
+        this.cleanupFns.push(() => {
+          cleanup();
+          this._wsOscInstalled = false;
+        });
+      }
   focusOnMachine(repositionCamera = true) {
     if (!this.app?.controls || !this.app?.camera) return;
     if (this._embeddedMachine && this._embeddedMachine.machineRoot) {
@@ -911,25 +917,28 @@ class Workshop {
   }
 
   async _loadHumanModules() {
-    const modules = [
-      ['SquircleSurface', 'human/src/SquircleSurface.js'],
-      ['HumanPresets', 'human/src/HumanPresets.js'],
-      ['HeadBuilder', 'human/src/HeadBuilder.js'],
-      ['TorsoBuilder', 'human/src/TorsoBuilder.js'],
-      ['HandBuilder', 'human/src/HandBuilder.js'],
-      ['FootBuilder', 'human/src/FootBuilder.js'],
-      ['RigAdapter', 'human/src/RigAdapter.js'],
-      ['HumanHistory', 'human/src/HumanHistory.js'],
-      ['RotationGizmo', 'human/src/RotationGizmo.js'],
-      ['FBXExplorer', 'human/src/FBXExplorer.js'],
-      ['HumanUI', 'human/src/HumanUI.js'],
-      ['Human', 'human/src/Human.js']
-    ];
-    for (const [gName, rel] of modules) {
-      await ThreeJSLoader.loadGlobal(gName, this._resolveCrossAppUrl(rel));
+      const modules = [
+        ['SquircleSurface', 'human/src/SquircleSurface.js'],
+        ['HumanPresets', 'human/src/HumanPresets.js'],
+        ['HeadBuilder', 'human/src/HeadBuilder.js'],
+        ['TorsoBezierSurface', 'human/src/TorsoBezierSurface.js'],
+        ['TorsoBuilder', 'human/src/TorsoBuilder.js'],
+        ['TorsoBezierEditor', 'human/src/TorsoBezierEditor.js'],
+        ['HumanMidiPanel', 'human/src/HumanMidiPanel.js'],
+        ['HandBuilder', 'human/src/HandBuilder.js'],
+        ['FootBuilder', 'human/src/FootBuilder.js'],
+        ['RigAdapter', 'human/src/RigAdapter.js'],
+        ['HumanHistory', 'human/src/HumanHistory.js'],
+        ['RotationGizmo', 'human/src/RotationGizmo.js'],
+        ['FBXExplorer', 'human/src/FBXExplorer.js'],
+        ['HumanUI', 'human/src/HumanUI.js'],
+        ['Human', 'human/src/Human.js']
+      ];
+      for (const [gName, rel] of modules) {
+        await ThreeJSLoader.loadGlobal(gName, this._resolveCrossAppUrl(rel));
+      }
+      return globalThis.Human;
     }
-    return globalThis.Human;
-  }
   _updateHumanJointGizmo() {
     this._midiBridge?.syncHumanToMidi?.();
   }

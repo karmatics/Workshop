@@ -1,7 +1,7 @@
 {
   "name": "Workshop",
   "version": "1.6.0",
-  "description": "Lean Cyberpunk Workshop architectural shell and multi-app integrator (Human, Hypoid Gears, Pleasure & Pain, Holo Tree/Fireplace, Coffee Maker, Teacups) backed by WorkshopAssets AssetCatalog and shared Library/ interaction modules.",
+  "description": "Lean Cyberpunk Workshop architectural shell and multi-app integrator (Human, Piano/GlowTunes, Hypoid Gears, Pleasure & Pain, Holo Tree/Fireplace, Coffee Maker, Teacups) backed by WorkshopAssets AssetCatalog and shared Library/ interaction modules.",
   "type": "luno-web-app",
   "mainClass": "Workshop",
   "entrypoint": {
@@ -64,6 +64,78 @@
     "basic3d.css"
   ],
   "visibilitySets": {
+    "workshop-light": {
+      "description": "Lean Workshop shell, room layout & smart-trimmed Library interactor/manipulator (~25k tkn total; pull internals on demand)",
+      "trimMode": "public",
+      "libraryMode": "set",
+      "defaultLibTrimMode": "skeleton",
+      "library": [
+        "Library/SceneObjectInteractor.js:public",
+        "Library/AccuDrawManipulator.js:public",
+        "Library/ScenePropKit.js:public",
+        "Library/SupportSurface3D.js:skeleton"
+      ],
+      "files": [
+        "Workshop/luno.json",
+        "Workshop/WorkshopRoomLayout.js",
+        "Workshop/Workshop.js:public",
+        "Workshop/WorkshopRaycaster.js:public",
+        "Workshop/WorkshopSidebarUI.js:skeleton",
+        "Workshop/CyberpunkWorkshop.js:skeleton",
+        "Workshop/WorkshopModularPlanDoc.js"
+      ]
+    },
+    "workshop-accudraw-debug": {
+      "description": "Focused AccuDraw / SmartPlane / CadModules manipulation stack across Workshop & Library",
+      "trimMode": "public",
+      "libraryMode": "set",
+      "library": [
+        "Library/AccuDrawManipulator.js:public",
+        "Library/SceneObjectInteractor.js:public",
+        "Library/TentativeSnap3D.js:public",
+        "Library/ViewDepth3D.js:public",
+        "Library/CadModules.js:public",
+        "Library/manipulator/AccuDrawContextHints.js",
+        "Library/manipulator/RelativeFrame3D.js",
+        "Library/manipulator/PlaneFlipper3D.js:public",
+        "Library/cad/EventHandlers.js:public"
+      ],
+      "files": [
+        "Workshop/luno.json",
+        "Workshop/WorkshopRaycaster.js",
+        "Workshop/Workshop.js:public",
+        "Workshop/CyberpunkWorkshop.js:public"
+      ]
+    },
+    "workshop-exhibits-integration": {
+      "description": "Room layout, sidebar toggles & exhibit mounting (Human, Piano/GlowTunes, Gears, Pleasure & Pain, HoloStand, Fireplace, Espresso, Teacup)",
+      "trimMode": "public",
+      "libraryMode": "set",
+      "library": [
+        "Library/ScenePropKit.js:public",
+        "Library/SupportSurface3D.js:skeleton",
+        "Library/CameraViewTools.js:skeleton"
+      ],
+      "files": [
+        "Workshop/luno.json",
+        "Workshop/WorkshopRoomLayout.js",
+        "Workshop/Workshop.js:public",
+        "Workshop/WorkshopSidebarUI.js:public",
+        "Workshop/CyberpunkWorkshop.js:public"
+      ]
+    },
+    "workshop-docs-only": {
+      "description": "Workshop living documentation chapters & modular plan only (~10k tkn; zero Library overhead)",
+      "trimMode": "full",
+      "libraryMode": "none",
+      "files": [
+        "Workshop/luno.json",
+        "Workshop/WorkshopDocs.js",
+        "Workshop/WorkshopDocsContent.js",
+        "Workshop/WorkshopModularPlanDoc.js",
+        "Workshop/content/workshop-docs.html"
+      ]
+    },
     "basic3d-lean": [
       "Workshop/luno.json",
       "Workshop/Workshop.js",

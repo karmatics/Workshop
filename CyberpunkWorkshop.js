@@ -1,82 +1,146 @@
 class CyberpunkWorkshop {
 
   constructor() {
-        this.root = null;
-        this.meshes = [];
-        this.edgeLines = [];
-        this.groups = {};
-        this.lights = [];
-        this._materials = {};
-        this._edgeMaterials = {};
-        this._clayMaterial = null;
-        this._whiteMaskMaterial = null;
-        this._darkMaskMaterial = null;
-        this._renderMode = 'shaded-edges';
-        this._plantLushness = 1.25;
-        this._plantInstancedMeshes = [];
-        this._deskTestBlock = null;
-        this._workshopManipulator = null;
-        this._activeManipTarget = null;
-        this._manipMode = 'planeFlip';
-        this._lampControlMode = 'ik';
-        this._lampTrackTestBlock = false;
-        this._isDraggingLampIK = false;
-        this._luxoIkProxy = null;
-        this._manipPointerCleanup = null;
-      }
+          this.root = null;
+          this.meshes = [];
+          this.edgeLines = [];
+          this.groups = {};
+          this.lights = [];
+          this._materials = {};
+          this._edgeMaterials = {};
+          this._clayMaterial = null;
+          this._whiteMaskMaterial = null;
+          this._darkMaskMaterial = null;
+          this._renderMode = 'shaded-edges';
+          this._plantLushness = 1.25;
+          this._plantInstancedMeshes = [];
+          this._deskTestBlock = null;
+          this._workshopManipulator = null;
+          this._activeManipTarget = null;
+          this._manipMode = 'planeFlip';
+          this._lampControlMode = 'ik';
+          this._lampTrackTestBlock = false;
+          this._isDraggingLampIK = false;
+          this._luxoIkProxy = null;
+          this._manipPointerCleanup = null;
+          this.piano = null;
+          this.studioMonitor = null;
+          this._pianoGroup = null;
+          this._studioMonitorGroup = null;
+        }
 
   build(app, scene, opts = {}) {
-      const THREE = app.THREE;
-      this.app = app;
-      this.scene = scene;
-      this.THREE = THREE;
+        const THREE = app.THREE;
+        this.app = app;
+        this.scene = scene;
+        this.THREE = THREE;
 
-      this.root = new THREE.Group();
-      this.root.name = 'CyberpunkWorkshopRoot';
-      scene.add(this.root);
+        this.root = new THREE.Group();
+        this.root.name = 'CyberpunkWorkshopRoot';
+        scene.add(this.root);
 
-      this.groups = {
-        floor: new THREE.Group(), backWall: new THREE.Group(), leftWall: new THREE.Group(),
-        rightWall: new THREE.Group(), frontWall: new THREE.Group(), ceiling: new THREE.Group(),
-        furniture: new THREE.Group(), quirkyProps: new THREE.Group(), plants: new THREE.Group(),
-        machineCradle: new THREE.Group(), skyline: new THREE.Group(), glass: new THREE.Group()
-      };
-      Object.entries(this.groups).forEach(([k, g]) => {
-        g.name = 'workshop-' + k;
-        this.root.add(g);
-      });
+        this.groups = {
+          floor: new THREE.Group(), backWall: new THREE.Group(), leftWall: new THREE.Group(),
+          rightWall: new THREE.Group(), frontWall: new THREE.Group(), ceiling: new THREE.Group(),
+          furniture: new THREE.Group(), quirkyProps: new THREE.Group(), plants: new THREE.Group(),
+          machineCradle: new THREE.Group(), skyline: new THREE.Group(), glass: new THREE.Group()
+        };
+        Object.entries(this.groups).forEach(([k, g]) => {
+          g.name = 'workshop-' + k;
+          this.root.add(g);
+        });
 
-      this._hangingSprites = [];
-      this._textures = [];
-      this._gearsPlinthGroup = null;
-      this.holoTree = null;
-      this.holoFireplace = null;
-      this.espressoMachine = null;
-      this._fireplaceCutout = {
-        enabled: true, wall: 'front', xCenter: -2.10, zCenter: 0.05, width: 1.06, height: 0.98,
-        ...(opts.fireplaceCutout || {})
-      };
+        this._hangingSprites = [];
+        this._textures = [];
+        this._gearsPlinthGroup = null;
+        this.holoTree = null;
+        this.holoFireplace = null;
+        this.espressoMachine = null;
+        this.piano = null;
+        this.studioMonitor = null;
+        this._pianoGroup = null;
+        this._studioMonitorGroup = null;
+        this._fireplaceCutout = {
+          enabled: true, wall: 'front', xCenter: -2.10, zCenter: 0.05, width: 1.06, height: 0.98,
+          ...(opts.fireplaceCutout || {})
+        };
 
-      this._initMaterials(THREE);
-      if (opts.includeBuilding !== false) this._buildBuildingShell(opts);
-      this._registerSupportSurfaces();
-      if (opts.includeAssets !== false) this._buildWorkshopAssets(opts);
+        const mountPianoAndMonitor = async () => {
+          if (!this.app || !this.root || typeof globalThis.AssetCatalog === 'undefined') return null;
+          if (this.piano) { this.piano.dispose?.(); this.piano = null; }
+          if (this._pianoGroup?.parent) this._pianoGroup.parent.remove(this._pianoGroup);
+          if (this.studioMonitor) { this.studioMonitor.dispose?.(); this.studioMonitor = null; }
+          if (this._studioMonitorGroup?.parent) this._studioMonitorGroup.parent.remove(this._studioMonitorGroup);
 
-      this._initWorkshopManipulators();
-      this.setRenderMode(this._renderMode);
+          const pGrp = await globalThis.AssetCatalog.buildAssetAsync(this.THREE, 'electronic_piano_3d', {
+            app: this.app, env: this.app?.env || null, parent: this.root,
+            instanceId: 'electronic_piano_3d', surfaceOwner: 'workshop',
+            caseStyle: 'wood', showLegs: true, rainbowKeys: true,
+            targetWidth: 0.98, whiteKeyHeight: 0.72
+          });
+          if (pGrp) {
+            pGrp.position.set(-2.58, 0.0, -0.34);
+            pGrp.rotation.y = 1.18;
+            pGrp.userData.accuDrawHints = { ...(pGrp.userData.accuDrawHints || {}), keepGrounded: true, groundY: 0.0 };
+            pGrp.updateMatrixWorld(true);
+            this._pianoGroup = pGrp;
+            this.piano = pGrp.userData.pianoInstance || null;
+          }
 
-      if (opts.includeChristmasTree !== false) {
-        this._mountHoloChristmasTree().catch((e) => console.warn('[CyberpunkWorkshop] HoloTree:', e?.message || e));
+          const mGrp = await globalThis.AssetCatalog.buildAssetAsync(this.THREE, 'studio_monitor_3d', {
+            app: this.app, env: this.app?.env || null, parent: this.root,
+            instanceId: 'studio_monitor_3d', surfaceOwner: 'workshop',
+            title: 'GLOWTUNES STUDIO',
+            subtitle: 'Click 📺 Play-Along on Piano to sync YouTube + 3D Keys',
+            onPlayAlong: () => this.piano?.openGlowTunesDialog?.(this.app?.env || null)
+          });
+          if (mGrp) {
+            mGrp.position.set(0.82, 0.895, -0.88);
+            mGrp.rotation.y = -0.58;
+            mGrp.scale.setScalar(0.78);
+            mGrp.userData.accuDrawHints = { ...(mGrp.userData.accuDrawHints || {}), keepGrounded: true, groundY: 0.895 };
+            mGrp.updateMatrixWorld(true);
+            this._studioMonitorGroup = mGrp;
+            this.studioMonitor = mGrp.userData.monitorInstance || null;
+          }
+          return this.piano;
+        };
+
+        this.setPianoEnabled = async (enabled) => {
+          if (!enabled) {
+            if (this.piano) { this.piano.dispose?.(); this.piano = null; }
+            if (this._pianoGroup?.parent) { this._pianoGroup.parent.remove(this._pianoGroup); this._pianoGroup = null; }
+            if (this.studioMonitor) { this.studioMonitor.dispose?.(); this.studioMonitor = null; }
+            if (this._studioMonitorGroup?.parent) { this._studioMonitorGroup.parent.remove(this._studioMonitorGroup); this._studioMonitorGroup = null; }
+            return false;
+          }
+          await mountPianoAndMonitor();
+          return Boolean(this.piano);
+        };
+
+        this._initMaterials(THREE);
+        if (opts.includeBuilding !== false) this._buildBuildingShell(opts);
+        this._registerSupportSurfaces();
+        if (opts.includeAssets !== false) this._buildWorkshopAssets(opts);
+
+        this._initWorkshopManipulators();
+        this.setRenderMode(this._renderMode);
+
+        if (opts.includeChristmasTree !== false) {
+          this._mountHoloChristmasTree().catch((e) => console.warn('[CyberpunkWorkshop] HoloTree:', e?.message || e));
+        }
+        if (opts.includeFireplace !== false) {
+          this._mountHoloFireplace().catch((e) => console.warn('[CyberpunkWorkshop] Fireplace:', e?.message || e));
+        }
+        if (opts.includeCoffeeMaker !== false) {
+          this._mountEspressoMachine().catch((e) => console.warn('[CyberpunkWorkshop] Espresso:', e?.message || e));
+        }
+        if (opts.includePiano !== false) {
+          mountPianoAndMonitor().catch((e) => console.warn('[CyberpunkWorkshop] Piano3D:', e?.message || e));
+        }
+
+        return { root: this.root, meshes: this.meshes, groups: this.groups };
       }
-      if (opts.includeFireplace !== false) {
-        this._mountHoloFireplace().catch((e) => console.warn('[CyberpunkWorkshop] Fireplace:', e?.message || e));
-      }
-      if (opts.includeCoffeeMaker !== false) {
-        this._mountEspressoMachine().catch((e) => console.warn('[CyberpunkWorkshop] Espresso:', e?.message || e));
-      }
-
-      return { root: this.root, meshes: this.meshes, groups: this.groups };
-    }
   _initMaterials(THREE) {
       this._textures = this._textures || [];
       if (typeof globalThis.WorkshopMaterials !== 'undefined') {
@@ -393,179 +457,196 @@ class CyberpunkWorkshop {
   }
 
   getCameraPresets() {
-            return {
-              'inside-wide': {
-                label: 'Inside Wide',
-                pos: [2.15, 1.80, 0.85],
-                target: [-0.45, 1.05, -0.55],
-                layers: { ceiling: true, frontWall: true, rightWall: true }
-              },
-              'fireplace': {
-                label: '🔥 Fireplace',
-                pos: [-2.10, 1.18, 0.35],
-                target: [-2.10, 0.52, 2.86],
-                layers: { ceiling: true, frontWall: true, rightWall: true }
-              },
-              'coffee-maker': {
-                label: '☕ Coffee Maker',
-                pos: [2.05, 1.38, -0.95],
-                target: [3.42, 1.12, -1.05],
-                layers: { ceiling: true, frontWall: true, rightWall: true }
-              },
-              'human-stage': {
-                label: 'Human Stage',
-                pos: [1.32, 1.44, 1.15],
-                target: [0.25, 0.92, 0.25],
-                layers: { ceiling: true, frontWall: true, rightWall: true }
-              },
-              'gears-table': {
-                label: 'Hypoid Gears',
-                pos: [0.05, 1.56, 1.15],
-                target: [1.18, 1.06, 0.06],
-                layers: { ceiling: true, frontWall: true, rightWall: true }
-              },
-              'machine-focus': {
-                label: 'Floor Machine',
-                pos: [0.25, 1.55, 1.32],
-                target: [-1.45, 0.95, 0.45],
-                layers: { ceiling: true, frontWall: true, rightWall: true }
-              },
-              workbench: {
-                label: 'Workbench',
-                pos: [0.75, 1.58, -0.25],
-                target: [-0.45, 1.06, -1.95],
-                layers: { ceiling: true, frontWall: true, rightWall: true }
-              },
-              'desk-test-prop': {
-                label: 'Desk Prop & Lamp',
-                pos: [0.35, 1.42, -0.92],
-                target: [-0.42, 1.02, -1.90],
-                layers: { ceiling: true, frontWall: true, rightWall: true }
-              },
-              'chair-desk': {
-                label: 'Chair & Desk',
-                pos: [1.05, 1.32, -0.15],
-                target: [-0.35, 0.72, -1.12],
-                layers: { ceiling: true, frontWall: true, rightWall: true }
-              },
-              'lamp-desk': {
-                label: 'Red Luxo Lamp',
-                pos: [-0.75, 1.42, -1.10],
-                target: [-1.48, 1.12, -1.92],
-                layers: { ceiling: true, frontWall: true, rightWall: true }
-              },
-              'guitar-wall': {
-                label: 'Wall Guitar',
-                pos: [-1.85, 1.85, -1.25],
-                target: [-2.28, 1.80, -2.90],
-                layers: { ceiling: true, frontWall: true, rightWall: true }
-              },
-              'balcony-stairs': {
-                label: 'Balcony & Stairs',
-                pos: [-1.15, 1.75, -0.35],
-                target: [0.65, 1.45, 2.35],
-                layers: { ceiling: true, frontWall: true, rightWall: true }
-              },
-              'cutaway-34': {
-                label: '3/4 Cutaway',
-                pos: [6.40, 5.15, 6.15],
-                target: [-0.25, 1.25, -0.45],
-                layers: { ceiling: false, frontWall: false, rightWall: false }
-              },
-              window: {
-                label: 'Window & Plants',
-                pos: [-1.45, 1.65, 0.25],
-                target: [0.0, 2.05, -2.95],
-                layers: { ceiling: true, frontWall: true, rightWall: true }
-              },
-              shelves: {
-                label: 'Shelves & Rack',
-                pos: [0.95, 1.65, 1.25],
-                target: [-2.85, 1.55, -1.25],
-                layers: { ceiling: true, frontWall: true, rightWall: true }
-              },
-              'tesla-corner': {
-                label: 'Tesla & Bench',
-                pos: [0.55, 1.65, -0.65],
-                target: [2.65, 1.10, -2.15],
-                layers: { ceiling: true, frontWall: true, rightWall: true }
-              }
-            };
-          }
-  dispose() {
-              if (this._manipPointerCleanup) {
-                this._manipPointerCleanup();
-                this._manipPointerCleanup = null;
-              }
-              if (this._workshopManipulator) {
-                this._workshopManipulator.dispose();
-                this._workshopManipulator = null;
-              }
-              if (this.luxoLamp) {
-                this.luxoLamp.dispose();
-                this.luxoLamp = null;
-              }
-              this._luxoRig = null;
-              this._activeManipTarget = null;
-              this._luxoIkProxy = null;
-              this._deskTestBlock = null;
-              this.clearMachineCradle();
-              if (this.holoTree) {
-                this.holoTree.dispose();
-                this.holoTree = null;
-              }
-              if (this.holoFireplace) {
-                this.holoFireplace.dispose();
-                this.holoFireplace = null;
-              }
-              if (this.espressoMachine) {
-                this.espressoMachine.dispose();
-                this.espressoMachine = null;
-              }
-              if (Array.isArray(this.teacups)) {
-                this.teacups.forEach((tc) => tc?.destroy?.());
-                this.teacups = [];
-              }
-              if (this.teslaFX) {
-                this.teslaFX.dispose();
-                this.teslaFX = null;
-              }
-              if (this.scene) {
-                this.lights.forEach((l) => this.scene.remove(l));
-                if (this.root) this.scene.remove(this.root);
-              }
-              this.lights = [];
-              this.meshes.forEach((m) => {
-                if (m.geometry && m.geometry !== this._plantLeafGeo) m.geometry.dispose();
-              });
-              this._plantInstancedMeshes = [];
-              this.edgeLines.forEach((l) => {
-                if (l.geometry) l.geometry.dispose();
-              });
-              if (Array.isArray(this._hangingSprites)) {
-                this._hangingSprites.forEach((sp) => sp.material?.dispose?.());
-                this._hangingSprites = [];
-              }
-              if (Array.isArray(this._textures)) {
-                this._textures.forEach((tex) => tex?.dispose?.());
-                this._textures = [];
-              }
-              this._plantLeafGeo?.dispose?.();
-              this._plantLeafGeo = null;
-              this._edisonGlowTex?.dispose?.();
-              this._edisonGlowTex = null;
-              Object.values(this._materials).forEach((mat) => mat?.dispose?.());
-              Object.values(this._edgeMaterials).forEach((mat) => mat?.dispose?.());
-              this._clayMaterial?.dispose?.();
-              this._whiteMaskMaterial?.dispose?.();
-              this._darkMaskMaterial?.dispose?.();
-              this._xrayInvisibleMat?.dispose?.();
-
-              this.meshes = [];
-              this.edgeLines = [];
-              this.groups = {};
-              this.root = null;
+              return {
+                'inside-wide': {
+                  label: 'Inside Wide',
+                  pos: [2.15, 1.80, 0.85],
+                  target: [-0.45, 1.05, -0.55],
+                  layers: { ceiling: true, frontWall: true, rightWall: true }
+                },
+                'piano-studio': {
+                  label: '🎹 Piano & GlowTunes',
+                  pos: [-1.38, 1.30, 0.24],
+                  target: [-2.58, 0.56, -0.34],
+                  layers: { ceiling: true, frontWall: true, rightWall: true }
+                },
+                'fireplace': {
+                  label: '🔥 Fireplace',
+                  pos: [-2.10, 1.18, 0.35],
+                  target: [-2.10, 0.52, 2.86],
+                  layers: { ceiling: true, frontWall: true, rightWall: true }
+                },
+                'coffee-maker': {
+                  label: '☕ Coffee Maker',
+                  pos: [2.05, 1.38, -0.95],
+                  target: [3.42, 1.12, -1.05],
+                  layers: { ceiling: true, frontWall: true, rightWall: true }
+                },
+                'human-stage': {
+                  label: 'Human Stage',
+                  pos: [1.32, 1.44, 1.15],
+                  target: [0.25, 0.92, 0.25],
+                  layers: { ceiling: true, frontWall: true, rightWall: true }
+                },
+                'gears-table': {
+                  label: 'Hypoid Gears',
+                  pos: [0.05, 1.56, 1.15],
+                  target: [1.18, 1.06, 0.06],
+                  layers: { ceiling: true, frontWall: true, rightWall: true }
+                },
+                'machine-focus': {
+                  label: 'Floor Machine',
+                  pos: [0.25, 1.55, 1.32],
+                  target: [-1.45, 0.95, 0.45],
+                  layers: { ceiling: true, frontWall: true, rightWall: true }
+                },
+                workbench: {
+                  label: 'Workbench',
+                  pos: [0.75, 1.58, -0.25],
+                  target: [-0.45, 1.06, -1.95],
+                  layers: { ceiling: true, frontWall: true, rightWall: true }
+                },
+                'desk-test-prop': {
+                  label: 'Desk Prop & Lamp',
+                  pos: [0.35, 1.42, -0.92],
+                  target: [-0.42, 1.02, -1.90],
+                  layers: { ceiling: true, frontWall: true, rightWall: true }
+                },
+                'chair-desk': {
+                  label: 'Chair & Desk',
+                  pos: [1.05, 1.32, -0.15],
+                  target: [-0.35, 0.72, -1.12],
+                  layers: { ceiling: true, frontWall: true, rightWall: true }
+                },
+                'lamp-desk': {
+                  label: 'Red Luxo Lamp',
+                  pos: [-0.75, 1.42, -1.10],
+                  target: [-1.48, 1.12, -1.92],
+                  layers: { ceiling: true, frontWall: true, rightWall: true }
+                },
+                'guitar-wall': {
+                  label: 'Wall Guitar',
+                  pos: [-1.85, 1.85, -1.25],
+                  target: [-2.28, 1.80, -2.90],
+                  layers: { ceiling: true, frontWall: true, rightWall: true }
+                },
+                'balcony-stairs': {
+                  label: 'Balcony & Stairs',
+                  pos: [-1.15, 1.75, -0.35],
+                  target: [0.65, 1.45, 2.35],
+                  layers: { ceiling: true, frontWall: true, rightWall: true }
+                },
+                'cutaway-34': {
+                  label: '3/4 Cutaway',
+                  pos: [6.40, 5.15, 6.15],
+                  target: [-0.25, 1.25, -0.45],
+                  layers: { ceiling: false, frontWall: false, rightWall: false }
+                },
+                window: {
+                  label: 'Window & Plants',
+                  pos: [-1.45, 1.65, 0.25],
+                  target: [0.0, 2.05, -2.95],
+                  layers: { ceiling: true, frontWall: true, rightWall: true }
+                },
+                shelves: {
+                  label: 'Shelves & Rack',
+                  pos: [0.95, 1.65, 1.25],
+                  target: [-2.85, 1.55, -1.25],
+                  layers: { ceiling: true, frontWall: true, rightWall: true }
+                },
+                'tesla-corner': {
+                  label: 'Tesla & Bench',
+                  pos: [0.55, 1.65, -0.65],
+                  target: [2.65, 1.10, -2.15],
+                  layers: { ceiling: true, frontWall: true, rightWall: true }
+                }
+              };
             }
+
+  dispose() {
+                if (this._manipPointerCleanup) {
+                  this._manipPointerCleanup();
+                  this._manipPointerCleanup = null;
+                }
+                if (this._workshopManipulator) {
+                  this._workshopManipulator.dispose();
+                  this._workshopManipulator = null;
+                }
+                if (this.luxoLamp) {
+                  this.luxoLamp.dispose();
+                  this.luxoLamp = null;
+                }
+                this._luxoRig = null;
+                this._activeManipTarget = null;
+                this._luxoIkProxy = null;
+                this._deskTestBlock = null;
+                this.clearMachineCradle();
+                if (this.holoTree) {
+                  this.holoTree.dispose();
+                  this.holoTree = null;
+                }
+                if (this.holoFireplace) {
+                  this.holoFireplace.dispose();
+                  this.holoFireplace = null;
+                }
+                if (this.espressoMachine) {
+                  this.espressoMachine.dispose();
+                  this.espressoMachine = null;
+                }
+                if (this.piano) {
+                  this.piano.dispose?.();
+                  this.piano = null;
+                }
+                if (this.studioMonitor) {
+                  this.studioMonitor.dispose?.();
+                  this.studioMonitor = null;
+                }
+                this._pianoGroup = null;
+                this._studioMonitorGroup = null;
+                if (Array.isArray(this.teacups)) {
+                  this.teacups.forEach((tc) => tc?.destroy?.());
+                  this.teacups = [];
+                }
+                if (this.teslaFX) {
+                  this.teslaFX.dispose();
+                  this.teslaFX = null;
+                }
+                if (this.scene) {
+                  this.lights.forEach((l) => this.scene.remove(l));
+                  if (this.root) this.scene.remove(this.root);
+                }
+                this.lights = [];
+                this.meshes.forEach((m) => {
+                  if (m.geometry && m.geometry !== this._plantLeafGeo) m.geometry.dispose();
+                });
+                this._plantInstancedMeshes = [];
+                this.edgeLines.forEach((l) => {
+                  if (l.geometry) l.geometry.dispose();
+                });
+                if (Array.isArray(this._hangingSprites)) {
+                  this._hangingSprites.forEach((sp) => sp.material?.dispose?.());
+                  this._hangingSprites = [];
+                }
+                if (Array.isArray(this._textures)) {
+                  this._textures.forEach((tex) => tex?.dispose?.());
+                  this._textures = [];
+                }
+                this._plantLeafGeo?.dispose?.();
+                this._plantLeafGeo = null;
+                this._edisonGlowTex?.dispose?.();
+                this._edisonGlowTex = null;
+                Object.values(this._materials).forEach((mat) => mat?.dispose?.());
+                Object.values(this._edgeMaterials).forEach((mat) => mat?.dispose?.());
+                this._clayMaterial?.dispose?.();
+                this._whiteMaskMaterial?.dispose?.();
+                this._darkMaskMaterial?.dispose?.();
+                this._xrayInvisibleMat?.dispose?.();
+
+                this.meshes = [];
+                this.edgeLines = [];
+                this.groups = {};
+                this.root = null;
+              }
   getMountPoints() {
       return {
         'floor-pedestal': {
@@ -726,17 +807,19 @@ class CyberpunkWorkshop {
     }
 
   update(dtSec = 0.016) {
-      this.holoTree?.update?.(dtSec);
-      this.holoFireplace?.update?.(dtSec);
-      this.espressoMachine?.update?.(dtSec);
-      this._workshopManipulator?.update?.(dtSec);
-      this._updateLuxoTracking(dtSec);
-      this.teslaFX?.update?.(dtSec);
-      if (Array.isArray(this.teacups)) {
-        for (const tc of this.teacups) tc?.update?.(dtSec);
+        this.holoTree?.update?.(dtSec);
+        this.holoFireplace?.update?.(dtSec);
+        this.espressoMachine?.update?.(dtSec);
+        this.piano?.update?.(dtSec);
+        this.studioMonitor?.update?.(dtSec);
+        this._workshopManipulator?.update?.(dtSec);
+        this._updateLuxoTracking(dtSec);
+        this.teslaFX?.update?.(dtSec);
+        if (Array.isArray(this.teacups)) {
+          for (const tc of this.teacups) tc?.update?.(dtSec);
+        }
+        globalThis.WorkshopRoomLayout?.updateAnimatedProps?.(this, dtSec);
       }
-      globalThis.WorkshopRoomLayout?.updateAnimatedProps?.(this, dtSec);
-    }
   _buildSpiralStaircase(g, cx, cz, yBottom, yTop, radius = 0.84, steps = 13) {
     globalThis.WorkshopFurniture?.buildSpiralStaircase?.(this, g, cx, cz, yBottom, yTop, radius, steps);
   }
@@ -890,18 +973,26 @@ class CyberpunkWorkshop {
 
   async _mountHoloChristmasTree() {
       if (!this.app || !this.root || typeof globalThis.AssetCatalog === 'undefined') return null;
-      if (this.holoTree) this.holoTree.dispose();
+      if (this.holoStand) this.holoStand.dispose();
+      else if (this.holoTree) this.holoTree.dispose();
       if (this._holoTreeGroup?.parent) this._holoTreeGroup.parent.remove(this._holoTreeGroup);
 
-      const grp = await globalThis.AssetCatalog.buildAssetAsync(this.THREE, 'holo_christmas_tree', {
-        app: this.app, parent: this.root, enabled: false, instanceId: 'holo_christmas_tree', surfaceOwner: 'workshop'
+      const grp = await globalThis.AssetCatalog.buildAssetAsync(this.THREE, 'holo_stand', {
+        app: this.app,
+        env: this.app?.env || null,
+        parent: this.root,
+        enabled: false,
+        exhibit: 'tree',
+        instanceId: 'holo_stand',
+        surfaceOwner: 'workshop'
       });
       if (!grp) return null;
       grp.position.set(-2.46, 0.0, -1.58);
       grp.rotation.y = 0.42;
       grp.updateMatrixWorld(true);
       this._holoTreeGroup = grp;
-      this.holoTree = grp.userData.holoTreeInstance || null;
+      this.holoStand = grp.userData.holoStandInstance || null;
+      this.holoTree = this.holoStand || grp.userData.holoTreeInstance || null;
       return this.holoTree;
     }
   _buildDeskTestProp() {
@@ -1006,107 +1097,108 @@ class CyberpunkWorkshop {
     }
 
   _syncFireplaceToCutout() {
-        const grp = this._holoFireplaceGroup;
-        if (!grp) return null;
-        const fc = this._fireplaceCutout || { enabled: true, wall: 'front', xCenter: -2.10, zCenter: 0.05, width: 1.06, height: 0.98 };
-        const wall = fc.wall || 'front';
-        const sx = Math.max(0.45, (fc.width || 1.06) / 1.06);
-        const sy = Math.max(0.55, (fc.height || 0.98) / 0.98);
-        const sz = Math.min(1.35, (sx + 1.0) * 0.5);
+          const grp = this._holoFireplaceGroup;
+          if (!grp) return null;
+          const fc = this._fireplaceCutout || { enabled: true, wall: 'front', xCenter: -2.10, zCenter: 0.05, width: 1.06, height: 0.98 };
+          const wall = fc.wall || 'front';
+          const sx = Math.max(0.45, (fc.width || 1.06) / 1.06);
+          const sy = Math.max(0.55, (fc.height || 0.98) / 0.98);
+          const sz = Math.min(1.35, (sx + 1.0) * 0.5);
 
-        const lb = this._measureFireplaceLocalBox(grp) || { minY: 0, minZ: -0.25, maxZ: 0.25 };
-        const localD = Math.max(0.25, lb.maxZ - lb.minZ);
-        const backTarget = Math.min(0.13, Math.max(-0.06, localD * sz - 0.34));
-        const yPos = -lb.minY * sy;
+          const lb = this._measureFireplaceLocalBox(grp) || { minY: 0, minZ: -0.25, maxZ: 0.25 };
+          const localD = Math.max(0.25, lb.maxZ - lb.minZ);
+          const backTarget = Math.min(0.13, Math.max(-0.06, localD * sz - 0.34));
+          const yPos = -lb.minY * sy;
 
-        let pos = [fc.xCenter ?? -2.10, yPos, 3.20 + backTarget + lb.minZ * sz];
-        let rotY = Math.PI;
-        if (wall === 'right') {
-          pos = [4.00 + backTarget + lb.minZ * sz, yPos, fc.zCenter ?? 0.05];
-          rotY = -Math.PI * 0.5;
-        } else if (wall === 'left') {
-          pos = [-4.00 - backTarget - lb.minZ * sz, yPos, fc.zCenter ?? 0.05];
-          rotY = Math.PI * 0.5;
-        }
+          let pos = [fc.xCenter ?? -2.10, yPos, 3.20 + backTarget + lb.minZ * sz];
+          let rotY = Math.PI;
+          if (wall === 'right') {
+            pos = [4.00 + backTarget + lb.minZ * sz, yPos, fc.zCenter ?? 0.05];
+            rotY = -Math.PI * 0.5;
+          } else if (wall === 'left') {
+            pos = [-4.00 - backTarget - lb.minZ * sz, yPos, fc.zCenter ?? 0.05];
+            rotY = Math.PI * 0.5;
+          }
 
-        grp.position.set(pos[0], pos[1], pos[2]);
-        grp.rotation.set(0, rotY, 0);
-        grp.scale.set(sx, sy, sz);
-        grp.visible = Boolean(fc.enabled);
+          grp.position.set(pos[0], pos[1], pos[2]);
+          grp.rotation.set(0, rotY, 0);
+          grp.scale.set(sx, sy, sz);
+          grp.visible = Boolean(fc.enabled);
 
-        const ws = this;
-        const onFront = wall === 'front';
-        grp.userData.accuDrawHints = {
-          ...(grp.userData.accuDrawHints || {}),
-          defaultPlane: onFront ? 'front' : 'side',
-          planeBias: onFront ? { z: 0.65 } : { x: 0.65 },
-          keepGrounded: true, groundY: 0.0, wallCutoutCoupled: true
-        };
+          const ws = this;
+          const onFront = wall === 'front';
+          grp.userData.accuDrawHints = {
+            ...(grp.userData.accuDrawHints || {}),
+            defaultPlane: onFront ? 'front' : 'side',
+            planeBias: onFront ? { z: 0.65 } : { x: 0.65 },
+            allowRotate: false,
+            keepGrounded: true, groundY: 0.0, wallCutoutCoupled: true
+          };
 
-        if (typeof globalThis.ScenePropKit !== 'undefined') {
-          globalThis.ScenePropKit.setCapabilities(grp, {
-            midiTarget: 'fireplace',
-            midiLabel: '🎛️ MIDI Fire',
-            manipulatorHints: {
-              defaultPlane: onFront ? 'front' : 'side',
-              gravityAware: false,
-              keepGrounded: true,
-              groundY: 0.0,
-              clampFn: (nextWorld, ctxInfo) => {
+          if (typeof globalThis.ScenePropKit !== 'undefined') {
+            globalThis.ScenePropKit.setCapabilities(grp, {
+              midiTarget: 'fireplace',
+              midiLabel: '🎛️ MIDI Fire',
+              manipulatorHints: {
+                defaultPlane: onFront ? 'front' : 'side',
+                allowRotate: false,
+                gravityAware: false,
+                keepGrounded: true,
+                groundY: 0.0,
+                clampFn: (nextWorld, ctxInfo) => {
+                  const cur = ws.getFireplaceCutout();
+                  let nextWall = cur.wall || 'front';
+                  if (ctxInfo?.planeKey === 'y' || Math.abs(nextWorld.x) > 2.65 || nextWorld.z < 2.05) {
+                    const dFront = Math.max(0, 3.04 - nextWorld.z);
+                    const dRight = nextWorld.z < 1.38 ? Math.max(0, 3.84 - nextWorld.x) : 99;
+                    const dLeft = nextWorld.z < 2.35 ? Math.max(0, nextWorld.x - (-3.84)) : 99;
+                    if (dRight <= dFront && dRight <= dLeft && nextWorld.x > 2.55 && nextWorld.z < 1.38) nextWall = 'right';
+                    else if (dLeft <= dFront && dLeft <= dRight && nextWorld.x < -2.55 && nextWorld.z < 2.35) nextWall = 'left';
+                    else if (nextWorld.z > 2.00 && Math.abs(nextWorld.x) < 3.25) nextWall = 'front';
+                  }
+                  if (nextWall !== cur.wall && ctxInfo?.manip && ctxInfo.manip.planeFlipper?.activePlane !== 'y') {
+                    ctxInfo.manip.setPlane?.(nextWall === 'front' ? 'z' : 'x');
+                  }
+                  ws._syncingFireplaceCutout = true;
+                  try {
+                    const patch = { wall: nextWall };
+                    if (nextWall === 'front') patch.xCenter = nextWorld.x;
+                    else patch.zCenter = nextWorld.z;
+                    ws.setFireplaceCutout(patch);
+                  } finally {
+                    ws._syncingFireplaceCutout = false;
+                  }
+                  return grp.position.clone();
+                }
+              },
+              onTransformChanged: (obj, fullSave) => {
+                if (ws._syncingFireplaceCutout) return;
                 const cur = ws.getFireplaceCutout();
-                let nextWall = cur.wall || 'front';
-                if (ctxInfo?.planeKey === 'y' || Math.abs(nextWorld.x) > 2.65 || nextWorld.z < 2.05) {
-                  const dFront = Math.max(0, 3.04 - nextWorld.z);
-                  const dRight = nextWorld.z < 1.38 ? Math.max(0, 3.84 - nextWorld.x) : 99;
-                  const dLeft = nextWorld.z < 2.35 ? Math.max(0, nextWorld.x - (-3.84)) : 99;
-                  if (dRight <= dFront && dRight <= dLeft && nextWorld.x > 2.55 && nextWorld.z < 1.38) nextWall = 'right';
-                  else if (dLeft <= dFront && dLeft <= dRight && nextWorld.x < -2.55 && nextWorld.z < 2.35) nextWall = 'left';
-                  else if (nextWorld.z > 2.00 && Math.abs(nextWorld.x) < 3.25) nextWall = 'front';
+                const nextW = Math.max(0.55, Math.min(2.20, obj.scale.x * 1.06));
+                const nextH = Math.max(0.65, Math.min(1.85, obj.scale.y * 0.98));
+                if (Math.abs(nextW - cur.width) > 0.015 || Math.abs(nextH - cur.height) > 0.015 || fullSave) {
+                  ws._syncingFireplaceCutout = true;
+                  try { ws.setFireplaceCutout({ width: nextW, height: nextH }); }
+                  finally { ws._syncingFireplaceCutout = false; }
                 }
-                if (nextWall !== cur.wall && ctxInfo?.manip && ctxInfo.manip.planeFlipper?.activePlane !== 'y') {
-                  ctxInfo.manip.setPlane?.(nextWall === 'front' ? 'z' : 'x');
+              },
+              contextActions: () => [
+                { label: '🔥 Fire On/Off', onClick: () => ws.holoFireplace?.setEnabled?.(!ws.holoFireplace.enabled) },
+                {
+                  label: '🧱 Next Wall',
+                  onClick: () => {
+                    const walls = ['front', 'right', 'left'];
+                    const curW = ws.getFireplaceCutout().wall || 'front';
+                    ws.setFireplaceWall(walls[(walls.indexOf(curW) + 1) % walls.length]);
+                  }
                 }
-                ws._syncingFireplaceCutout = true;
-                try {
-                  const patch = { wall: nextWall };
-                  if (nextWall === 'front') patch.xCenter = nextWorld.x;
-                  else patch.zCenter = nextWorld.z;
-                  ws.setFireplaceCutout(patch);
-                } finally {
-                  ws._syncingFireplaceCutout = false;
-                }
-                return grp.position.clone();
-              }
-            },
-            onTransformChanged: (obj, fullSave) => {
-              if (ws._syncingFireplaceCutout) return;
-              const cur = ws.getFireplaceCutout();
-              const nextW = Math.max(0.55, Math.min(2.20, obj.scale.x * 1.06));
-              const nextH = Math.max(0.65, Math.min(1.85, obj.scale.y * 0.98));
-              if (Math.abs(nextW - cur.width) > 0.015 || Math.abs(nextH - cur.height) > 0.015 || fullSave) {
-                ws._syncingFireplaceCutout = true;
-                try { ws.setFireplaceCutout({ width: nextW, height: nextH }); }
-                finally { ws._syncingFireplaceCutout = false; }
-              }
-            },
-            contextActions: () => [
-              { label: '🔥 Fire On/Off', onClick: () => ws.holoFireplace?.setEnabled?.(!ws.holoFireplace.enabled) },
-              {
-                label: '🧱 Next Wall',
-                onClick: () => {
-                  const walls = ['front', 'right', 'left'];
-                  const curW = ws.getFireplaceCutout().wall || 'front';
-                  ws.setFireplaceWall(walls[(walls.indexOf(curW) + 1) % walls.length]);
-                }
-              }
-            ]
-          });
+              ]
+            });
+          }
+
+          grp.updateMatrixWorld(true);
+          return grp;
         }
-
-        grp.updateMatrixWorld(true);
-        return grp;
-      }
-
   setFireplaceCutout(patch = {}, opts = {}) {
         const prev = this._fireplaceCutout || { enabled: true, wall: 'front', xCenter: -2.10, zCenter: 0.05, width: 1.06, height: 0.98 };
         const wall = ['front', 'right', 'left'].includes(patch.wall) ? patch.wall : (prev.wall || 'front');

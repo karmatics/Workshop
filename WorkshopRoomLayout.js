@@ -121,37 +121,70 @@ class WorkshopRoomLayout {
     }
 
   static populateRoom(ws) {
-      const ctx = this.createContext(ws);
-      if (!ctx) return false;
-      ws._animatedAssetUpdates = [];
+        const ctx = this.createContext(ws);
+        if (!ctx) return false;
+        ws._animatedAssetUpdates = [];
 
-      for (const spec of this.getArchitectureLayout()) {
-        const obj = this.placeAsset(ws, spec, ctx);
-        if (obj && spec.cutoutId && typeof globalThis.ScenePropKit !== 'undefined') {
-          globalThis.ScenePropKit.setCapabilities(obj, {
-            cutoutId: spec.cutoutId,
-            onTransformChanged: (curObj, fullSave) => {
-              const c = ws.getWallCutout?.(spec.cutoutId) || ws._wallCutouts?.get(spec.cutoutId);
-              if (!c) return;
-              const centerU = (c.wall === 'front' || c.wall === 'back') ? curObj.position.x : curObj.position.z;
-              const patch = { centerU, enabled: curObj.visible };
-              if (c.kind === 'circle') patch.centerY = curObj.position.y;
-              else if (c.kind === 'rect') patch.bottomY = curObj.position.y - (c.height || 0.65) * 0.5;
-              else patch.bottomY = curObj.position.y;
-              if (fullSave) ws.setWallCutout?.(spec.cutoutId, patch);
-            },
-            onToggleVisible: (vis) => ws.setWallCutout?.(spec.cutoutId, { enabled: vis })
-          });
+        for (const spec of this.getArchitectureLayout()) {
+          const obj = this.placeAsset(ws, spec, ctx);
+          if (obj && spec.cutoutId && typeof globalThis.ScenePropKit !== 'undefined') {
+            const wallDef = ws.getWallCutout?.(spec.cutoutId) || ws._wallCutouts?.get(spec.cutoutId);
+            const wallPlane = (wallDef?.wall === 'left' || wallDef?.wall === 'right') ? 'side' : 'front';
+            globalThis.ScenePropKit.setCapabilities(obj, {
+              cutoutId: spec.cutoutId,
+              manipulatorHints: {
+                defaultPlane: wallPlane,
+                allowedPlanes: [wallPlane],
+                allowRotate: false,
+                allowScale: false,
+                gravityAware: false
+              },
+              onTransformChanged: (curObj, fullSave) => {
+                const c = ws.getWallCutout?.(spec.cutoutId) || ws._wallCutouts?.get(spec.cutoutId);
+                if (!c) return;
+                const centerU = (c.wall === 'front' || c.wall === 'back') ? curObj.position.x : curObj.position.z;
+                const patch = { centerU, enabled: curObj.visible };
+                if (c.kind === 'circle') patch.centerY = curObj.position.y;
+                else if (c.kind === 'rect') patch.bottomY = curObj.position.y - (c.height || 0.65) * 0.5;
+                else patch.bottomY = curObj.position.y;
+                if (fullSave) ws.setWallCutout?.(spec.cutoutId, patch);
+              },
+              onToggleVisible: (vis) => ws.setWallCutout?.(spec.cutoutId, { enabled: vis })
+            });
+          } else if (obj && spec.assetId === 'mezzanine_balcony_stairs' && typeof globalThis.ScenePropKit !== 'undefined') {
+            globalThis.ScenePropKit.setCapabilities(obj, {
+              manipulatorHints: {
+                defaultPlane: 'top',
+                allowRotate: false,
+                allowScale: false
+              }
+            });
+          }
         }
+        const noRotIds = new Set([
+          'center_stage_marker', 'floor_rug', 'wall_monitor', 'breaker_box',
+          'tool_pegboard', 'nixie_wall_shelf', 'wall_chalkboard', 'wall_dimmer',
+          'exhaust_fan', 'wall_pressure_gauges', 'blueprint_poster'
+        ]);
+        for (const spec of this.getFurnitureLayout()) {
+          const obj = this.placeAsset(ws, spec, ctx);
+          if (obj && noRotIds.has(spec.assetId)) {
+            obj.userData.accuDrawHints = { ...(obj.userData.accuDrawHints || {}), allowRotate: false };
+            if (spec.assetId === 'center_stage_marker') obj.userData.accuDrawHints.allowScale = false;
+          }
+        }
+        for (const spec of this.getPropsLayout()) {
+          const obj = this.placeAsset(ws, spec, ctx);
+          if (obj && noRotIds.has(spec.assetId)) {
+            obj.userData.accuDrawHints = { ...(obj.userData.accuDrawHints || {}), allowRotate: false };
+          }
+        }
+        ws._rollingIslandGroup = ws._gearsPlinthGroup || null;
+        ws._buildLuxoLamp?.(ws.groups.furniture, -1.60, 0.895, -2.06, 1.15);
+        this.populatePlants(ws, ws._plantLushness || 1.25);
+        this.populateEdisonLights(ws);
+        return true;
       }
-      for (const spec of this.getFurnitureLayout()) this.placeAsset(ws, spec, ctx);
-      for (const spec of this.getPropsLayout()) this.placeAsset(ws, spec, ctx);
-      ws._rollingIslandGroup = ws._gearsPlinthGroup || null;
-      ws._buildLuxoLamp?.(ws.groups.furniture, -1.60, 0.895, -2.06, 1.15);
-      this.populatePlants(ws, ws._plantLushness || 1.25);
-      this.populateEdisonLights(ws);
-      return true;
-    }
   static populateEdisonLights(ws) {
     const THREE = ws.THREE;
     const g = ws.groups.ceiling;
