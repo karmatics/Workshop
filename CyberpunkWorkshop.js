@@ -30,117 +30,131 @@ class CyberpunkWorkshop {
         }
 
   build(app, scene, opts = {}) {
-        const THREE = app.THREE;
-        this.app = app;
-        this.scene = scene;
-        this.THREE = THREE;
+          const THREE = app.THREE;
+          this.app = app;
+          this.scene = scene;
+          this.THREE = THREE;
 
-        this.root = new THREE.Group();
-        this.root.name = 'CyberpunkWorkshopRoot';
-        scene.add(this.root);
+          this.root = new THREE.Group();
+          this.root.name = 'CyberpunkWorkshopRoot';
+          scene.add(this.root);
 
-        this.groups = {
-          floor: new THREE.Group(), backWall: new THREE.Group(), leftWall: new THREE.Group(),
-          rightWall: new THREE.Group(), frontWall: new THREE.Group(), ceiling: new THREE.Group(),
-          furniture: new THREE.Group(), quirkyProps: new THREE.Group(), plants: new THREE.Group(),
-          machineCradle: new THREE.Group(), skyline: new THREE.Group(), glass: new THREE.Group()
-        };
-        Object.entries(this.groups).forEach(([k, g]) => {
-          g.name = 'workshop-' + k;
-          this.root.add(g);
-        });
-
-        this._hangingSprites = [];
-        this._textures = [];
-        this._gearsPlinthGroup = null;
-        this.holoTree = null;
-        this.holoFireplace = null;
-        this.espressoMachine = null;
-        this.piano = null;
-        this.studioMonitor = null;
-        this._pianoGroup = null;
-        this._studioMonitorGroup = null;
-        this._fireplaceCutout = {
-          enabled: true, wall: 'front', xCenter: -2.10, zCenter: 0.05, width: 1.06, height: 0.98,
-          ...(opts.fireplaceCutout || {})
-        };
-
-        const mountPianoAndMonitor = async () => {
-          if (!this.app || !this.root || typeof globalThis.AssetCatalog === 'undefined') return null;
-          if (this.piano) { this.piano.dispose?.(); this.piano = null; }
-          if (this._pianoGroup?.parent) this._pianoGroup.parent.remove(this._pianoGroup);
-          if (this.studioMonitor) { this.studioMonitor.dispose?.(); this.studioMonitor = null; }
-          if (this._studioMonitorGroup?.parent) this._studioMonitorGroup.parent.remove(this._studioMonitorGroup);
-
-          const pGrp = await globalThis.AssetCatalog.buildAssetAsync(this.THREE, 'electronic_piano_3d', {
-            app: this.app, env: this.app?.env || null, parent: this.root,
-            instanceId: 'electronic_piano_3d', surfaceOwner: 'workshop',
-            caseStyle: 'wood', showLegs: true, rainbowKeys: true,
-            targetWidth: 0.98, whiteKeyHeight: 0.72
+          this.groups = {
+            floor: new THREE.Group(), backWall: new THREE.Group(), leftWall: new THREE.Group(),
+            rightWall: new THREE.Group(), frontWall: new THREE.Group(), ceiling: new THREE.Group(),
+            furniture: new THREE.Group(), quirkyProps: new THREE.Group(), plants: new THREE.Group(),
+            machineCradle: new THREE.Group(), skyline: new THREE.Group(), glass: new THREE.Group()
+          };
+          Object.entries(this.groups).forEach(([k, g]) => {
+            g.name = 'workshop-' + k;
+            this.root.add(g);
           });
-          if (pGrp) {
-            pGrp.position.set(-2.58, 0.0, -0.34);
-            pGrp.rotation.y = 1.18;
-            pGrp.userData.accuDrawHints = { ...(pGrp.userData.accuDrawHints || {}), keepGrounded: true, groundY: 0.0 };
-            pGrp.updateMatrixWorld(true);
-            this._pianoGroup = pGrp;
-            this.piano = pGrp.userData.pianoInstance || null;
-          }
 
-          const mGrp = await globalThis.AssetCatalog.buildAssetAsync(this.THREE, 'studio_monitor_3d', {
-            app: this.app, env: this.app?.env || null, parent: this.root,
-            instanceId: 'studio_monitor_3d', surfaceOwner: 'workshop',
-            title: 'GLOWTUNES STUDIO',
-            subtitle: 'Click 📺 Play-Along on Piano to sync YouTube + 3D Keys',
-            onPlayAlong: () => this.piano?.openGlowTunesDialog?.(this.app?.env || null)
-          });
-          if (mGrp) {
-            mGrp.position.set(0.82, 0.895, -0.88);
-            mGrp.rotation.y = -0.58;
-            mGrp.scale.setScalar(0.78);
-            mGrp.userData.accuDrawHints = { ...(mGrp.userData.accuDrawHints || {}), keepGrounded: true, groundY: 0.895 };
-            mGrp.updateMatrixWorld(true);
-            this._studioMonitorGroup = mGrp;
-            this.studioMonitor = mGrp.userData.monitorInstance || null;
-          }
-          return this.piano;
-        };
+          this._hangingSprites = [];
+          this._textures = [];
+          this._gearsPlinthGroup = null;
+          this.holoTree = null;
+          this.holoFireplace = null;
+          this.espressoMachine = null;
+          this.piano = null;
+          this.studioMonitor = null;
+          this._pianoGroup = null;
+          this._studioMonitorGroup = null;
+          this._fireplaceCutout = {
+            enabled: true, wall: 'front', xCenter: -2.10, zCenter: 0.05, width: 1.06, height: 0.98,
+            ...(opts.fireplaceCutout || {})
+          };
 
-        this.setPianoEnabled = async (enabled) => {
-          if (!enabled) {
+          const mountPianoAndMonitor = async () => {
+            if (!this.app || !this.root || typeof globalThis.AssetCatalog === 'undefined') return null;
             if (this.piano) { this.piano.dispose?.(); this.piano = null; }
-            if (this._pianoGroup?.parent) { this._pianoGroup.parent.remove(this._pianoGroup); this._pianoGroup = null; }
+            if (this._pianoGroup?.parent) this._pianoGroup.parent.remove(this._pianoGroup);
             if (this.studioMonitor) { this.studioMonitor.dispose?.(); this.studioMonitor = null; }
-            if (this._studioMonitorGroup?.parent) { this._studioMonitorGroup.parent.remove(this._studioMonitorGroup); this._studioMonitorGroup = null; }
-            return false;
+            if (this._studioMonitorGroup?.parent) this._studioMonitorGroup.parent.remove(this._studioMonitorGroup);
+
+            const pGrp = await globalThis.AssetCatalog.buildAssetAsync(this.THREE, 'electronic_piano_3d', {
+              app: this.app, env: this.app?.env || null, parent: this.root,
+              instanceId: 'electronic_piano_3d', surfaceOwner: 'workshop',
+              caseStyle: 'wood', showLegs: true, rainbowKeys: true,
+              targetWidth: 0.98, whiteKeyHeight: 0.72
+            });
+            if (pGrp) {
+              pGrp.position.set(-2.58, 0.0, -0.34);
+              pGrp.rotation.y = 1.18;
+              pGrp.userData.accuDrawHints = { ...(pGrp.userData.accuDrawHints || {}), keepGrounded: true, groundY: 0.0 };
+              pGrp.updateMatrixWorld(true);
+              this._pianoGroup = pGrp;
+              this.piano = pGrp.userData.pianoInstance || null;
+            }
+
+            // Mount our anodized-aluminum + walnut StudioMonitor3D right in the center bay of the main workbench!
+            const mGrp = await globalThis.AssetCatalog.buildAssetAsync(this.THREE, 'studio_monitor_3d', {
+              app: this.app, env: this.app?.env || null, parent: this.root,
+              instanceId: 'studio_monitor_3d', surfaceOwner: 'workshop',
+              screenW: 0.68, screenH: 0.38, standH: 0.14,
+              bigScale: 3.35, bigLiftY: 0.42, bigForwardZ: 0.68,
+              title: 'GLOWTUNES STUDIO',
+              subtitle: 'Click 📺 YouTube on TV or 🔍 Big TV!',
+              onPlayAlong: () => this.piano?.openStudioDialog?.(this.app?.env || null, 'playlists'),
+              onMonitorMode: () => {
+                const p = this.piano;
+                if (!p) return;
+                p.openGlowTunesDialog?.(this.app?.env || null, 'monitor');
+                if (p._glowBridge && !p._glowBridge.videoPlayer) {
+                  p._glowBridge.loadSong(globalThis.GlowTunesBridge?.PRESET_SONGS?.[0]?.id || 'V9PVRfjEBTI');
+                }
+              },
+              onStageMode: () => this.piano?.openGlowTunesDialog?.(this.app?.env || null, 'stage')
+            });
+            if (mGrp) {
+              mGrp.position.set(-0.30, 0.895, -2.31);
+              mGrp.rotation.y = 0;
+              mGrp.userData.accuDrawHints = { ...(mGrp.userData.accuDrawHints || {}), keepGrounded: true, groundY: 0.895 };
+              mGrp.updateMatrixWorld(true);
+              this._studioMonitorGroup = mGrp;
+              this.studioMonitor = mGrp.userData.monitorInstance || null;
+              if (this.studioMonitor?.screenMesh) {
+                this.droneCamScreenMesh = this.studioMonitor.screenMesh;
+              }
+            }
+            return this.piano;
+          };
+
+          this.setPianoEnabled = async (enabled) => {
+            if (!enabled) {
+              if (this.piano) { this.piano.dispose?.(); this.piano = null; }
+              if (this._pianoGroup?.parent) { this._pianoGroup.parent.remove(this._pianoGroup); this._pianoGroup = null; }
+              if (this.studioMonitor) { this.studioMonitor.dispose?.(); this.studioMonitor = null; }
+              if (this._studioMonitorGroup?.parent) { this._studioMonitorGroup.parent.remove(this._studioMonitorGroup); this._studioMonitorGroup = null; }
+              return false;
+            }
+            await mountPianoAndMonitor();
+            return Boolean(this.piano);
+          };
+
+          this._initMaterials(THREE);
+          if (opts.includeBuilding !== false) this._buildBuildingShell(opts);
+          this._registerSupportSurfaces();
+          if (opts.includeAssets !== false) this._buildWorkshopAssets(opts);
+
+          this._initWorkshopManipulators();
+          this.setRenderMode(this._renderMode);
+
+          if (opts.includeChristmasTree !== false) {
+            this._mountHoloChristmasTree().catch((e) => console.warn('[CyberpunkWorkshop] HoloTree:', e?.message || e));
           }
-          await mountPianoAndMonitor();
-          return Boolean(this.piano);
-        };
+          if (opts.includeFireplace !== false) {
+            this._mountHoloFireplace().catch((e) => console.warn('[CyberpunkWorkshop] Fireplace:', e?.message || e));
+          }
+          if (opts.includeCoffeeMaker !== false) {
+            this._mountEspressoMachine().catch((e) => console.warn('[CyberpunkWorkshop] Espresso:', e?.message || e));
+          }
+          if (opts.includePiano !== false) {
+            mountPianoAndMonitor().catch((e) => console.warn('[CyberpunkWorkshop] Piano3D:', e?.message || e));
+          }
 
-        this._initMaterials(THREE);
-        if (opts.includeBuilding !== false) this._buildBuildingShell(opts);
-        this._registerSupportSurfaces();
-        if (opts.includeAssets !== false) this._buildWorkshopAssets(opts);
-
-        this._initWorkshopManipulators();
-        this.setRenderMode(this._renderMode);
-
-        if (opts.includeChristmasTree !== false) {
-          this._mountHoloChristmasTree().catch((e) => console.warn('[CyberpunkWorkshop] HoloTree:', e?.message || e));
+          return { root: this.root, meshes: this.meshes, groups: this.groups };
         }
-        if (opts.includeFireplace !== false) {
-          this._mountHoloFireplace().catch((e) => console.warn('[CyberpunkWorkshop] Fireplace:', e?.message || e));
-        }
-        if (opts.includeCoffeeMaker !== false) {
-          this._mountEspressoMachine().catch((e) => console.warn('[CyberpunkWorkshop] Espresso:', e?.message || e));
-        }
-        if (opts.includePiano !== false) {
-          mountPianoAndMonitor().catch((e) => console.warn('[CyberpunkWorkshop] Piano3D:', e?.message || e));
-        }
-
-        return { root: this.root, meshes: this.meshes, groups: this.groups };
-      }
   _initMaterials(THREE) {
       this._textures = this._textures || [];
       if (typeof globalThis.WorkshopMaterials !== 'undefined') {
