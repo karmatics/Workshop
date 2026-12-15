@@ -238,51 +238,86 @@ class WorkshopRaycaster {
         addEx('&coffee', 'EC: Toggle Steampunk Coffee Maker', () => { const n = !(w.workshopScene?.espressoMachine); w._workshopSettings.coffeeMakerEnabled = n; w._saveSettings(); w.workshopScene?.setCoffeeMakerEnabled?.(n); return n ? 'Coffee Maker ON' : 'Coffee Maker OFF'; }, () => Boolean(w.workshopScene?.espressoMachine));
         addEx('&joystick / midi', 'EJ: Toggle MIX-101 MIDI + Mic', () => { w.setMidiAndMicEnabled(); return 'Toggled MIDI + Mic'; }, () => Boolean(w._djController));
       }
+
   _bindDjPointerEvents(dom) {
-      const w = this.w;
-      let draggingDj = false;
-      const onDjDown = (e) => {
-        if (e.button !== 0 || (e.buttons & 3) === 3 || this._interactor.pendingTentative) return;
-        if (!w._djController || w._djController.viewMode === '2d') return;
-        const hit = this._interactor.pickFrontmostHit(e.clientX, e.clientY);
-        if (hit && hit.object.userData?.controlId && w._djController.interactiveMeshes?.includes(hit.object)) {
-          if (w._djController.handlePointerDown(hit, e.clientX, e.clientY, { camera: w.app.camera, scene: w.app.scene, domElement: dom })) {
-            draggingDj = true;
-            if (w.app.controls) w.app.controls.enabled = false;
+        const w = this.w;
+        let draggingDj = false;
+        let draggingPianoPanel = false;
+        const onDjDown = (e) => {
+          if (e.button !== 0 || (e.buttons & 3) === 3 || this._interactor.pendingTentative) return;
+          const hit = this._interactor.pickFrontmostHit(e.clientX, e.clientY);
+          if (!hit) return;
+
+          // Forward clicks/drags on Piano3D's embedded slanted MIDI console panel
+          const piano = w.workshopScene?.piano;
+          if (
+            piano &&
+            piano.midiPanelStyle &&
+            piano.midiPanelStyle !== 'none' &&
+            hit.object?.userData?.controlId &&
+            piano._panelBuilder?.interactiveTargets?.includes(hit.object)
+          ) {
+            if (piano.handlePanelPointerDown(hit, e.clientX, e.clientY, { camera: w.app.camera, scene: w.app.scene, domElement: dom })) {
+              draggingPianoPanel = true;
+              if (w.app.controls) w.app.controls.enabled = false;
+              return;
+            }
           }
-        }
-      };
-      const onDjMove = (e) => {
-        if (draggingDj && w._djController) {
-          if (e.buttons !== undefined && (e.buttons & 1) === 0) {
-            draggingDj = false;
-            w._djController.handlePointerUp();
-            if (w.app.controls) w.app.controls.enabled = true;
+
+          if (!w._djController || w._djController.viewMode === '2d') return;
+          if (hit.object.userData?.controlId && w._djController.interactiveMeshes?.includes(hit.object)) {
+            if (w._djController.handlePointerDown(hit, e.clientX, e.clientY, { camera: w.app.camera, scene: w.app.scene, domElement: dom })) {
+              draggingDj = true;
+              if (w.app.controls) w.app.controls.enabled = false;
+            }
+          }
+        };
+        const onDjMove = (e) => {
+          if (draggingPianoPanel) {
+            const piano = w.workshopScene?.piano;
+            if ((e.buttons !== undefined && (e.buttons & 1) === 0) || !piano) {
+              draggingPianoPanel = false;
+              piano?.handlePanelPointerUp?.();
+              if (w.app.controls) w.app.controls.enabled = true;
+              return;
+            }
+            piano.handlePanelPointerMove(e.clientX, e.clientY);
             return;
           }
-          w._djController.handlePointerMove(e.clientX, e.clientY, { camera: w.app.camera, domElement: dom });
-        }
-      };
-      const onDjUp = () => {
-        if (draggingDj) {
-          draggingDj = false;
-          w._djController?.handlePointerUp();
-          if (w.app.controls) w.app.controls.enabled = true;
-        }
-      };
-      const onControlsStart = () => { w._camFlyAnim = null; };
-      w.app.controls?.addEventListener('start', onControlsStart);
-      dom.addEventListener('pointerdown', onDjDown);
-      window.addEventListener('pointermove', onDjMove);
-      window.addEventListener('pointerup', onDjUp);
-      return () => {
-        w.app?.controls?.removeEventListener('start', onControlsStart);
-        dom.removeEventListener('pointerdown', onDjDown);
-        window.removeEventListener('pointermove', onDjMove);
-        window.removeEventListener('pointerup', onDjUp);
-      };
-    }
-
+          if (draggingDj && w._djController) {
+            if (e.buttons !== undefined && (e.buttons & 1) === 0) {
+              draggingDj = false;
+              w._djController.handlePointerUp();
+              if (w.app.controls) w.app.controls.enabled = true;
+              return;
+            }
+            w._djController.handlePointerMove(e.clientX, e.clientY, { camera: w.app.camera, domElement: dom });
+          }
+        };
+        const onDjUp = () => {
+          if (draggingPianoPanel) {
+            draggingPianoPanel = false;
+            w.workshopScene?.piano?.handlePanelPointerUp?.();
+            if (w.app.controls) w.app.controls.enabled = true;
+          }
+          if (draggingDj) {
+            draggingDj = false;
+            w._djController?.handlePointerUp();
+            if (w.app.controls) w.app.controls.enabled = true;
+          }
+        };
+        const onControlsStart = () => { w._camFlyAnim = null; };
+        w.app.controls?.addEventListener('start', onControlsStart);
+        dom.addEventListener('pointerdown', onDjDown);
+        window.addEventListener('pointermove', onDjMove);
+        window.addEventListener('pointerup', onDjUp);
+        return () => {
+          w.app?.controls?.removeEventListener('start', onControlsStart);
+          dom.removeEventListener('pointerdown', onDjDown);
+          window.removeEventListener('pointermove', onDjMove);
+          window.removeEventListener('pointerup', onDjUp);
+        };
+      }
   _handleExhibitHit(frontHit, e, interactor) {
             const w = this.w;
             const hitObj = frontHit.object;
