@@ -443,103 +443,93 @@ class WorkshopSidebarUI {
   }
 
   _buildMachineSection(st, feedback) {
-    const w = this.w;
-    const machineQuickBtns = makeElement('div', {
-      style: { display: st.machineEnabled ? 'flex' : 'none', gap: '4px', marginTop: '5px', flexWrap: 'wrap' }
-    }, [
-      makeElement('button', {
-        style: { flex: '1', padding: '4px', fontSize: '10px', fontWeight: 'bold', background: '#ffdd00', color: '#111', border: 'none', borderRadius: '3px', cursor: 'pointer' },
-        onclick: () => w._embeddedMachine?.triggerHighlightSequence()
-      }, '⚡ Fire'),
-      makeElement('button', {
-        style: { flex: '0.7', padding: '4px', fontSize: '10px', fontWeight: 'bold', background: '#2ecc71', color: '#081c10', border: 'none', borderRadius: '3px', cursor: 'pointer' },
-        onclick: () => w._embeddedMachine?.rewardPunish(true)
-      }, '👍'),
-      makeElement('button', {
-        style: { flex: '0.7', padding: '4px', fontSize: '10px', fontWeight: 'bold', background: '#e74c3c', color: '#fff', border: 'none', borderRadius: '3px', cursor: 'pointer' },
-        onclick: () => w._embeddedMachine?.rewardPunish(false)
-      }, '👎'),
-      makeElement('button', {
-        title: 'Open AutoTrainer, Evolution & Full P&P App launcher',
-        style: { flex: '1.3', padding: '4px', fontSize: '10px', fontWeight: 'bold', background: '#312e81', color: '#e0e7ff', border: '1px solid #818cf8', borderRadius: '3px', cursor: 'pointer' },
-        onclick: () => this.openPleasureAndPainTrainer()
-      }, '🧬 Trainer'),
-      makeElement('button', {
-        title: 'Rotate machine counter-clockwise',
-        style: { flex: '0.6', padding: '4px', fontSize: '10px', fontWeight: 'bold', background: '#1e293b', color: '#7dd3fc', border: '1px solid #334155', borderRadius: '3px', cursor: 'pointer' },
-        onclick: () => w.rotateMachine(-Math.PI / 8)
-      }, '⟲'),
-      makeElement('button', {
-        title: 'Rotate machine clockwise',
-        style: { flex: '0.6', padding: '4px', fontSize: '10px', fontWeight: 'bold', background: '#1e293b', color: '#7dd3fc', border: '1px solid #334155', borderRadius: '3px', cursor: 'pointer' },
-        onclick: () => w.rotateMachine(Math.PI / 8)
-      }, '⟳'),
-      makeElement('button', {
-        style: { flex: '0.9', padding: '4px', fontSize: '10px', fontWeight: 'bold', background: '#1e3a5f', color: '#bae6fd', border: 'none', borderRadius: '3px', cursor: 'pointer' },
-        onclick: () => w.focusOnMachine(true)
-      }, '🎯')
-    ]);
-    w._machineQuickBtnsEl = machineQuickBtns;
+      const w = this.w;
+      const machineQuickBtns = makeElement('div', {
+        style: { display: st.machineEnabled ? 'flex' : 'none', gap: '4px', marginTop: '5px', flexWrap: 'wrap' }
+      }, [
+        makeElement('button', {
+          style: { flex: '1', padding: '4px', fontSize: '10px', fontWeight: 'bold', background: '#ffdd00', color: '#111', border: 'none', borderRadius: '3px', cursor: 'pointer' },
+          onclick: () => w._embeddedMachine?.triggerHighlightSequence()
+        }, '⚡ Fire'),
+        makeElement('button', {
+          style: { flex: '0.7', padding: '4px', fontSize: '10px', fontWeight: 'bold', background: '#2ecc71', color: '#081c10', border: 'none', borderRadius: '3px', cursor: 'pointer' },
+          onclick: () => w._embeddedMachine?.rewardPunish(true)
+        }, '👍'),
+        makeElement('button', {
+          style: { flex: '0.7', padding: '4px', fontSize: '10px', fontWeight: 'bold', background: '#e74c3c', color: '#fff', border: 'none', borderRadius: '3px', cursor: 'pointer' },
+          onclick: () => w._embeddedMachine?.rewardPunish(false)
+        }, '👎'),
+        makeElement('button', {
+          title: 'Open AutoTrainer, Evolution & Full P&P App launcher',
+          style: { flex: '1.3', padding: '4px', fontSize: '10px', fontWeight: 'bold', background: '#312e81', color: '#e0e7ff', border: '1px solid #818cf8', borderRadius: '3px', cursor: 'pointer' },
+          onclick: () => this.openPleasureAndPainTrainer()
+        }, '🧬 Trainer'),
+        makeElement('button', {
+          title: 'Rotate machine counter-clockwise',
+          style: { flex: '0.6', padding: '4px', fontSize: '10px', fontWeight: 'bold', background: '#1e293b', color: '#7dd3fc', border: '1px solid #334155', borderRadius: '3px', cursor: 'pointer' },
+          onclick: () => w.rotateMachine(-Math.PI / 8)
+        }, '⟲'),
+        makeElement('button', {
+          title: 'Rotate machine clockwise',
+          style: { flex: '0.6', padding: '4px', fontSize: '10px', fontWeight: 'bold', background: '#1e293b', color: '#7dd3fc', border: '1px solid #334155', borderRadius: '3px', cursor: 'pointer' },
+          onclick: () => w.rotateMachine(Math.PI / 8)
+        }, '⟳'),
+        makeElement('button', {
+          style: { flex: '0.9', padding: '4px', fontSize: '10px', fontWeight: 'bold', background: '#1e3a5f', color: '#bae6fd', border: 'none', borderRadius: '3px', cursor: 'pointer' },
+          onclick: () => w.focusOnMachine(true)
+        }, '🎯')
+      ]);
+      w._machineQuickBtnsEl = machineQuickBtns;
 
-    const consoleChk = makeElement('input', {
-      type: 'checkbox', id: 'wsConsole3dToggle', checked: st.consoleEnabled !== false,
-      onchange: () => w.setConsoleIncluded(consoleChk.checked)
-    });
-
-    const scaleSpan = makeElement('span', { style: { color: '#00f2fe', fontFamily: 'monospace' } }, Number(st.machineScale || 0.42).toFixed(2));
-    const machineScaleSlider = makeElement('input', {
-      type: 'range', min: 0.20, max: 0.70, step: 0.01, value: st.machineScale || 0.42,
-      style: { width: '100%', cursor: 'pointer', marginTop: '2px' },
-      oninput: (e) => {
-        const val = parseFloat(e.target.value);
-        st.machineScale = val;
-        scaleSpan.textContent = val.toFixed(2);
-        w._saveSettings();
-        if (st.machineEnabled && w._embeddedMachine && w.workshopScene) {
-          const placement = w.workshopScene.buildMachineCradle('floor-pedestal', val, w._embeddedMachine._getFrameDims());
-          w._embeddedMachine.setMountTransform([placement.x, placement.y, placement.z], placement.scale);
-        }
-      }
-    });
-
-    const machineChk = makeElement('input', { type: 'checkbox', id: 'machineToggle', checked: Boolean(st.machineEnabled) });
-    w._machineToggleChk = machineChk;
-    const machineLbl = makeElement('label', { htmlFor: 'machineToggle', style: { marginLeft: '5px', fontSize: '11px', fontWeight: 'bold', color: '#58d5ff', cursor: 'pointer' } }, 'Pleasure & Pain Neural Rig');
-    machineChk.onchange = async () => {
-      st.machineEnabled = machineChk.checked;
-      w._saveSettings();
-      if (machineChk.checked) {
-        try {
-          await w._mountNeuralMachine(feedback);
-          machineQuickBtns.style.display = 'flex';
-        } catch (err) {
-          machineChk.checked = false;
-          st.machineEnabled = false;
+      const scaleSpan = makeElement('span', { style: { color: '#00f2fe', fontFamily: 'monospace' } }, Number(st.machineScale || 0.42).toFixed(2));
+      const machineScaleSlider = makeElement('input', {
+        type: 'range', min: 0.20, max: 0.70, step: 0.01, value: st.machineScale || 0.42,
+        style: { width: '100%', cursor: 'pointer', marginTop: '2px' },
+        oninput: (e) => {
+          const val = parseFloat(e.target.value);
+          st.machineScale = val;
+          scaleSpan.textContent = val.toFixed(2);
           w._saveSettings();
-          machineQuickBtns.style.display = 'none';
-          feedback.textContent = 'Machine load error: ' + err.message;
+          if (st.machineEnabled && w._embeddedMachine && w.workshopScene) {
+            const placement = w.workshopScene.buildMachineCradle('floor-pedestal', val, w._embeddedMachine._getFrameDims());
+            w._embeddedMachine.setMountTransform([placement.x, placement.y, placement.z], placement.scale);
+          }
         }
-      } else {
-        w._unmountNeuralMachine();
-        machineQuickBtns.style.display = 'none';
-        feedback.textContent = 'Neural Machine unmounted.';
-      }
-    };
+      });
 
-    return makeElement('div', { style: { marginBottom: '7px', padding: '5px 6px', background: '#11161f', border: '1px solid #26384e', borderRadius: '5px' } }, [
-      makeElement('div', { style: { display: 'flex', alignItems: 'center' } }, [machineChk, machineLbl]),
-      makeElement('div', { style: { display: 'flex', alignItems: 'center', marginTop: '4px', fontSize: '10.5px', color: '#fde68a' } }, [
-        consoleChk,
-        makeElement('label', { htmlFor: 'wsConsole3dToggle', style: { marginLeft: '5px', cursor: 'pointer' } }, '🎛 Include 3D Control Panel')
-      ]),
-      makeElement('div', { style: { display: 'flex', justifyContent: 'space-between', fontSize: '10px', color: '#8b949e', marginTop: '4px' } }, [
-        makeElement('span', {}, 'Floor Rig Scale'), scaleSpan
-      ]),
-      machineScaleSlider,
-      machineQuickBtns
-    ]);
-  }
+      const machineChk = makeElement('input', { type: 'checkbox', id: 'machineToggle', checked: Boolean(st.machineEnabled) });
+      w._machineToggleChk = machineChk;
+      const machineLbl = makeElement('label', { htmlFor: 'machineToggle', style: { marginLeft: '5px', fontSize: '11px', fontWeight: 'bold', color: '#58d5ff', cursor: 'pointer' } }, 'Pleasure & Pain Neural Rig');
+      machineChk.onchange = async () => {
+        st.machineEnabled = machineChk.checked;
+        w._saveSettings();
+        if (machineChk.checked) {
+          try {
+            await w._mountNeuralMachine(feedback);
+            machineQuickBtns.style.display = 'flex';
+          } catch (err) {
+            machineChk.checked = false;
+            st.machineEnabled = false;
+            w._saveSettings();
+            machineQuickBtns.style.display = 'none';
+            feedback.textContent = 'Machine load error: ' + err.message;
+          }
+        } else {
+          w._unmountNeuralMachine();
+          machineQuickBtns.style.display = 'none';
+          feedback.textContent = 'Neural Machine unmounted.';
+        }
+      };
 
+      return makeElement('div', { style: { marginBottom: '7px', padding: '5px 6px', background: '#11161f', border: '1px solid #26384e', borderRadius: '5px' } }, [
+        makeElement('div', { style: { display: 'flex', alignItems: 'center' } }, [machineChk, machineLbl]),
+        makeElement('div', { style: { display: 'flex', justifyContent: 'space-between', fontSize: '10px', color: '#8b949e', marginTop: '4px' } }, [
+          makeElement('span', {}, 'Floor Rig Scale'), scaleSpan
+        ]),
+        machineScaleSlider,
+        machineQuickBtns
+      ]);
+    }
   _buildGearsUiSection(feedback) {
     const w = this.w;
     const btnStyle = {
@@ -1146,111 +1136,117 @@ class WorkshopSidebarUI {
   }
 
   _buildQuickNavHud() {
-          const w = this.w;
-          if (!w.rootElement || (w.env && w.env.hideUi)) return;
-          if (w._quickNavEl && w._quickNavEl.parentElement) {
-            w._quickNavEl.parentElement.removeChild(w._quickNavEl);
-          }
+      const w = this.w;
+      if (!w.rootElement || (w.env && w.env.hideUi)) return;
+      if (w._quickNavEl && w._quickNavEl.parentElement) {
+        w._quickNavEl.parentElement.removeChild(w._quickNavEl);
+      }
 
-          const btnCss = {
-            padding: '4px 9px',
-            fontSize: '10.5px',
-            fontFamily: 'monospace',
-            fontWeight: 'bold',
-            borderRadius: '999px',
-            border: '1px solid #334155',
-            background: '#161f2e',
-            color: '#e2e8f0',
-            cursor: 'pointer'
-          };
+      const btnCss = {
+        padding: '4px 9px',
+        fontSize: '10.5px',
+        fontFamily: 'monospace',
+        fontWeight: 'bold',
+        borderRadius: '999px',
+        border: '1px solid #334155',
+        background: '#161f2e',
+        color: '#e2e8f0',
+        cursor: 'pointer'
+      };
 
-          const accuBtn = makeElement('button', {
-            style: { ...btnCss, color: '#00f2fe', borderColor: '#00f2fe66' },
-            title: 'Toggle Classic Precision AccuDraw Object Mode (Snap / Lock / Exact Distance)',
-            onclick: () => {
-              const interactor = w._ensureRaycaster()?._interactor;
-              const cur = interactor?.accuDrawActiveTool;
-              const next = (cur && cur !== 'orbit') ? 'orbit' : 'moveObj';
-              w._activateAccuDrawObjectTool?.(next);
-            }
-          }, '📐 AccuDraw');
-
-          const svg2dBtn = makeElement('button', {
-            style: { ...btnCss, background: '#0c2238', color: '#00f2fe', borderColor: '#00f2fe88' },
-            title: 'Toggle 2D SVG / 3D Stand MIX-101 MIDI Controller',
-            onclick: () => w.toggleDj2DSurfaceDialog()
-          }, '🎛️ 2D MIDI');
-
-          const pivotBtn = makeElement('button', {
-            style: { ...btnCss, color: '#7dd3fc', borderColor: '#38bdf866' },
-            title: 'Click any 3D surface point to set orbit depth (or Alt+Click anytime)',
-            onclick: () => w.armSetDepth(null, w._feedbackEl)
-          }, '🎯 Pivot');
-
-          const flyBtn = makeElement('button', {
-            style: { ...btnCss, color: '#7dd3fc', borderColor: '#38bdf866' },
-            title: 'Click any object to smoothly fly & zoom in (or Double-Click anytime)',
-            onclick: () => w.armFlyInspect(null, w._feedbackEl)
-          }, '🕊️ Fly');
-
-          const roomBtn = makeElement('button', {
-            style: btnCss,
-            title: 'Return to wide Workshop view',
-            onclick: () => w._applyCameraPreset?.('inside-wide')
-          }, '🔭 Room');
-
-          const resetAllBtn = makeElement('button', {
-            style: { ...btnCss, background: '#261418', color: '#fda4af', borderColor: '#fb718566' },
-            title: 'Reset ALL Workshop objects back to original positions & upright rotations',
-            onclick: () => w.restoreAllRoomTransforms()
-          }, '↺ Reset');
-
-          const docsBtn = makeElement('button', {
-            style: { ...btnCss, background: '#072138', color: '#00f2fe', borderColor: '#00f2fe88' },
-            title: 'Open Workshop Documentation & Roadmap',
-            onclick: () => w.openDocs()
-          }, '📖 Docs');
-
-          const llmBtn = makeElement('button', {
-            style: { ...btnCss, background: '#312e81', color: '#e0e7ff', borderColor: '#818cf8' },
-            title: 'Copy Mic Dictation + Room Edits + Gears + MIDI + Human + GLB JSON for LLM',
-            onclick: async () => {
-              await w.copyLlmBundleToClipboard();
-              llmBtn.textContent = '✓ Copied!';
-              w._ensureRaycaster?.()?._showToast('📋 Copied full Workshop Scene JSON to clipboard!', { tone: 'success' });
-              setTimeout(() => { if (llmBtn) llmBtn.textContent = '📋 LLM'; }, 1200);
-            }
-          }, '📋 LLM');
-
-          const hud = makeElement('div', {
-            style: {
-              position: 'absolute',
-              top: '12px',
-              right: '12px',
-              display: 'flex',
-              alignItems: 'center',
-              gap: '4px',
-              padding: '5px 8px',
-              background: 'rgba(13, 18, 28, 0.88)',
-              border: '1px solid #30363d',
-              borderRadius: '999px',
-              boxShadow: '0 6px 18px rgba(0,0,0,0.45)',
-              zIndex: '30',
-              backdropFilter: 'blur(8px)',
-              flexWrap: 'wrap',
-              maxWidth: 'calc(100% - 290px)'
-            }
-          }, [accuBtn, svg2dBtn, pivotBtn, flyBtn, roomBtn, resetAllBtn, docsBtn, llmBtn]);
-
-          w.rootElement.appendChild(hud);
-          w._quickNavEl = hud;
-          w._quickNavRefs = { accuBtn, svg2dBtn, pivotBtn, flyBtn, roomBtn, resetAllBtn, docsBtn, llmBtn };
-          w._ensureRaycaster?.()?._interactor?.setUiRefs?.({
-            quickNavRefs: w._quickNavRefs,
-            depthBtnEl: w._depthBtnEl,
-            flyBtnEl: w._flyBtnEl
-          });
+      const accuBtn = makeElement('button', {
+        style: { ...btnCss, color: '#00f2fe', borderColor: '#00f2fe66' },
+        title: 'Toggle Classic Precision AccuDraw Object Mode (Snap / Lock / Exact Distance)',
+        onclick: () => {
+          const interactor = w._ensureRaycaster()?._interactor;
+          const cur = interactor?.accuDrawActiveTool;
+          const next = (cur && cur !== 'orbit') ? 'orbit' : 'moveObj';
+          w._activateAccuDrawObjectTool?.(next);
         }
+      }, '📐 AccuDraw');
+
+      const svg2dBtn = makeElement('button', {
+        style: { ...btnCss, background: '#0c2238', color: '#00f2fe', borderColor: '#00f2fe88' },
+        title: 'Toggle 2D SVG / 3D Stand MIX-101 MIDI Controller',
+        onclick: () => w.toggleDj2DSurfaceDialog()
+      }, '🎛️ 2D MIDI');
+
+      const pivotBtn = makeElement('button', {
+        style: { ...btnCss, color: '#7dd3fc', borderColor: '#38bdf866' },
+        title: 'Click any 3D surface point to set orbit depth (or Alt+Click anytime)',
+        onclick: () => w.armSetDepth(null, w._feedbackEl)
+      }, '🎯 Pivot');
+
+      const flyBtn = makeElement('button', {
+        style: { ...btnCss, color: '#7dd3fc', borderColor: '#38bdf866' },
+        title: 'Click any object to smoothly fly & zoom in (or Double-Click anytime)',
+        onclick: () => w.armFlyInspect(null, w._feedbackEl)
+      }, '🕊️ Fly');
+
+      const roomBtn = makeElement('button', {
+        style: btnCss,
+        title: 'Return to wide Workshop view',
+        onclick: () => w._applyCameraPreset?.('inside-wide')
+      }, '🔭 Room');
+
+      const resetAllBtn = makeElement('button', {
+        style: { ...btnCss, background: '#261418', color: '#fda4af', borderColor: '#fb718566' },
+        title: 'Reset ALL Workshop objects back to original positions & upright rotations',
+        onclick: () => w.restoreAllRoomTransforms()
+      }, '↺ Reset');
+
+      const reelBtn = makeElement('button', {
+        style: { ...btnCss, background: '#2e1065', color: '#e9d5ff', borderColor: '#a855f7' },
+        title: 'Open Workshop Demo Reel & Overnight WebP Recorder',
+        onclick: () => w.openDemoReel?.()
+      }, '🎬 Reel');
+
+      const docsBtn = makeElement('button', {
+        style: { ...btnCss, background: '#072138', color: '#00f2fe', borderColor: '#00f2fe88' },
+        title: 'Open Workshop Documentation & Roadmap',
+        onclick: () => w.openDocs()
+      }, '📖 Docs');
+
+      const llmBtn = makeElement('button', {
+        style: { ...btnCss, background: '#312e81', color: '#e0e7ff', borderColor: '#818cf8' },
+        title: 'Copy Mic Dictation + Room Edits + Gears + MIDI + Human + GLB JSON for LLM',
+        onclick: async () => {
+          await w.copyLlmBundleToClipboard();
+          llmBtn.textContent = '✓ Copied!';
+          w._ensureRaycaster?.()?._showToast('📋 Copied full Workshop Scene JSON to clipboard!', { tone: 'success' });
+          setTimeout(() => { if (llmBtn) llmBtn.textContent = '📋 LLM'; }, 1200);
+        }
+      }, '📋 LLM');
+
+      const hud = makeElement('div', {
+        style: {
+          position: 'absolute',
+          top: '12px',
+          right: '12px',
+          display: 'flex',
+          alignItems: 'center',
+          gap: '4px',
+          padding: '5px 8px',
+          background: 'rgba(13, 18, 28, 0.88)',
+          border: '1px solid #30363d',
+          borderRadius: '999px',
+          boxShadow: '0 6px 18px rgba(0,0,0,0.45)',
+          zIndex: '30',
+          backdropFilter: 'blur(8px)',
+          flexWrap: 'wrap',
+          maxWidth: 'calc(100% - 290px)'
+        }
+      }, [accuBtn, svg2dBtn, pivotBtn, flyBtn, roomBtn, resetAllBtn, reelBtn, docsBtn, llmBtn]);
+
+      w.rootElement.appendChild(hud);
+      w._quickNavEl = hud;
+      w._quickNavRefs = { accuBtn, svg2dBtn, pivotBtn, flyBtn, roomBtn, resetAllBtn, reelBtn, docsBtn, llmBtn };
+      w._ensureRaycaster?.()?._interactor?.setUiRefs?.({
+        quickNavRefs: w._quickNavRefs,
+        depthBtnEl: w._depthBtnEl,
+        flyBtnEl: w._flyBtnEl
+      });
+    }
   async openPleasureAndPainTrainer() {
     const w = this.w;
     if (!w._embeddedMachine) {

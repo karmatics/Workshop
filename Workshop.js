@@ -172,102 +172,105 @@ class Workshop {
   }
 
   destroy() {
-    this.destroyed = true;
+      this.destroyed = true;
 
-    if (globalThis.WorkshopDocs?._instance?.isOpen) {
-      try { globalThis.WorkshopDocs._instance.close(); } catch (e) {}
-    }
-    if (this._workshopAutoTrainTimer) {
-      clearInterval(this._workshopAutoTrainTimer);
-      this._workshopAutoTrainTimer = null;
-    }
-    if (this._ppTrainerDialog?.close) {
-      try { this._ppTrainerDialog.close(); } catch (e) {}
-      this._ppTrainerDialog = null;
-    }
-    if (typeof globalThis.SupportSurface3D !== 'undefined') {
-      try {
-        globalThis.SupportSurface3D.shared.clearByOwner('workshop');
-        globalThis.SupportSurface3D.shared.hideHighlight();
-      } catch (e) {}
-    }
-
-    this.unmountMicrophone();
-    if (this._djDialog?.close) {
-      try { this._djDialog.close(); } catch (e) {}
-      this._djDialog = null;
-    }
-    for (const elKey of ['_ctxBarEl', '_quickNavEl', '_accuMiniBarEl']) {
-      if (this[elKey]?.parentElement) {
-        this[elKey].parentElement.removeChild(this[elKey]);
-        this[elKey] = null;
+      if (this._demoDirector) {
+        try { this._demoDirector.destroy(); } catch (e) {}
+        this._demoDirector = null;
       }
+      if (globalThis.WorkshopDocs?._instance?.isOpen) {
+        try { globalThis.WorkshopDocs._instance.close(); } catch (e) {}
+      }
+      if (this._workshopAutoTrainTimer) {
+        clearInterval(this._workshopAutoTrainTimer);
+        this._workshopAutoTrainTimer = null;
+      }
+      if (this._ppTrainerDialog?.close) {
+        try { this._ppTrainerDialog.close(); } catch (e) {}
+        this._ppTrainerDialog = null;
+      }
+      if (typeof globalThis.SupportSurface3D !== 'undefined') {
+        try {
+          globalThis.SupportSurface3D.shared.clearByOwner('workshop');
+          globalThis.SupportSurface3D.shared.hideHighlight();
+        } catch (e) {}
+      }
+
+      this.unmountMicrophone();
+      if (this._djDialog?.close) {
+        try { this._djDialog.close(); } catch (e) {}
+        this._djDialog = null;
+      }
+      for (const elKey of ['_ctxBarEl', '_quickNavEl', '_accuMiniBarEl']) {
+        if (this[elKey]?.parentElement) {
+          this[elKey].parentElement.removeChild(this[elKey]);
+          this[elKey] = null;
+        }
+      }
+      this._quickNavRefs = null;
+      if (this._humans) {
+        Object.values(this._humans).forEach((h) => { try { h?.destroy?.(); } catch (e) {} });
+        this._humans = {};
+        this._activeHuman = null;
+      }
+      this._camFlyAnim = null;
+
+      if (this._glbInspector) { try { this._glbInspector.destroy(); } catch (e) {} this._glbInspector = null; }
+      if (this._targetIndicatorGroup) {
+        if (this._targetIndicatorGroup.parent) this._targetIndicatorGroup.parent.remove(this._targetIndicatorGroup);
+        this._targetIndicatorGroup.traverse((c) => { c.geometry?.dispose?.(); c.material?.dispose?.(); });
+        this._targetIndicatorGroup = null;
+      }
+      if (this._workshopDrone) {
+        if (this._workshopDrone.group?.parent) this._workshopDrone.group.parent.remove(this._workshopDrone.group);
+        this._workshopDrone.group?.traverse((c) => { c.geometry?.dispose?.(); c.material?.dispose?.(); });
+        this._workshopDrone = null;
+      }
+      this._viewWalkState = null;
+
+      if (this._djController) { try { this._djController.destroyEmbedded(); } catch (e) {} this._djController = null; }
+      if (this._djStand) { (this._djStand.userData._disposables || []).forEach((d) => { try { d.dispose(); } catch (e) {} }); this._djStand = null; }
+      if (this._djWrapper?.parent) { this._djWrapper.parent.removeChild(this._djWrapper); this._djWrapper = null; }
+
+      this._unmountNeuralMachine();
+      if (this._midiAccess) {
+        try { for (const inp of this._midiAccess.inputs.values()) inp.onmidimessage = null; } catch (e) {}
+        this._midiAccess = null;
+      }
+      if (this._pluginBus) { try { this._pluginBus.destroy(); } catch (e) {} this._pluginBus = null; }
+      if (this._propStudio) { try { this._propStudio.destroy(); } catch (e) {} this._propStudio = null; }
+      if (this._llmBridge) { try { this._llmBridge.destroy(); } catch (e) {} this._llmBridge = null; }
+      if (this._gearsExhibit) { try { this._gearsExhibit.destroy(); } catch (e) {} this._gearsExhibit = null; }
+
+      this._cadToolsLoaded = false;
+      this._activeCadTool = 'orbit';
+
+      if (this.workshopScene?.dispose) { try { this.workshopScene.dispose(); } catch (e) {} this.workshopScene = null; }
+      if (this._inlineControlsEl?.parentElement) { this._inlineControlsEl.parentElement.removeChild(this._inlineControlsEl); this._inlineControlsEl = null; }
+
+      if (Array.isArray(this.cleanupFns)) {
+        for (const cleanup of this.cleanupFns.splice(0)) { try { cleanup(); } catch (error) {} }
+      }
+      if (this.controlsDialog?.close) { try { this.controlsDialog.close(); } catch (e) {} this.controlsDialog = null; }
+      if (this.rootElement?.parentElement?._vibesAppResizeObserver) {
+        try {
+          this.rootElement.parentElement._vibesAppResizeObserver.disconnect();
+          delete this.rootElement.parentElement._vibesAppResizeObserver;
+        } catch (e) {}
+      }
+      if (this.app?.destroy) { try { this.app.destroy(); } catch (error) {} }
+      if (this.rootElement?.parentElement) this.rootElement.parentElement.removeChild(this.rootElement);
+
+      this.rootElement = null;
+      this.app = null;
+      this.meshes = [];
+      this.grid = null;
+      this._midiBridge = null;
+      this._raycaster = null;
+      this._sidebarUI = null;
+
+      if (window.basic3d === this) window.basic3d = null;
     }
-    this._quickNavRefs = null;
-    if (this._humans) {
-      Object.values(this._humans).forEach((h) => { try { h?.destroy?.(); } catch (e) {} });
-      this._humans = {};
-      this._activeHuman = null;
-    }
-    this._camFlyAnim = null;
-
-    if (this._glbInspector) { try { this._glbInspector.destroy(); } catch (e) {} this._glbInspector = null; }
-    if (this._targetIndicatorGroup) {
-      if (this._targetIndicatorGroup.parent) this._targetIndicatorGroup.parent.remove(this._targetIndicatorGroup);
-      this._targetIndicatorGroup.traverse((c) => { c.geometry?.dispose?.(); c.material?.dispose?.(); });
-      this._targetIndicatorGroup = null;
-    }
-    if (this._workshopDrone) {
-      if (this._workshopDrone.group?.parent) this._workshopDrone.group.parent.remove(this._workshopDrone.group);
-      this._workshopDrone.group?.traverse((c) => { c.geometry?.dispose?.(); c.material?.dispose?.(); });
-      this._workshopDrone = null;
-    }
-    this._viewWalkState = null;
-
-    if (this._djController) { try { this._djController.destroyEmbedded(); } catch (e) {} this._djController = null; }
-    if (this._djStand) { (this._djStand.userData._disposables || []).forEach((d) => { try { d.dispose(); } catch (e) {} }); this._djStand = null; }
-    if (this._djWrapper?.parent) { this._djWrapper.parent.remove(this._djWrapper); this._djWrapper = null; }
-
-    this._unmountNeuralMachine();
-    if (this._midiAccess) {
-      try { for (const inp of this._midiAccess.inputs.values()) inp.onmidimessage = null; } catch (e) {}
-      this._midiAccess = null;
-    }
-    if (this._pluginBus) { try { this._pluginBus.destroy(); } catch (e) {} this._pluginBus = null; }
-    if (this._propStudio) { try { this._propStudio.destroy(); } catch (e) {} this._propStudio = null; }
-    if (this._llmBridge) { try { this._llmBridge.destroy(); } catch (e) {} this._llmBridge = null; }
-    if (this._gearsExhibit) { try { this._gearsExhibit.destroy(); } catch (e) {} this._gearsExhibit = null; }
-
-    this._cadToolsLoaded = false;
-    this._activeCadTool = 'orbit';
-
-    if (this.workshopScene?.dispose) { try { this.workshopScene.dispose(); } catch (e) {} this.workshopScene = null; }
-    if (this._inlineControlsEl?.parentElement) { this._inlineControlsEl.parentElement.removeChild(this._inlineControlsEl); this._inlineControlsEl = null; }
-
-    if (Array.isArray(this.cleanupFns)) {
-      for (const cleanup of this.cleanupFns.splice(0)) { try { cleanup(); } catch (error) {} }
-    }
-    if (this.controlsDialog?.close) { try { this.controlsDialog.close(); } catch (e) {} this.controlsDialog = null; }
-    if (this.rootElement?.parentElement?._vibesAppResizeObserver) {
-      try {
-        this.rootElement.parentElement._vibesAppResizeObserver.disconnect();
-        delete this.rootElement.parentElement._vibesAppResizeObserver;
-      } catch (e) {}
-    }
-    if (this.app?.destroy) { try { this.app.destroy(); } catch (error) {} }
-    if (this.rootElement?.parentElement) this.rootElement.parentElement.removeChild(this.rootElement);
-
-    this.rootElement = null;
-    this.app = null;
-    this.meshes = [];
-    this.grid = null;
-    this._midiBridge = null;
-    this._raycaster = null;
-    this._sidebarUI = null;
-
-    if (window.basic3d === this) window.basic3d = null;
-  }
-
   async run(env) {
       if (this.rootElement) this.destroy();
       const mergedEnv = this._parseEnvParams(env);
@@ -399,61 +402,60 @@ class Workshop {
   }
 
   _loadSavedSettings() {
-          const params = (typeof window !== 'undefined' && window.location?.search)
-            ? new URLSearchParams(window.location.search)
-            : null;
-          const minimalUrl = params?.get('minimal') === '1';
+      const params = (typeof window !== 'undefined' && window.location?.search)
+        ? new URLSearchParams(window.location.search)
+        : null;
+      const minimalUrl = params?.get('minimal') === '1';
 
-          const defaults = {
-            renderMode: 'shaded-edges',
-            gearsRenderMode: 'machined',
-            gearsMaterialPreset: 'steel_bronze',
-            midiAutoSummon: !minimalUrl,
-            midiListen: true,
-            micAutoSpawn: !minimalUrl,
-            humanAutoSpawn: !minimalUrl,
-            cameraPreset: 'inside-wide',
-            fov: 50,
-            studioLightsEnabled: false,
-            lightLevel: 0.45,
-            autoCutaway: true,
-            oscillationEnabled: false,
-            oscillationRadius: 0.10,
-            oscillationSpeed: 0.32,
-            layers: {
-              ceiling: true,
-              frontWall: true,
-              backWall: true,
-              leftWall: true,
-              rightWall: true,
-              skyline: true,
-              glass: true,
-              quirkyProps: true
-            },
-            showGrid: false,
-            gearsEnabled: !minimalUrl,
-            machineEnabled: false,
-            consoleEnabled: true,
-            machineScale: 0.42,
-            christmasTreeEnabled: !minimalUrl,
-            fireplaceEnabled: !minimalUrl,
-            coffeeMakerEnabled: !minimalUrl,
-            pianoEnabled: !minimalUrl
-          };
-          if (minimalUrl) return defaults;
-          try {
-            const raw = localStorage.getItem('luno_workshop_settings_v1');
-            if (!raw) return defaults;
-            const parsed = JSON.parse(raw);
-            return {
-              ...defaults,
-              ...parsed,
-              layers: { ...defaults.layers, ...(parsed.layers || {}) }
-            };
-          } catch (e) {
-            return defaults;
-          }
-        }
+      const defaults = {
+        renderMode: 'shaded-edges',
+        gearsRenderMode: 'machined',
+        gearsMaterialPreset: 'steel_bronze',
+        midiAutoSummon: !minimalUrl,
+        midiListen: true,
+        micAutoSpawn: !minimalUrl,
+        humanAutoSpawn: !minimalUrl,
+        cameraPreset: 'inside-wide',
+        fov: 50,
+        studioLightsEnabled: false,
+        lightLevel: 0.45,
+        autoCutaway: true,
+        oscillationEnabled: false,
+        oscillationRadius: 0.10,
+        oscillationSpeed: 0.32,
+        layers: {
+          ceiling: true,
+          frontWall: true,
+          backWall: true,
+          leftWall: true,
+          rightWall: true,
+          skyline: true,
+          glass: true,
+          quirkyProps: true
+        },
+        showGrid: false,
+        gearsEnabled: !minimalUrl,
+        machineEnabled: false,
+        machineScale: 0.42,
+        christmasTreeEnabled: !minimalUrl,
+        fireplaceEnabled: !minimalUrl,
+        coffeeMakerEnabled: !minimalUrl,
+        pianoEnabled: !minimalUrl
+      };
+      if (minimalUrl) return defaults;
+      try {
+        const raw = localStorage.getItem('luno_workshop_settings_v1');
+        if (!raw) return defaults;
+        const parsed = JSON.parse(raw);
+        return {
+          ...defaults,
+          ...parsed,
+          layers: { ...defaults.layers, ...(parsed.layers || {}) }
+        };
+      } catch (e) {
+        return defaults;
+      }
+    }
   _saveSettings() {
     try {
       localStorage.setItem(this._storageKey, JSON.stringify(this._workshopSettings));
@@ -465,40 +467,39 @@ class Workshop {
   }
 
   async _loadPleasureAndPainModules() {
-    if (typeof globalThis.Simple3dShapes === 'undefined') {
-      await ThreeJSLoader.loadScript(this._resolveCrossAppUrl('PleasureAndPain/src/Simple3dShapes.js'));
-    } else if (typeof globalThis.Simple3dShapes.createBulb !== 'function') {
-      const res = await fetch(this._resolveCrossAppUrl('PleasureAndPain/src/Simple3dShapes.js'));
-      if (!res.ok) throw new Error('HTTP ' + res.status + ' loading PleasureAndPain Simple3dShapes.js');
-      const code = await res.text();
-      const prevShapes = globalThis.Simple3dShapes;
-      const PpShapes = new Function('module', 'exports', code + '\nreturn Simple3dShapes;')({}, {});
-      globalThis.Simple3dShapes = prevShapes;
-      if (PpShapes) {
-        ['createBulb', 'createButton', 'alignGroup', '_getBulbGlowTexture'].forEach((k) => {
-          if (PpShapes[k]) prevShapes[k] = PpShapes[k];
-        });
+      if (typeof globalThis.Simple3dShapes === 'undefined') {
+        await ThreeJSLoader.loadScript(this._resolveCrossAppUrl('PleasureAndPain/src/Simple3dShapes.js'));
+      } else if (typeof globalThis.Simple3dShapes.createBulb !== 'function') {
+        const res = await fetch(this._resolveCrossAppUrl('PleasureAndPain/src/Simple3dShapes.js'));
+        if (!res.ok) throw new Error('HTTP ' + res.status + ' loading PleasureAndPain Simple3dShapes.js');
+        const code = await res.text();
+        const prevShapes = globalThis.Simple3dShapes;
+        const PpShapes = new Function('module', 'exports', code + '\nreturn Simple3dShapes;')({}, {});
+        globalThis.Simple3dShapes = prevShapes;
+        if (PpShapes) {
+          ['createBulb', 'createButton', 'alignGroup', '_getBulbGlowTexture'].forEach((k) => {
+            if (PpShapes[k]) prevShapes[k] = PpShapes[k];
+          });
+        }
+      }
+
+      const scripts = [
+        ['NeuronGrid', 'PleasureAndPain/src/NeuronGrid.js'],
+        ['ExternalDeviceManager', 'PleasureAndPain/src/ExternalDeviceManager.js'],
+        ['GridWalker', 'PleasureAndPain/src/GridWalker.js'],
+        ['FeedbackWave', 'PleasureAndPain/src/FeedbackWave.js'],
+        ['FluidReservoirs', 'PleasureAndPain/src/FluidReservoirs.js'],
+        ['DroneCamMonitor', 'PleasureAndPain/src/DroneCamMonitor.js'],
+        ['WorkshopFlyIn', 'PleasureAndPain/src/WorkshopFlyIn.js'],
+        ['AutoTrainer', 'PleasureAndPain/src/AutoTrainer.js'],
+        ['PropStudio', 'PleasureAndPain/src/PropStudio.js'],
+        ['LLMBridge', 'PleasureAndPain/src/LLMBridge.js'],
+        ['PleasureAndPain', 'PleasureAndPain/src/PleasureAndPain.js']
+      ];
+      for (const [gName, rel] of scripts) {
+        await ThreeJSLoader.loadGlobal(gName, this._resolveCrossAppUrl(rel), { optional: true });
       }
     }
-
-    const scripts = [
-      ['NeuronGrid', 'PleasureAndPain/src/NeuronGrid.js'],
-      ['ExternalDeviceManager', 'PleasureAndPain/src/ExternalDeviceManager.js'],
-      ['GridWalker', 'PleasureAndPain/src/GridWalker.js'],
-      ['FeedbackWave', 'PleasureAndPain/src/FeedbackWave.js'],
-      ['FluidReservoirs', 'PleasureAndPain/src/FluidReservoirs.js'],
-      ['DroneCamMonitor', 'PleasureAndPain/src/DroneCamMonitor.js'],
-      ['WorkshopFlyIn', 'PleasureAndPain/src/WorkshopFlyIn.js'],
-      ['AutoTrainer', 'PleasureAndPain/src/AutoTrainer.js'],
-      ['AnalogConsole3D', 'PleasureAndPain/src/AnalogConsole3D.js'],
-      ['PropStudio', 'PleasureAndPain/src/PropStudio.js'],
-      ['LLMBridge', 'PleasureAndPain/src/LLMBridge.js'],
-      ['PleasureAndPain', 'PleasureAndPain/src/PleasureAndPain.js']
-    ];
-    for (const [gName, rel] of scripts) {
-      await ThreeJSLoader.loadGlobal(gName, this._resolveCrossAppUrl(rel), { optional: true });
-    }
-  }
 
   async _mountNeuralMachine(feedbackEl, opts = {}) {
       if (!this.workshopScene || !this.app) return;
@@ -507,9 +508,6 @@ class Workshop {
       if (this.destroyed) return;
 
       const scale = Number(this._workshopSettings.machineScale) || 0.42;
-      const includeConsole = this._workshopSettings.consoleEnabled !== false;
-      const sock = this.workshopScene.getMountSockets().console_stand;
-      const aimYaw = sock ? Math.atan2(sock.pos[0] - (-1.55), sock.pos[2] - 0.45) : 0.46;
       this.workshopScene.setIslandPropVisible(true);
 
       let firstMount = false;
@@ -517,8 +515,7 @@ class Workshop {
         firstMount = true;
         this._embeddedMachine = new PleasureAndPain();
         this._embeddedMachine.mountInto(this.app, this.workshopScene.root, {
-          pos: [0, 0, 0], scale, workshopScene: this.workshopScene, includeConsole,
-          consoleParent: this.workshopScene.root, consolePos: sock?.pos, consoleRotY: aimYaw,
+          pos: [0, 0, 0], scale, workshopScene: this.workshopScene, includeConsole: false,
           enablePropStudio: !this._propStudio, installOscillation: false,
           canInteract: () => !this._cadToolsLoaded || this._activeCadTool === 'orbit',
           onGridRebuilt: (dims) => {
@@ -554,14 +551,12 @@ class Workshop {
         });
       }
 
-      this._repositionMachineConsole();
-      setTimeout(() => { if (!this.destroyed) this._repositionMachineConsole(); }, 150);
       this._embeddedMachine.setWorkshopRenderMode(this._workshopSettings.renderMode || 'shaded-edges');
       if (this.workshopScene._boundingBoxOnly && typeof globalThis.AssetCatalog !== 'undefined') {
         globalThis.AssetCatalog.setBoundingBoxMode(this.app.THREE, this.workshopScene.root, true);
       }
       if (firstMount && opts.focusCamera !== false) this.focusOnMachine(true);
-      if (feedbackEl) feedbackEl.textContent = `Neural Machine mounted${includeConsole ? ' + 3D Control Panel' : ''}.`;
+      if (feedbackEl) feedbackEl.textContent = 'Neural Machine mounted.';
     }
   _unmountNeuralMachine() {
     if (this._embeddedMachine) {
@@ -697,15 +692,10 @@ class Workshop {
       this._gearsExhibit.unmount();
       return false;
     }
-  async setConsoleIncluded(enabled) {
-    this._workshopSettings.consoleEnabled = Boolean(enabled);
-    this._saveSettings();
-    if (this._embeddedMachine?.setConsoleEnabled) {
-      await this._embeddedMachine.setConsoleEnabled(Boolean(enabled));
-      if (enabled) this._repositionMachineConsole();
-    }
-  }
 
+  async setConsoleIncluded() {
+      return false;
+    }
   async _openLLMBridge() {
     if (this._embeddedMachine?.openLLMBridge) {
       return await this._embeddedMachine.openLLMBridge();
@@ -774,47 +764,8 @@ class Workshop {
       gearsRoot.position.set(-b.centerX * fitScale, -b.baseY * fitScale, -b.centerZ * fitScale);
       mountGroup.updateMatrixWorld(true);
     }
-  _repositionMachineConsole() {
-    if (!this._embeddedMachine || !this.workshopScene) return;
-    const sock = this.workshopScene.getMountSockets().console_stand;
-    if (!sock) return;
 
-    const candidates = [
-      this._embeddedMachine.analogConsole?.group,
-      this._embeddedMachine.analogConsole?.root,
-      this._embeddedMachine.console3D?.group,
-      this._embeddedMachine.console?.group,
-      this._embeddedMachine.console?.root,
-      this._embeddedMachine.consoleGroup,
-      this._embeddedMachine.consoleRoot,
-      this._embeddedMachine._consoleGroup
-    ].filter(Boolean);
-
-    const scanTree = (rootObj) => {
-      if (!rootObj) return;
-      rootObj.traverse((obj) => {
-        const nm = (obj.name || '').toLowerCase();
-        if (
-          (nm.includes('analogconsole') || nm.includes('console3d') || nm.includes('machineconsole') || obj.userData?.isAnalogConsole || obj.userData?.consoleInstance) &&
-          !candidates.includes(obj)
-        ) {
-          candidates.push(obj);
-        }
-      });
-    };
-    scanTree(this.workshopScene.root);
-    scanTree(this.app?.scene);
-
-    const mp = this._embeddedMachine.machineRoot?.position || { x: -1.55, y: 0, z: 0.45 };
-    const aimYaw = Math.atan2(sock.pos[0] - mp.x, sock.pos[2] - mp.z);
-
-    candidates.forEach((conObj) => {
-      conObj.position.set(sock.pos[0], sock.pos[1], sock.pos[2]);
-      conObj.rotation.set(0, aimYaw, 0);
-      conObj.updateMatrixWorld(true);
-    });
-  }
-
+  _repositionMachineConsole() {}
   rotateMachine(deltaRad = 0) {
     if (!this._embeddedMachine?.machineRoot) return 0;
     const cur = this._embeddedMachine.machineRoot.rotation.y || 0;
@@ -970,7 +921,7 @@ class Workshop {
       const THREE = this.app.THREE;
       const h = new globalThis.Human({
         THREE, viewerMode: true, selectedJoint: null,
-        position: isMini ? { x: 0.08, y: 0.76, z: -1.78 } : { x: 0.25, y: 0.0, z: 0.25 },
+        position: isMini ? { x: 0.08, y: 0.76, z: -1.78 } : { x: 0.05, y: 0.0, z: 1.15 },
         orientation: isMini ? { x: 0, y: -10, z: 0 } : { x: 0, y: -15, z: 0 },
         scale: isMini ? (0.28 / 1.72) : 1.0,
         pose: 'contrapposto',
@@ -1601,6 +1552,25 @@ class Workshop {
       if (st.machineEnabled) {
         this._mountNeuralMachine(null, { focusCamera: false }).catch((e) => console.warn('[Workshop] Machine:', e.message));
       }
+    }
+
+  async openDemoReel() {
+      await ThreeJSLoader.loadGlobal('CinemaDiskCache', this._resolveCrossAppUrl('Library/CinemaDiskCache.js'), { optional: true });
+      await ThreeJSLoader.loadGlobal('CinemaFrameRecorder', this._resolveCrossAppUrl('Library/CinemaFrameRecorder.js'), { optional: true });
+      await ThreeJSLoader.loadGlobal('WorkshopDemoDirector', this._resolveCrossAppUrl('Workshop/WorkshopDemoDirector.js'), { optional: true });
+      await ThreeJSLoader.loadGlobal('WorkshopDemoReel', this._resolveCrossAppUrl('Workshop/WorkshopDemoReel.js'), { optional: true });
+
+      if (typeof globalThis.WorkshopDemoDirector === 'undefined' || typeof globalThis.WorkshopDemoReel === 'undefined') {
+        if (this._feedbackEl) this._feedbackEl.textContent = 'Demo Reel modules unavailable.';
+        return null;
+      }
+      if (!this._demoDirector) {
+        this._demoDirector = new globalThis.WorkshopDemoDirector(this);
+        const tl = globalThis.WorkshopDemoReel.buildTimeline(this._demoDirector);
+        this._demoDirector.setTimeline(tl.chapters, tl.stops);
+      }
+      this._demoDirector.openDialog();
+      return this._demoDirector;
     }
 }
 

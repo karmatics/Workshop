@@ -471,112 +471,111 @@ class CyberpunkWorkshop {
   }
 
   getCameraPresets() {
-              return {
-                'inside-wide': {
-                  label: 'Inside Wide',
-                  pos: [2.15, 1.80, 0.85],
-                  target: [-0.45, 1.05, -0.55],
-                  layers: { ceiling: true, frontWall: true, rightWall: true }
-                },
-                'piano-studio': {
-                  label: '🎹 Piano & GlowTunes',
-                  pos: [-1.38, 1.30, 0.24],
-                  target: [-2.58, 0.56, -0.34],
-                  layers: { ceiling: true, frontWall: true, rightWall: true }
-                },
-                'fireplace': {
-                  label: '🔥 Fireplace',
-                  pos: [-2.10, 1.18, 0.35],
-                  target: [-2.10, 0.52, 2.86],
-                  layers: { ceiling: true, frontWall: true, rightWall: true }
-                },
-                'coffee-maker': {
-                  label: '☕ Coffee Maker',
-                  pos: [2.05, 1.38, -0.95],
-                  target: [3.42, 1.12, -1.05],
-                  layers: { ceiling: true, frontWall: true, rightWall: true }
-                },
-                'human-stage': {
-                  label: 'Human Stage',
-                  pos: [1.32, 1.44, 1.15],
-                  target: [0.25, 0.92, 0.25],
-                  layers: { ceiling: true, frontWall: true, rightWall: true }
-                },
-                'gears-table': {
-                  label: 'Hypoid Gears',
-                  pos: [0.05, 1.56, 1.15],
-                  target: [1.18, 1.06, 0.06],
-                  layers: { ceiling: true, frontWall: true, rightWall: true }
-                },
-                'machine-focus': {
-                  label: 'Floor Machine',
-                  pos: [0.25, 1.55, 1.32],
-                  target: [-1.45, 0.95, 0.45],
-                  layers: { ceiling: true, frontWall: true, rightWall: true }
-                },
-                workbench: {
-                  label: 'Workbench',
-                  pos: [0.75, 1.58, -0.25],
-                  target: [-0.45, 1.06, -1.95],
-                  layers: { ceiling: true, frontWall: true, rightWall: true }
-                },
-                'desk-test-prop': {
-                  label: 'Desk Prop & Lamp',
-                  pos: [0.35, 1.42, -0.92],
-                  target: [-0.42, 1.02, -1.90],
-                  layers: { ceiling: true, frontWall: true, rightWall: true }
-                },
-                'chair-desk': {
-                  label: 'Chair & Desk',
-                  pos: [1.05, 1.32, -0.15],
-                  target: [-0.35, 0.72, -1.12],
-                  layers: { ceiling: true, frontWall: true, rightWall: true }
-                },
-                'lamp-desk': {
-                  label: 'Red Luxo Lamp',
-                  pos: [-0.75, 1.42, -1.10],
-                  target: [-1.48, 1.12, -1.92],
-                  layers: { ceiling: true, frontWall: true, rightWall: true }
-                },
-                'guitar-wall': {
-                  label: 'Wall Guitar',
-                  pos: [-1.85, 1.85, -1.25],
-                  target: [-2.28, 1.80, -2.90],
-                  layers: { ceiling: true, frontWall: true, rightWall: true }
-                },
-                'balcony-stairs': {
-                  label: 'Balcony & Stairs',
-                  pos: [-1.15, 1.75, -0.35],
-                  target: [0.65, 1.45, 2.35],
-                  layers: { ceiling: true, frontWall: true, rightWall: true }
-                },
-                'cutaway-34': {
-                  label: '3/4 Cutaway',
-                  pos: [6.40, 5.15, 6.15],
-                  target: [-0.25, 1.25, -0.45],
-                  layers: { ceiling: false, frontWall: false, rightWall: false }
-                },
-                window: {
-                  label: 'Window & Plants',
-                  pos: [-1.45, 1.65, 0.25],
-                  target: [0.0, 2.05, -2.95],
-                  layers: { ceiling: true, frontWall: true, rightWall: true }
-                },
-                shelves: {
-                  label: 'Shelves & Rack',
-                  pos: [0.95, 1.65, 1.25],
-                  target: [-2.85, 1.55, -1.25],
-                  layers: { ceiling: true, frontWall: true, rightWall: true }
-                },
-                'tesla-corner': {
-                  label: 'Tesla & Bench',
-                  pos: [0.55, 1.65, -0.65],
-                  target: [2.65, 1.10, -2.15],
-                  layers: { ceiling: true, frontWall: true, rightWall: true }
-                }
-              };
-            }
-
+      return {
+        'inside-wide': {
+          label: 'Inside Wide',
+          pos: [2.15, 1.80, 0.85],
+          target: [-0.45, 1.05, -0.55],
+          layers: { ceiling: true, frontWall: true, rightWall: true }
+        },
+        'piano-studio': {
+          label: '🎹 Piano & GlowTunes',
+          pos: [-1.38, 1.30, 0.24],
+          target: [-2.58, 0.56, -0.34],
+          layers: { ceiling: true, frontWall: true, rightWall: true }
+        },
+        'fireplace': {
+          label: '🔥 Fireplace',
+          pos: [-2.10, 1.18, 0.35],
+          target: [-2.10, 0.52, 2.86],
+          layers: { ceiling: true, frontWall: true, rightWall: true }
+        },
+        'coffee-maker': {
+          label: '☕ Coffee Maker',
+          pos: [2.05, 1.38, -0.95],
+          target: [3.42, 1.12, -1.05],
+          layers: { ceiling: true, frontWall: true, rightWall: true }
+        },
+        'human-stage': {
+          label: 'Human Stage',
+          pos: [1.35, 1.44, 2.15],
+          target: [0.05, 0.92, 1.15],
+          layers: { ceiling: true, frontWall: true, rightWall: true }
+        },
+        'gears-table': {
+          label: 'Hypoid Gears',
+          pos: [0.05, 1.56, 1.15],
+          target: [1.18, 1.06, 0.06],
+          layers: { ceiling: true, frontWall: true, rightWall: true }
+        },
+        'machine-focus': {
+          label: 'Floor Machine',
+          pos: [-0.35, 0.62, 1.92],
+          target: [-1.55, 0.92, 0.45],
+          layers: { ceiling: true, frontWall: true, rightWall: true }
+        },
+        workbench: {
+          label: 'Workbench',
+          pos: [0.75, 1.58, -0.25],
+          target: [-0.45, 1.06, -1.95],
+          layers: { ceiling: true, frontWall: true, rightWall: true }
+        },
+        'desk-test-prop': {
+          label: 'Desk Prop & Lamp',
+          pos: [0.35, 1.42, -0.92],
+          target: [-0.42, 1.02, -1.90],
+          layers: { ceiling: true, frontWall: true, rightWall: true }
+        },
+        'chair-desk': {
+          label: 'Chair & Desk',
+          pos: [1.05, 1.32, -0.15],
+          target: [-0.35, 0.72, -1.12],
+          layers: { ceiling: true, frontWall: true, rightWall: true }
+        },
+        'lamp-desk': {
+          label: 'Red Luxo Lamp',
+          pos: [-0.75, 1.42, -1.10],
+          target: [-1.48, 1.12, -1.92],
+          layers: { ceiling: true, frontWall: true, rightWall: true }
+        },
+        'guitar-wall': {
+          label: 'Wall Guitar',
+          pos: [-1.85, 1.85, -1.25],
+          target: [-2.28, 1.80, -2.90],
+          layers: { ceiling: true, frontWall: true, rightWall: true }
+        },
+        'balcony-stairs': {
+          label: 'Balcony & Stairs',
+          pos: [-1.15, 1.75, -0.35],
+          target: [0.65, 1.45, 2.35],
+          layers: { ceiling: true, frontWall: true, rightWall: true }
+        },
+        'cutaway-34': {
+          label: '3/4 Cutaway',
+          pos: [6.40, 5.15, 6.15],
+          target: [-0.25, 1.25, -0.45],
+          layers: { ceiling: false, frontWall: false, rightWall: false }
+        },
+        window: {
+          label: 'Window & Plants',
+          pos: [-1.45, 1.65, 0.25],
+          target: [0.0, 2.05, -2.95],
+          layers: { ceiling: true, frontWall: true, rightWall: true }
+        },
+        shelves: {
+          label: 'Shelves & Rack',
+          pos: [0.95, 1.65, 1.25],
+          target: [-2.85, 1.55, -1.25],
+          layers: { ceiling: true, frontWall: true, rightWall: true }
+        },
+        'tesla-corner': {
+          label: 'Tesla & Bench',
+          pos: [0.55, 1.65, -0.65],
+          target: [2.65, 1.10, -2.15],
+          layers: { ceiling: true, frontWall: true, rightWall: true }
+        }
+      };
+    }
   dispose() {
                 if (this._manipPointerCleanup) {
                   this._manipPointerCleanup();
@@ -946,24 +945,25 @@ class CyberpunkWorkshop {
           grp.position.set(sp.pos[0], sp.pos[1], sp.pos[2]);
           grp.rotation.y = sp.rotY;
           grp.updateMatrixWorld(true);
+          globalThis.ScenePropKit?.registerProp?.(grp, { id: sp.id, label: sp.title, forceDefault: true });
           this.teacups.push(grp.userData.teacupInstance);
         }
       }
       return this.teacups;
     }
-  getMountSockets() {
-        return {
-          gears_front: { label: 'Beside Gears Table', pos: [1.68, 0.0, 0.82], rotY: -0.68, useStand: true, defaultTarget: 'gears' },
-          desk_right_wing: { label: 'Desk Right Wing (Beside Gears)', pos: [0.80, 0.895, -1.12], rotY: -0.42, useStand: false, defaultTarget: 'gears' },
-          console_stand: { label: 'Swap P&P Control Panel', pos: [-1.12, 0.0, 1.32], rotY: 0.46, useStand: true, defaultTarget: 'machine' },
-          operator_desk: { label: 'Operator Desk Surface', pos: [0.16, 0.895, -1.78], rotY: 0.0, useStand: false, defaultTarget: 'lights' },
-          teacup_cafe_station: { label: 'Café Bench (Beside Coffee Maker)', pos: [3.32, 0.88, -1.48], rotY: -1.57, useStand: false, defaultTarget: 'teacup' },
-          dj_floor_station: { label: 'DJ Floor Station (Open Aisle)', pos: [-0.65, 0.0, -0.10], rotY: -0.45, useStand: true, defaultTarget: 'lights' },
-          gears_plinth: { label: 'Circular Gears Table', pos: [1.18, 0.86, 0.06], rotY: -0.62, useStand: false, defaultTarget: 'gears' },
-          floor_stage_center: { label: 'Center Floor Stage (Human Model)', pos: [0.25, 0.0, 0.25], rotY: -0.25, useStand: false, defaultTarget: 'machine' }
-        };
-      }
 
+  getMountSockets() {
+      return {
+        gears_front: { label: 'Beside Gears Table', pos: [2.05, 0.0, 1.48], rotY: -0.68, useStand: true, defaultTarget: 'gears' },
+        desk_right_wing: { label: 'Desk Right Wing (Beside Gears)', pos: [0.80, 0.895, -1.12], rotY: -0.42, useStand: false, defaultTarget: 'gears' },
+        console_stand: { label: 'Machine Floor Stand', pos: [-1.12, 0.0, 1.32], rotY: 0.46, useStand: true, defaultTarget: 'machine' },
+        operator_desk: { label: 'Operator Desk Surface', pos: [0.16, 0.895, -1.78], rotY: 0.0, useStand: false, defaultTarget: 'lights' },
+        teacup_cafe_station: { label: 'Café Bench (Beside Coffee Maker)', pos: [3.32, 0.88, -1.48], rotY: -1.57, useStand: false, defaultTarget: 'teacup' },
+        dj_floor_station: { label: 'DJ Floor Station (Open Aisle)', pos: [-0.65, 0.0, -0.10], rotY: -0.45, useStand: true, defaultTarget: 'lights' },
+        gears_plinth: { label: 'Circular Gears Table', pos: [1.18, 0.86, 0.06], rotY: -0.62, useStand: false, defaultTarget: 'gears' },
+        floor_stage_center: { label: 'Center Floor Stage (Human Model)', pos: [0.05, 0.0, 1.15], rotY: -0.25, useStand: false, defaultTarget: 'machine' }
+      };
+    }
   _buildCenterStageMarker() {
       globalThis.WorkshopFurniture?.buildCenterStageMarker?.(this);
     }
@@ -1004,6 +1004,7 @@ class CyberpunkWorkshop {
       grp.position.set(-2.46, 0.0, -1.58);
       grp.rotation.y = 0.42;
       grp.updateMatrixWorld(true);
+      globalThis.ScenePropKit?.registerProp?.(grp, { id: 'holo_stand', forceDefault: true });
       this._holoTreeGroup = grp;
       this.holoStand = grp.userData.holoStandInstance || null;
       this.holoTree = this.holoStand || grp.userData.holoTreeInstance || null;
@@ -1074,9 +1075,9 @@ class CyberpunkWorkshop {
       this._holoFireplaceGroup = grp;
       this.holoFireplace = grp.userData.holoFireplaceInstance || null;
       this._syncFireplaceToCutout();
+      globalThis.ScenePropKit?.registerProp?.(grp, { id: 'holo_fireplace', forceDefault: true });
       return this.holoFireplace;
     }
-
   getFireplaceCutout() {
       const fc = this._fireplaceCutout || { enabled: true, wall: 'front', xCenter: -2.10, zCenter: 0.05, width: 1.06, height: 0.98 };
       return {
@@ -1284,10 +1285,12 @@ class CyberpunkWorkshop {
         app: this.app, env: this.app?.env || null, parent: this.root, instanceId: 'steampunk_espresso', surfaceOwner: 'workshop'
       });
       if (!grp) return null;
-      grp.position.set(3.42, 0.88, -1.05);
+      // Clear open half of east_bench (printer/oven occupies z: -1.31..-0.77)
+      grp.position.set(3.42, 0.88, -2.02);
       grp.rotation.y = -Math.PI * 0.5;
       grp.userData.accuDrawHints = { ...(grp.userData.accuDrawHints || {}), keepGrounded: true, groundY: 0.88 };
       grp.updateMatrixWorld(true);
+      globalThis.ScenePropKit?.registerProp?.(grp, { id: 'steampunk_espresso', forceDefault: true });
       this._espressoGroup = grp;
       this.espressoMachine = grp.userData.espressoInstance || null;
       return this.espressoMachine;

@@ -4,25 +4,25 @@
 // using small, focused layout tables and single-purpose helpers.
 // ============================================================================
 class WorkshopRoomLayout {
-  static getFurnitureLayout() {
-    return [
-      { id: 'main_workbench', assetId: 'main_workbench', group: 'furniture', pos: [-0.30, 0, -2.07], rotY: 0, label: 'Main Workbench & Monitors' },
-      { id: 'primitive_chair', assetId: 'primitive_desk_chair', group: 'furniture', pos: [-0.35, 0, -1.18], rotY: Math.PI, ref: '_primitiveChairGroup' },
-      { id: 'left_shelf_0', assetId: 'storage_rack', group: 'furniture', pos: [-3.48, 0, -1.85], rotY: Math.PI * 0.5, label: 'Storage Rack 1' },
-      { id: 'left_shelf_1', assetId: 'storage_rack', group: 'furniture', pos: [-3.48, 0, -0.80], rotY: Math.PI * 0.5, label: 'Storage Rack 2' },
-      { id: 'gas_tank_0', assetId: 'gas_cylinder', group: 'furniture', pos: [-3.48, 0, -2.76], rotY: 0.4, opts: { colorKey: 'crateTeal' }, label: 'Gas Cylinder 1' },
-      { id: 'gas_tank_1', assetId: 'gas_cylinder', group: 'furniture', pos: [-3.16, 0, -2.80], rotY: -0.2, opts: { colorKey: 'crateRed' }, label: 'Gas Cylinder 2' },
-      { id: 'server_rack', assetId: 'server_rack', group: 'furniture', pos: [-3.46, 0, 0.50], rotY: Math.PI * 0.5, label: 'Server Rack' },
-      { id: 'breaker_box', assetId: 'breaker_box', group: 'furniture', pos: [-3.84, 1.52, 1.55], rotY: Math.PI * 0.5, label: 'Breaker Box' },
-      { id: 'east_bench', assetId: 'east_bench', group: 'furniture', pos: [3.48, 0, -1.62], rotY: -Math.PI * 0.5, label: 'East Side Bench & Printer' },
-      { id: 'tool_pegboard', assetId: 'tool_pegboard', group: 'furniture', pos: [3.83, 1.24, 0.05], rotY: -Math.PI * 0.5, label: 'Wall Tool Pegboard' },
-      { id: 'wall_monitor', assetId: 'wall_monitor', group: 'furniture', pos: [3.83, 2.66, 0.05], rotY: -Math.PI * 0.5, label: 'Wall Monitor' },
-      { id: 'oscilloscope_cart', assetId: 'oscilloscope_cart', group: 'furniture', pos: [3.18, 0, 1.04], rotY: -0.35 - Math.PI * 0.5, label: 'Oscilloscope Cart' },
-      { id: 'center_stage_marker', assetId: 'center_stage_marker', group: 'floor', pos: [0.25, 0, 0.25], rotY: 0 },
-      { id: 'GearsExhibitMountPlinth', assetId: 'gears_plinth', group: 'furniture', pos: [1.18, 0, 0.06], rotY: -0.62, label: 'Hypoid Gears Table & Rig', ref: '_gearsPlinthGroup' }
-    ];
-  }
 
+  static getFurnitureLayout() {
+      return [
+        { id: 'main_workbench', assetId: 'main_workbench', group: 'furniture', pos: [-0.30, 0, -2.07], rotY: 0, label: 'Main Workbench & Monitors' },
+        { id: 'primitive_chair', assetId: 'primitive_desk_chair', group: 'furniture', pos: [-0.35, 0, -1.18], rotY: Math.PI, ref: '_primitiveChairGroup' },
+        { id: 'left_shelf_0', assetId: 'storage_rack', group: 'furniture', pos: [-3.48, 0, -1.85], rotY: Math.PI * 0.5, label: 'Storage Rack 1' },
+        { id: 'left_shelf_1', assetId: 'storage_rack', group: 'furniture', pos: [-3.48, 0, -0.80], rotY: Math.PI * 0.5, label: 'Storage Rack 2' },
+        { id: 'gas_tank_0', assetId: 'gas_cylinder', group: 'furniture', pos: [-3.48, 0, -2.76], rotY: 0.4, opts: { colorKey: 'crateTeal' }, label: 'Gas Cylinder 1' },
+        { id: 'gas_tank_1', assetId: 'gas_cylinder', group: 'furniture', pos: [-3.16, 0, -2.80], rotY: -0.2, opts: { colorKey: 'crateRed' }, label: 'Gas Cylinder 2' },
+        { id: 'server_rack', assetId: 'server_rack', group: 'furniture', pos: [-3.46, 0, 0.50], rotY: Math.PI * 0.5, label: 'Server Rack' },
+        { id: 'breaker_box', assetId: 'breaker_box', group: 'furniture', pos: [-3.84, 1.52, 1.55], rotY: Math.PI * 0.5, label: 'Breaker Box' },
+        { id: 'east_bench', assetId: 'east_bench', group: 'furniture', pos: [3.48, 0, -1.62], rotY: -Math.PI * 0.5, label: 'East Side Bench & Printer' },
+        { id: 'tool_pegboard', assetId: 'tool_pegboard', group: 'furniture', pos: [3.83, 1.24, 0.05], rotY: -Math.PI * 0.5, label: 'Wall Tool Pegboard' },
+        { id: 'wall_monitor', assetId: 'wall_monitor', group: 'furniture', pos: [3.83, 2.66, 0.05], rotY: -Math.PI * 0.5, label: 'Wall Monitor' },
+        { id: 'oscilloscope_cart', assetId: 'oscilloscope_cart', group: 'furniture', pos: [3.18, 0, 1.04], rotY: -0.35 - Math.PI * 0.5, label: 'Oscilloscope Cart' },
+        { id: 'center_stage_marker', assetId: 'center_stage_marker', group: 'floor', pos: [0.05, 0, 1.15], rotY: 0 },
+        { id: 'GearsExhibitMountPlinth', assetId: 'gears_plinth', group: 'furniture', pos: [1.18, 0, 0.06], rotY: -0.62, label: 'Hypoid Gears Table & Rig', ref: '_gearsPlinthGroup' }
+      ];
+    }
   static getPropsLayout() {
     return [
       { id: 'wall_clock', assetId: 'wall_clock', group: 'backWall', pos: [-2.96, 3.12, -3.02], rotY: 0, label: 'Workshop Clock' },
@@ -101,6 +101,21 @@ class WorkshopRoomLayout {
       obj.rotation.y = spec.rotY || 0;
       obj.updateMatrixWorld(true);
 
+      // Capture the REAL placed room transform so "Reset All" restores home positions instead of (0,0,0)
+      if (typeof globalThis.ScenePropKit !== 'undefined') {
+        globalThis.ScenePropKit.registerProp(obj, {
+          id: spec.id || obj.userData?.roomPropId,
+          label: spec.label || obj.userData?.roomPropLabel,
+          forceDefault: true
+        });
+      } else {
+        obj.userData._origRoomTransform = {
+          position: obj.position.clone(),
+          quaternion: obj.quaternion.clone(),
+          scale: obj.scale.clone()
+        };
+      }
+
       obj.traverse((n) => {
         if (n.isMesh && !n.userData.architectural) {
           n.userData.architectural = true;
@@ -119,7 +134,6 @@ class WorkshopRoomLayout {
       }
       return obj;
     }
-
   static populateRoom(ws) {
         const ctx = this.createContext(ws);
         if (!ctx) return false;

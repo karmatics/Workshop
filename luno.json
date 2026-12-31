@@ -1,7 +1,7 @@
 {
   "name": "Workshop",
-  "version": "1.6.0",
-  "description": "Lean Cyberpunk Workshop architectural shell and multi-app integrator (Human, Piano/GlowTunes, Hypoid Gears, Pleasure & Pain, Holo Tree/Fireplace, Coffee Maker, Teacups) backed by WorkshopAssets AssetCatalog and shared Library/ interaction modules.",
+  "version": "1.7.0",
+  "description": "Lean Cyberpunk Workshop architectural shell and multi-app integrator (Human, Piano/GlowTunes, Hypoid Gears, Pleasure & Pain, Holo Tree/Fireplace, Coffee Maker, Teacups) backed by WorkshopAssets AssetCatalog, shared Library/ interaction modules, and global CinemaFrameRecorder.",
   "type": "luno-web-app",
   "mainClass": "Workshop",
   "entrypoint": {
@@ -17,6 +17,8 @@
     "WorkshopRaycaster.js",
     "WorkshopSidebarUI.js",
     "CyberpunkWorkshop.js",
+    "WorkshopDemoDirector.js",
+    "WorkshopDemoReel.js",
     "Workshop.js"
   ],
   "slices": {
@@ -29,9 +31,11 @@
         "WorkshopRaycaster.js",
         "WorkshopSidebarUI.js",
         "CyberpunkWorkshop.js",
+        "WorkshopDemoDirector.js",
+        "WorkshopDemoReel.js",
         "Workshop.js"
       ],
-      "description": "Lean Cyberpunk Workshop shell consuming WorkshopAssets AssetCatalog and Library/ interaction stack"
+      "description": "Lean Cyberpunk Workshop shell consuming WorkshopAssets AssetCatalog, Library/ interaction stack, and CinemaFrameRecorder demo reel"
     }
   },
   "library": [
@@ -51,6 +55,8 @@
     "ScenePropKit.js",
     "CameraViewTools.js",
     "SceneObjectInteractor.js",
+    "CinemaDiskCache.js",
+    "CinemaFrameRecorder.js",
     "SidePanel.js",
     "DictationWidget.js",
     "SupabaseCommentsAdapter.js",
@@ -151,6 +157,6 @@
     ]
   },
   "processedCountSinceCheckpoint": 0,
-  "lastCheckpointTime": "2026-12-03T23:59:00.000Z",
-  "pendingCheckpointDescription": "Step 5: Switched Workshop room assembly to declarative WorkshopRoomLayout using WorkshopAssets AssetCatalog"
+  "lastCheckpointTime": "2026-12-30T21:12:00.000Z",
+  "pendingCheckpointDescription": "Step 2: Promoted CinemaDiskCache & CinemaFrameRecorder into global Library/ for deterministic frame-by-frame WebP capture"
 }
